@@ -36,6 +36,10 @@ class ConfigureUi;
 class ConfigureWeb;
 
 class HotkeyRegistry;
+class QLabel;
+class QLineEdit;
+class QListWidget;
+class QTimer;
 
 namespace InputCommon {
 class InputSubsystem;
@@ -103,6 +107,16 @@ private:
     QList<QWidget*> GroupTabs(int group);
     /// Builds the next tab not built yet, then comes back on the next turn of the event loop.
     void BuildNextTab();
+    /// Cervin (owner 2026-11-29, the "Nouvelle interface" mockup): a sidebar with the title, a
+    /// search and the groups, and the group's name over its pages. Fritchii UI only.
+    void BuildCervinShell();
+    /// The settings whose label holds `text`, listed in place of the groups (all pages built).
+    void RunSearch();
+
+    QLineEdit* search_box = nullptr;
+    QListWidget* search_results = nullptr;
+    QLabel* page_heading = nullptr;
+    QTimer* search_timer = nullptr;
 
     std::unique_ptr<Ui::ConfigureDialog> ui;
     HotkeyRegistry& registry;

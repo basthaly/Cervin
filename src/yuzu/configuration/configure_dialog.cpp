@@ -5,9 +5,17 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
+#include <cstdlib>
 #include <chrono>
 #include <memory>
+#include <QAbstractButton>
 #include <QBoxLayout>
+#include <QGroupBox>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QPointer>
+#include <QStyle>
+#include <QTextDocumentFragment>
 #include <QCoreApplication>
 #include <QDir>
 #include <QScrollArea>
@@ -133,7 +141,7 @@ ConfigureDialog::ConfigureDialog(QWidget* parent, HotkeyRegistry& registry_,
         setWindowTitle(tr("Settings"));
         ui->label->setText(tr("Some settings can't change while a game runs."));
         ui->label->setVisible(system.IsPoweredOn());
-        ui->selectorList->setFixedWidth(180);
+        BuildCervinShell();
         layout()->setSizeConstraint(QLayout::SetNoConstraint);
         setMinimumSize(640, 460);
         // Cervin: Settings open over the whole main window, at its size (maximized with it), not
@@ -202,6 +210,15 @@ ConfigureDialog::ConfigureDialog(QWidget* parent, HotkeyRegistry& registry_,
 void ConfigureDialog::SaveScreenshots(const QString& folder) {
     QDir().mkpath(folder);
     grab().save(folder + QStringLiteral("/dialog.png"));
+    // CERVIN_TEST_SETTINGS_SEARCH=<words>: the search's results too (search.png).
+    if (const char* words = std::getenv("CERVIN_TEST_SETTINGS_SEARCH");
+        words != nullptr && words[0] != 0 && search_box != nullptr) {
+        search_box->setText(QString::fromLocal8Bit(words));
+        RunSearch();
+        QCoreApplication::processEvents();
+        grab().save(folder + QStringLiteral("/search.png"));
+        search_box->clear();
+    }
     for (int row = 0; row < ui->selectorList->count(); ++row) {
         ui->selectorList->setCurrentRow(row);
         QCoreApplication::processEvents();
@@ -547,4 +564,179 @@ void ConfigureDialog::UpdateVisibleTabs() {
         LOG_DEBUG(Frontend, "{}", tab->accessibleName().toStdString());
         ui->tabWidget->addTab(FritchiiUi::SettingsPage(tab), tab->accessibleName());
     }
+}
+
+void ConfigureDialog::BuildCervinShell() {
+    // The sidebar: the title, the search, the groups.
+    auto* sidebar = new QWidget(this);
+    sidebar->setObjectName(QStringLiteral("CervinSettingsSidebar"));
+    sidebar->setFixedWidth(250);
+    auto* side = new QVBoxLayout(sidebar);
+    side->setContentsMargins(4, 6, 12, 6);
+    side->setSpacing(12);
+    auto* title = new QLabel(tr("Settings"), sidebar);
+    title->setObjectName(QStringLiteral("CervinSettingsTitle"));
+    side->addWidget(title);
+    search_box = new QLineEdit(sidebar);
+    search_box->setObjectName(QStringLiteral("CervinSettingsSearch"));
+    search_box->setPlaceholderText(tr("Search a setting"));
+    search_box->setClearButtonEnabled(true);
+    search_box->setFocusPolicy(Qt::ClickFocus);
+    search_box->addAction(FritchiiUi::Icon(QStringLiteral("search"), 16),
+                          QLineEdit::LeadingPosition);
+    side->addWidget(search_box);
+    const int at = ui->horizontalLayout->indexOf(ui->selectorList);
+    ui->horizontalLayout->removeWidget(ui->selectorList);
+    ui->selectorList->setParent(sidebar);
+    ui->selectorList->setMinimumWidth(0);
+    ui->selectorList->setMaximumWidth(QWIDGETSIZE_MAX);
+    side->addWidget(ui->selectorList, 1);
+    search_results = new QListWidget(sidebar);
+    search_results->setObjectName(QStringLiteral("CervinSettingsResults"));
+    search_results->setWordWrap(true);
+    search_results->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    search_results->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    search_results->hide();
+    side->addWidget(search_results, 1);
+    ui->horizontalLayout->insertWidget(std::max(0, at), sidebar);
+
+    // The group's name over its pages.
+    auto* content = new QWidget(this);
+    auto* column = new QVBoxLayout(content);
+    column->setContentsMargins(12, 0, 0, 0);
+    column->setSpacing(6);
+    page_heading = new QLabel(content);
+    page_heading->setObjectName(QStringLiteral("CervinSettingsHeading"));
+    column->addWidget(page_heading);
+    const int tabs_at = ui->horizontalLayout->indexOf(ui->tabWidget);
+    ui->horizontalLayout->removeWidget(ui->tabWidget);
+    ui->tabWidget->setParent(content);
+    column->addWidget(ui->tabWidget, 1);
+    ui->horizontalLayout->insertWidget(std::max(0, tabs_at), content, 1);
+    ui->horizontalLayout->setSpacing(16);
+    layout()->setContentsMargins(24, 20, 28, 18);
+    const auto heading = [this] {
+        const auto items = ui->selectorList->selectedItems();
+        page_heading->setText(items.isEmpty() ? QString{} : items[0]->text());
+    };
+    connect(ui->selectorList, &QListWidget::itemSelectionChanged, this, heading);
+    heading();
+
+    search_timer = new QTimer(this);
+    search_timer->setSingleShot(true);
+    search_timer->setInterval(250);
+    connect(search_timer, &QTimer::timeout, this, &ConfigureDialog::RunSearch);
+    connect(search_box, &QLineEdit::textChanged, this, [this](const QString& text) {
+        if (text.trimmed().isEmpty()) {
+            search_timer->stop();
+            search_results->hide();
+            ui->selectorList->show();
+            return;
+        }
+        search_timer->start();
+    });
+    connect(search_results, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
+        if (!(item->flags() & Qt::ItemIsEnabled)) {
+            return;
+        }
+        const int group = item->data(Qt::UserRole).toInt();
+        const int tab = item->data(Qt::UserRole + 1).toInt();
+        QPointer<QWidget> target =
+            qobject_cast<QWidget*>(item->data(Qt::UserRole + 2).value<QObject*>());
+        for (int row = 0; row < ui->selectorList->count(); ++row) {
+            if (ui->selectorList->item(row)->data(Qt::UserRole).toInt() == group) {
+                ui->selectorList->setCurrentRow(row);
+                break;
+            }
+        }
+        ui->tabWidget->setCurrentIndex(tab);
+        if (target.isNull()) {
+            return;
+        }
+        // Scroll to it and light it up for a moment.
+        QTimer::singleShot(0, this, [target] {
+            if (target.isNull()) {
+                return;
+            }
+            for (QWidget* parent = target->parentWidget(); parent != nullptr;
+                 parent = parent->parentWidget()) {
+                if (auto* const area = qobject_cast<QScrollArea*>(parent)) {
+                    area->ensureWidgetVisible(target, 0, 120);
+                    break;
+                }
+            }
+            target->setProperty("cervinFound", true);
+            target->style()->unpolish(target);
+            target->style()->polish(target);
+            QTimer::singleShot(2500, target, [target] {
+                if (target.isNull()) {
+                    return;
+                }
+                target->setProperty("cervinFound", false);
+                target->style()->unpolish(target);
+                target->style()->polish(target);
+            });
+        });
+    });
+}
+
+void ConfigureDialog::RunSearch() {
+    const QStringList words =
+        search_box->text().simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    if (words.isEmpty()) {
+        return;
+    }
+    search_results->clear();
+    const auto matches = [&words](const QString& text) {
+        for (const QString& word : words) {
+            if (!text.contains(word, Qt::CaseInsensitive)) {
+                return false;
+            }
+        }
+        return true;
+    };
+    int found = 0;
+    for (int row = 0; row < ui->selectorList->count() && found < 80; ++row) {
+        const int group = ui->selectorList->item(row)->data(Qt::UserRole).toInt();
+        const QString group_name = ui->selectorList->item(row)->text();
+        const QList<QWidget*> tabs = GroupTabs(group); // builds the pages not built yet
+        for (int index = 0; index < tabs.size() && found < 80; ++index) {
+            QWidget* const tab = tabs[index];
+            QStringList seen;
+            for (QWidget* const widget : tab->findChildren<QWidget*>()) {
+                QString text;
+                if (auto* const label = qobject_cast<QLabel*>(widget)) {
+                    text = QTextDocumentFragment::fromHtml(label->text()).toPlainText();
+                } else if (auto* const button = qobject_cast<QAbstractButton*>(widget)) {
+                    text = button->text();
+                } else if (auto* const box = qobject_cast<QGroupBox*>(widget)) {
+                    text = box->title();
+                }
+                text = text.simplified().remove(QLatin1Char('&'));
+                if (text.size() < 3 || !matches(text) || seen.contains(text)) {
+                    continue;
+                }
+                seen.append(text);
+                const QString snippet =
+                    text.size() > 90 ? text.left(88) + QStringLiteral("…") : text;
+                auto* item = new QListWidgetItem(QStringLiteral("%1\n%2 › %3")
+                                                     .arg(snippet, group_name,
+                                                          tab->accessibleName()),
+                                                 search_results);
+                item->setToolTip(text);
+                item->setData(Qt::UserRole, group);
+                item->setData(Qt::UserRole + 1, index);
+                item->setData(Qt::UserRole + 2, QVariant::fromValue<QObject*>(widget));
+                if (++found >= 80) {
+                    break;
+                }
+            }
+        }
+    }
+    if (found == 0) {
+        auto* item = new QListWidgetItem(tr("No setting matches."), search_results);
+        item->setFlags(Qt::NoItemFlags);
+    }
+    ui->selectorList->hide();
+    search_results->show();
 }

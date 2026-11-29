@@ -159,9 +159,11 @@ QPushButton#OotFpsStatusBarButton { color: #a78bfa; }
 
 /* Settings sidebar */
 QListWidget#selectorList { background: transparent; border: none; outline: none; }
-QListWidget#selectorList::item { padding: 9px 14px; border-radius: 8px; margin: 1px 0; }
-QListWidget#selectorList::item:hover { background: #1b1b1f; }
-QListWidget#selectorList::item:selected { background: #2b2640; color: #ececf1; }
+QListWidget#selectorList::item {
+    padding: 11px 14px; border-radius: 10px; margin: 1px 0; color: #a1a1ae;
+}
+QListWidget#selectorList::item:hover { background: #17171b; color: #ececf1; }
+QListWidget#selectorList::item:selected { background: #1f1b2e; color: #ddd6fe; }
 
 /* What's New and the update dialog */
 QLabel#FritchiiDialogTitle { font-size: 24px; font-weight: 500; color: #ececf1; }
@@ -515,3 +517,19 @@ QLabel#CervinPerfValue { font-size: 13px; font-weight: 600; color: #ececf1; }
 QLabel#CervinQuickMenuKeys {
     padding: 10px 14px; border-radius: 12px; background: #121216; color: #a1a1ae; font-size: 12px;
 }
+
+/* Settings shell (owner 2026-11-29). */
+QWidget#CervinSettingsSidebar { border-right: 1px solid #1a1a1f; }
+QLabel#CervinSettingsTitle { font-size: 22px; font-weight: 600; color: #ececf1; padding: 0 10px; }
+QLineEdit#CervinSettingsSearch {
+    min-height: 40px; padding: 0 8px; border-radius: 10px; border: 1px solid #24242a;
+    background: #17171b;
+}
+QListWidget#CervinSettingsResults { background: transparent; border: none; outline: none; }
+QListWidget#CervinSettingsResults::item {
+    padding: 9px 12px; border-radius: 10px; margin: 1px 0; color: #ececf1;
+}
+QListWidget#CervinSettingsResults::item:hover { background: #17171b; }
+QListWidget#CervinSettingsResults::item:selected { background: #1f1b2e; color: #ddd6fe; }
+QLabel#CervinSettingsHeading { font-size: 24px; font-weight: 600; color: #ececf1; padding: 2px 4px 6px 4px; }
+*[cervinFound="true"] { background: #2b2640; border-radius: 6px; }

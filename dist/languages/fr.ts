@@ -3444,7 +3444,7 @@ Prend effet au lancement du jeu.</translation>
             <translation>Certains paramètres ne sont disponibles que lorsqu'un jeu n'est pas en cours d'exécution.</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/configuration/configure_dialog.cpp" line="+86" />
+            <location filename="../../src/yuzu/configuration/configure_dialog.cpp" line="+93" />
             <source>Applets</source>
             <translation>Applets</translation>
         </message>
@@ -3536,11 +3536,12 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+32" />
+            <location line="+427" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
         <message>
-            <location line="+1" />
+            <location line="-426" />
             <source>Some settings can't change while a game runs.</source>
             <translation>Certains paramètres ne peuvent pas changer pendant qu'un jeu tourne.</translation>
         </message>
@@ -3563,7 +3564,17 @@ Prend effet au lancement du jeu.</translation>
             <translation>Avancé</translation>
         </message>
         <message>
-            <location line="-229" />
+            <location line="+63" />
+            <source>Search a setting</source>
+            <translation>Chercher un réglage</translation>
+        </message>
+        <message>
+            <location line="+154" />
+            <source>No setting matches.</source>
+            <translation>Aucun réglage ne correspond.</translation>
+        </message>
+        <message>
+            <location line="-446" />
             <source>Interface</source>
             <translation>Interface</translation>
         </message>
