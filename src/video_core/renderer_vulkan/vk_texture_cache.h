@@ -872,6 +872,9 @@ public:
         return sparse_skip_levels;
     }
 
+    /// SparseTiles images: address, size, format and the MiB bound per level, for the logs.
+    std::string SparseTilesText() const;
+
     /// SparseTiles images whose blocks without memory of their own share one zeroed block.
     bool SparseTilesShareZeroBlock() const noexcept {
         return sparse_layers.zero_block != VK_NULL_HANDLE;

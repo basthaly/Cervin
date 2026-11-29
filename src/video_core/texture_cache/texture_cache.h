@@ -1787,6 +1787,20 @@ void TextureCache<P>::LogVramOwners() {
                  seen.lowest_budget == ~0ULL ? 0 : seen.lowest_budget >> 20, seen.over_seconds,
                  seen.spill_seconds, enforce.passes, enforce.deleted, enforce.freed >> 20,
                  enforce.short_of, enforce.capped);
+        // Cervin: what each sparse tiled image holds, level by level (Mario Kart World's
+        // lightmaps and maps keep growing while the game keeps their tiles mapped).
+        std::string sparse;
+        for (const auto [image_id, image] : slot_images) {
+            if constexpr (requires { image->SparseTilesText(); }) {
+                if (True(image->flags & ImageFlagBits::SparseTiles)) {
+                    sparse += sparse.empty() ? "" : "; ";
+                    sparse += image->SparseTilesText();
+                }
+            }
+        }
+        if (!sparse.empty()) {
+            LOG_INFO(HW_GPU, "Sparse tiled images: {}", sparse);
+        }
         seen.peak_usage = 0;
         seen.lowest_budget = ~0ULL;
         seen.over_seconds = 0;

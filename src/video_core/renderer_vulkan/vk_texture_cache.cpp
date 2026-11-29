@@ -327,20 +327,35 @@ enum class SparseTilesMode {
            Tegra::Nx2InSparseRegion(gpu_addr, size);
 }
 
-// Cervin: the HDR lightmap arrays by sparse tile keep their level 0 out of video memory. Mario
-// Kart World keeps up to ~5.4 GB of their tiles mapped by the end of a race (the Switch 2 has
-// 12 GB for everything) and each mapped tile took as much VRAM: 4 -> 10.7 GB of an 11 GB budget
-// in 10 min of Survival, over budget on 8 GB cards (FPS 50 -> 20). Level 0 is 3/4 of an array; its
-// views clamp to level 1 (VK_EXT_image_view_min_lod), so the baked light, smooth already, is
-// sampled at half resolution. CERVIN_LIGHTMAP_HALF=0 keeps level 0.
-[[nodiscard]] bool HalvesSparseLightmap(const Device& device, const ImageInfo& info) {
-    static const bool enabled = [] {
+// Cervin: sparse tiled images whose level 0 stays out of video memory (never bound, never
+// uploaded); their views clamp to level 1 (VK_EXT_image_view_min_lod), so the GPU samples the
+// next level, at half resolution. Level 0 is 3/4 of an image.
+// - CERVIN_LIGHTMAP_HALF (default on, 0 off): the HDR lightmap arrays (BC6H, several layers).
+//   Mario Kart World keeps up to ~5.4 GB of their tiles mapped by the end of a race (the Switch 2
+//   has 12 GB for everything) and each mapped tile took as much VRAM: 4 -> 10.7 GB of an 11 GB
+//   budget in 10 min of Survival, over budget on 8 GB cards (FPS 50 -> 20). Halved, the same race
+//   on an RTX 4070: main heap 9.7 -> 7.5 GB, hitches over 100 ms 63 -> 27.
+// - CERVIN_SPARSE_HALF (0 never, 1 always, 2 default = with the small card profile): the other
+//   sparse tiled images too (Mario Kart World's 16384x16384 R8 and 8192x8192 R16 / R16G16 maps),
+//   for 8 GB cards, where they hold most of the video memory the texture cache can't evict.
+[[nodiscard]] u32 SparseSkipLevelsFor(const Device& device, const ImageInfo& info) {
+    static const bool lightmaps = [] {
         const char* value = std::getenv("CERVIN_LIGHTMAP_HALF");
         return value == nullptr || value[0] != '0';
     }();
-    return enabled && device.IsExtImageViewMinLodSupported() && info.resources.levels > 1 &&
-           info.resources.layers > 1 &&
-           (info.format == PixelFormat::BC6H_UFLOAT || info.format == PixelFormat::BC6H_SFLOAT);
+    static const int others = [] {
+        const char* value = std::getenv("CERVIN_SPARSE_HALF");
+        return value == nullptr || value[0] == '\0' ? 2 : std::clamp(std::atoi(value), 0, 2);
+    }();
+    if (!device.IsExtImageViewMinLodSupported() || info.resources.levels < 2) {
+        return 0;
+    }
+    const bool lightmap = info.resources.layers > 1 && (info.format == PixelFormat::BC6H_UFLOAT ||
+                                                        info.format == PixelFormat::BC6H_SFLOAT);
+    if (lightmap) {
+        return lightmaps ? 1 : 0;
+    }
+    return others == 1 || (others == 2 && VideoCore::SmallCard::Active()) ? 1 : 0;
 }
 
 // Vulkan's standard sparse block shape for single-sampled 2D images (64 KiB blocks), in texel
@@ -3887,13 +3902,15 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
         // layered atlas (Mario Kart World's HDR lightmaps, BC6H arrays) binds and uploads by tile.
         if (UsesSparseTiles(runtime_.device, info, gpu_addr_) && InitSparseTiles()) {
             flags |= VideoCommon::ImageFlagBits::SparseTiles;
-            if (HalvesSparseLightmap(runtime_.device, info) &&
-                sparse_layers.zero_block == VK_NULL_HANDLE) {
-                sparse_skip_levels = 1;
+            if (const u32 skip = SparseSkipLevelsFor(runtime_.device, info);
+                skip != 0 && sparse_layers.zero_block == VK_NULL_HANDLE &&
+                sparse_layers.tail_level > skip) {
+                sparse_skip_levels = skip;
                 LOG_INFO(Render_Vulkan,
                          "Sparse tiled image {:#x}: level 0 kept out of video memory, sampled "
-                         "from level 1 (CERVIN_LIGHTMAP_HALF=0 keeps it)",
-                         gpu_addr);
+                         "from level 1 ({}=0 keeps it)",
+                         gpu_addr,
+                         info.resources.layers > 1 ? "CERVIN_LIGHTMAP_HALF" : "CERVIN_SPARSE_HALF");
             }
         } else if (UsesSparseLayers(runtime_.device, info, gpu_addr_) && InitSparseLayers()) {
             flags |= VideoCommon::ImageFlagBits::SparseLayers;
@@ -4827,6 +4844,21 @@ void Image::ClearTiles() {
         cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0,
                                to_general);
     });
+}
+
+std::string Image::SparseTilesText() const {
+    const SparseLayerMemory& s = sparse_layers;
+    const u64 tile = s.requirements.alignment;
+    std::string levels;
+    for (size_t level = 0; level < s.level_tiles.size(); ++level) {
+        const auto bound = std::ranges::count_if(
+            s.level_tiles[level], [](VmaAllocation allocation) { return allocation != nullptr; });
+        levels += fmt::format("{}{}", level == 0 ? "" : " ", (u64(bound) * tile) >> 20);
+    }
+    return fmt::format("{:#x} {}x{} {} layers format {}: {} MiB (levels {} MiB{})", gpu_addr,
+                       info.size.width, info.size.height, info.resources.layers,
+                       static_cast<u32>(info.format), s.bound_bytes >> 20, levels,
+                       sparse_skip_levels != 0 ? ", level 0 kept out" : "");
 }
 
 bool Image::BackTilesWhole() {
