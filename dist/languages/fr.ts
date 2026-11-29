@@ -8621,12 +8621,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi::Home</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/home.cpp" line="+542" />
+            <location filename="../../src/yuzu/fritchii/home.cpp" line="+575" />
             <source>Library</source>
             <translation>Bibliothèque</translation>
         </message>
         <message>
-            <location line="-192" />
+            <location line="-222" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
@@ -8651,24 +8651,26 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Menu</translation>
         </message>
         <message>
-            <location line="+108" />
-            <location line="+338" />
+            <location line="+138" />
+            <location line="+252" />
+            <location line="+144" />
             <source>Delete Shader Cache...</source>
             <translation>Supprimer le cache des shaders...</translation>
         </message>
         <message>
-            <location line="-381" />
+            <location line="-439" />
             <source>Saves</source>
             <translation>Sauvegardes</translation>
         </message>
         <message>
             <location line="+71" />
-            <location line="+303" />
+            <location line="+217" />
+            <location line="+144" />
             <source>Play</source>
             <translation>Jouer</translation>
         </message>
         <message>
-            <location line="-383" />
+            <location line="-441" />
             <source>Search a game</source>
             <translation>Chercher un jeu</translation>
         </message>
@@ -8704,12 +8706,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
         <message>
             <location line="+27" />
-            <location line="+125" />
+            <location line="+183" />
             <source>Never played</source>
             <translation>Jamais lancé</translation>
         </message>
         <message>
-            <location line="-120" />
+            <location line="-178" />
             <source>%1 min</source>
             <translation>%1 min</translation>
         </message>
@@ -8739,7 +8741,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>il y a %1 jours</translation>
         </message>
         <message>
-            <location line="+9" />
+            <location line="+10" />
             <source>Good evening</source>
             <translation>Bonsoir</translation>
         </message>
@@ -8772,18 +8774,20 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             </translation>
         </message>
         <message>
-            <location line="+2" />
-            <location line="+85" />
+            <location line="+1" />
+            <location line="+143" />
             <source>%1 played in all</source>
             <translation>%1 de jeu au total</translation>
         </message>
         <message>
-            <location line="-23" />
+            <location line="-67" />
+            <location line="+44" />
             <source>Selected</source>
             <translation>Sélectionné</translation>
         </message>
         <message>
-            <location line="+0" />
+            <location line="-44" />
+            <location line="+44" />
             <source>Continue</source>
             <translation>Reprendre</translation>
         </message>
@@ -9615,6 +9619,64 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <location line="+2" />
             <source>Folder size is not calculated during game discovery.</source>
             <translation>La taille des dossiers n'est pas calculée pendant la recherche des jeux.</translation>
+        </message>
+    </context>
+    <context>
+        <name>HomeView</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/qml/HomeView.qml" line="+66" />
+            <source>Search a game</source>
+            <translation>Chercher un jeu</translation>
+        </message>
+        <message>
+            <location line="+18" />
+            <source>Saves</source>
+            <translation>Sauvegardes</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Add games</source>
+            <translation>Ajouter des jeux</translation>
+        </message>
+        <message>
+            <location line="+57" />
+            <source>Play</source>
+            <translation>Jouer</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Game page</source>
+            <translation>Fiche du jeu</translation>
+        </message>
+        <message>
+            <location line="+11" />
+            <source>Library</source>
+            <translation>Bibliothèque</translation>
+        </message>
+        <message>
+            <location line="+6" />
+            <source>All</source>
+            <translation>Tous</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Played</source>
+            <translation>Joués</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Favorites</source>
+            <translation>Favoris</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Detailed list</source>
+            <translation>Liste détaillée</translation>
+        </message>
+        <message>
+            <location line="+20" />
+            <source>No game matches.</source>
+            <translation>Aucun jeu ne correspond.</translation>
         </message>
     </context>
     <context>

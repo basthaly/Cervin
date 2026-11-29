@@ -98,6 +98,10 @@ private:
     void OpenGame(const QString& path);
     void ShowHomeView();
     [[nodiscard]] QString GameMeta(const HomeGame& game) const;
+    /// The game list's menu for a game (and Play, Delete Shader Cache), at `at`.
+    void GameMenu(const QString& path, const QPoint& at);
+    /// The Qt Quick home screen's data (Cervin 2026-11-30).
+    void PushQuick(const QString& greeting_text, const QString& summary_text);
     [[nodiscard]] static QString PlayTimeText(u64 seconds);
     [[nodiscard]] static QString AgoText(qint64 seconds);
 
@@ -115,6 +119,7 @@ private:
     QStackedLayout* page_stack = nullptr;
     QWidget* home_view = nullptr;
     class GamePage* game_page = nullptr;
+    class QuickHomeBridge* quick = nullptr; ///< the Qt Quick home screen, when it loaded
     QToolButton* library_button = nullptr;
     QWidget* grid_box = nullptr;      ///< The game cards
     QGridLayout* grid = nullptr;

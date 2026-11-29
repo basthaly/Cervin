@@ -11,6 +11,8 @@
 #include <QApplication>
 #include <QButtonGroup>
 #include <QContextMenuEvent>
+#include <QCursor>
+#include <QQuickWidget>
 #include <QDateTime>
 #include <QFile>
 #include <QLineEdit>
@@ -52,6 +54,7 @@
 #include "qt_common/game_list/game_list_p.h"
 #include "yuzu/fritchii/fritchii_ui.h"
 #include "yuzu/fritchii/game_page.h"
+#include "yuzu/fritchii/quick_home.h"
 #include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/fritchii/quick_settings.h"
 #include "yuzu/fritchii/saves_window.h"
@@ -398,6 +401,36 @@ QWidget* Home::MakePage() {
     page->setObjectName(QStringLiteral("CervinPages"));
     page_stack = new QStackedLayout(page);
     page_stack->setContentsMargins(0, 0, 0, 0);
+    // Cervin (owner 2026-11-30): the home screen in Qt Quick (qml/HomeView.qml); the widget one
+    // below stays for CERVIN_WIDGET_HOME=1 and in case the view can't load.
+    if (!qEnvironmentVariableIsSet("CERVIN_WIDGET_HOME")) {
+        quick = new QuickHomeBridge(
+            this, {
+                      .play =
+                          [this](const QString& path) {
+                              for (const Game& game : games) {
+                                  if (game.path == path) {
+                                      hooks.play(game.path, game.program_id);
+                                      return;
+                                  }
+                              }
+                          },
+                      .open_game = [this](const QString& path) { OpenGame(path); },
+                      .show_menu = [this](const QString& path) { GameMenu(path, QCursor::pos()); },
+                      .add_games = [this] { hooks.add_folder(); },
+                      .open_saves = [this] { ShowSavesWindow(window, hooks.emulation_running); },
+                      .show_list = [this] { ShowList(); },
+                  });
+        if (QQuickWidget* const view = quick->MakeView(page)) {
+            home_view = view;
+            page_stack->addWidget(home_view);
+            game_page = new GamePage(window, hooks, [this] { ShowHomeView(); });
+            page_stack->addWidget(game_page);
+            return page;
+        }
+        delete quick;
+        quick = nullptr;
+    }
     home_view = new QWidget(page);
     home_view->setObjectName(QStringLiteral("FritchiiHome"));
     home_view->setAttribute(Qt::WA_StyledBackground);
@@ -617,17 +650,21 @@ void Home::Refresh() {
     const QString name = ProfileName();
     const int hour = QTime::currentTime().hour();
     const bool evening = hour >= 18 || hour < 5;
-    greeting->setText(name.isEmpty() ? (evening ? tr("Good evening") : tr("Hello"))
-                                     : (evening ? tr("Good evening, %1") : tr("Hello, %1")).arg(name));
+    const QString greeting_text =
+        name.isEmpty() ? (evening ? tr("Good evening") : tr("Hello"))
+                       : (evening ? tr("Good evening, %1") : tr("Hello, %1")).arg(name);
     u64 total = 0;
     for (const Game& game : games) {
         total += game.play_time;
     }
-    summary->setText(games.empty()
-                         ? tr("Add a folder of games to start.")
-                         : tr("%n game(s)", "", static_cast<int>(games.size())) +
-                               QStringLiteral(" · ") +
-                               tr("%1 played in all").arg(PlayTimeText(total)));
+    const QString summary_text =
+        games.empty() ? tr("Add a folder of games to start.")
+                      : tr("%n game(s)", "", static_cast<int>(games.size())) +
+                            QStringLiteral(" · ") + tr("%1 played in all").arg(PlayTimeText(total));
+    if (quick == nullptr) {
+        greeting->setText(greeting_text);
+        summary->setText(summary_text);
+    }
 
     // The game to continue: the card picked, else the last game started, else the most played,
     // else Ocarina of Time, else the first.
@@ -670,8 +707,62 @@ void Home::Refresh() {
     hero_path = pick ? pick->path : QString{};
     hero_title = pick ? pick->title : QString{};
     hero_id = pick ? pick->program_id : 0;
+    if (quick != nullptr) {
+        PushQuick(greeting_text, summary_text);
+        return;
+    }
     UpdateHero();
     RebuildGrid();
+}
+
+void Home::PushQuick(const QString& greeting_text, const QString& summary_text) {
+    QVariantList list;
+    QVariantMap hero_map;
+    for (const Game& game : games) {
+        const QString key = QStringLiteral("%1").arg(game.program_id, 16, 16, QLatin1Char('0')) +
+                            QLatin1Char('-') + QString::number(qHash(game.path));
+        QVariantMap entry;
+        entry[QStringLiteral("title")] = game.title;
+        entry[QStringLiteral("path")] = game.path;
+        entry[QStringLiteral("time")] = PlayTimeText(game.play_time);
+        entry[QStringLiteral("seconds")] = static_cast<double>(game.play_time);
+        entry[QStringLiteral("played")] = game.play_time > 0;
+        entry[QStringLiteral("favorite")] =
+            UISettings::values.favorited_ids.contains(game.program_id);
+        entry[QStringLiteral("cover")] = quick->AddCover(key, Rounded(game.icon, 372, 30));
+        list.append(entry);
+        if (game.path == hero_path) {
+            hero_map[QStringLiteral("title")] = game.title;
+            hero_map[QStringLiteral("path")] = game.path;
+            hero_map[QStringLiteral("meta")] = GameMeta(game);
+            hero_map[QStringLiteral("kicker")] =
+                (hero_picked ? tr("Selected") : tr("Continue")).toUpper();
+            hero_map[QStringLiteral("cover")] =
+                quick->AddCover(key + QStringLiteral("-big"), Rounded(game.icon, 420, 34));
+        }
+    }
+    quick->SetData(greeting_text, summary_text, list, hero_map);
+}
+
+void Home::GameMenu(const QString& path, const QPoint& at) {
+    u64 id = 0;
+    for (const Game& game : games) {
+        if (game.path == path) {
+            id = game.program_id;
+            break;
+        }
+    }
+    QMenu menu;
+    menu.addAction(Glyph(QStringLiteral("play"), 0xececf1, 16), tr("Play"), &menu,
+                   [this, path, id] { hooks.play(path, id); });
+    menu.addSeparator();
+    if (hooks.game_menu) {
+        hooks.game_menu(menu, id, path.toStdString());
+    }
+    menu.addSeparator();
+    menu.addAction(tr("Delete Shader Cache..."), &menu,
+                   [this, id] { hooks.delete_shader_cache(id); });
+    menu.exec(at);
 }
 
 void Home::UpdateHero() {

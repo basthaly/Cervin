@@ -224,6 +224,8 @@ add_executable(yuzu
     fritchii/fritchii_ui.h
     fritchii/home.cpp
     fritchii/home.h
+    fritchii/quick_home.cpp
+    fritchii/quick_home.h
     fritchii/quick_menu.cpp
     fritchii/quick_menu.h
     fritchii/game_page.cpp
@@ -346,6 +348,31 @@ set_source_files_properties(fritchii/fritchii_ui.cpp fritchii/main_window_fritch
 # (util/export_log.cpp).
 target_link_libraries(yuzu PRIVATE QuaZip::QuaZip)
 
+# Cervin (owner 2026-11-30): the new interface in Qt Quick, page by page (fritchii/qml).
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 QuickWidgets)
+target_link_libraries(yuzu PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::QuickWidgets)
+set(CERVIN_QML_FILES
+    fritchii/qml/Theme.qml
+    fritchii/qml/Icon.qml
+    fritchii/qml/PrimaryButton.qml
+    fritchii/qml/GhostButton.qml
+    fritchii/qml/Segmented.qml
+    fritchii/qml/Combo.qml
+    fritchii/qml/Toggle.qml
+    fritchii/qml/GameCover.qml
+    fritchii/qml/HomeView.qml)
+set_source_files_properties(fritchii/qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+foreach(qml_file IN LISTS CERVIN_QML_FILES)
+    get_filename_component(qml_name "${qml_file}" NAME)
+    set_source_files_properties("${qml_file}" PROPERTIES QT_RESOURCE_ALIAS "${qml_name}")
+endforeach()
+qt_add_qml_module(yuzu
+    URI Cervin.UI
+    VERSION 1.0
+    RESOURCE_PREFIX /qt/qml
+    NO_GENERATE_EXTRA_QMLDIRS
+    QML_FILES ${CERVIN_QML_FILES})
+
 # Cervin: translations (French). Every dist/languages/*.ts is compiled to a .qm and packed under
 # :/languages, where MainWindow::LoadTranslation looks for the system locale's file. Refresh the
 # source strings with lupdate (see dist/languages/README.md).
@@ -465,7 +492,7 @@ if (WIN32 AND NOT YUZU_USE_BUNDLED_QT)
          CONTENT "[Paths]\nPrefix=.\nPlugins=plugins\n")
     if (WINDEPLOYQT_EXECUTABLE)
         set(YUZU_EXE_DIR "$<TARGET_FILE_DIR:yuzu>")
-        add_custom_command(TARGET yuzu POST_BUILD COMMAND ${WINDEPLOYQT_EXECUTABLE} "$<TARGET_FILE:yuzu>" --dir "${YUZU_EXE_DIR}" --libdir "${YUZU_EXE_DIR}" --plugindir "${YUZU_EXE_DIR}/plugins" --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler --no-translations --verbose 0)
+        add_custom_command(TARGET yuzu POST_BUILD COMMAND ${WINDEPLOYQT_EXECUTABLE} "$<TARGET_FILE:yuzu>" --dir "${YUZU_EXE_DIR}" --libdir "${YUZU_EXE_DIR}" --plugindir "${YUZU_EXE_DIR}/plugins" --qmldir "${CMAKE_CURRENT_SOURCE_DIR}/fritchii/qml" --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler --no-translations --verbose 0)
     else()
         message(WARNING "windeployqt not found: copy the Qt DLLs next to the executable yourself")
     endif()

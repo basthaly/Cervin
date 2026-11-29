@@ -1,0 +1,43 @@
+pragma Singleton
+// SPDX-License-Identifier: GPL-3.0-or-later
+import QtQuick
+
+QtObject {
+    readonly property color ground: "#0e0e10"
+    readonly property color rail: "#0a0a0c"
+    readonly property color surface: "#151519"
+    readonly property color raised: "#1d1d23"
+    readonly property color line: "#222228"
+    readonly property color lineStrong: "#2c2c33"
+    readonly property color text: "#ececf1"
+    readonly property color textSoft: "#c9c9d3"
+    readonly property color textMuted: "#a1a1ae"
+    readonly property color textFaint: "#8e8e9a"
+    readonly property color accent: "#a78bfa"
+    readonly property color accentHover: "#b59dfb"
+    readonly property color accentInk: "#16121f"
+    readonly property color accentSoft: "#1f1b2e"
+    readonly property color accentLine: "#3b3160"
+    readonly property color accentText: "#c4b5fd"
+    readonly property color good: "#6ee7a0"
+    readonly property color goodSoft: "#13251b"
+    readonly property color warn: "#fcd34d"
+    readonly property color danger: "#fca5a5"
+    readonly property string font: "Inter"
+    readonly property int radius: 14
+    readonly property int fast: 140
+
+    readonly property var icons: ({
+        home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+        globe: "M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0zM3 12h18M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z",
+        sliders: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+        help: "M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01",
+        search: "M18 11a7 7 0 1 1-14 0a7 7 0 1 1 14 0zM20 20l-3.5-3.5",
+        play: "M7 4.5v15l12-7.5z",
+        check: "M5 12.5l4.5 4.5L19 7",
+        plus: "M12 5v14M5 12h14",
+        chevron: "M6 9l6 6 6-6",
+        undo: "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
+        spark: "M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"
+    })
+}
