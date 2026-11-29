@@ -120,6 +120,8 @@ private:
     QWidget* home_view = nullptr;
     class GamePage* game_page = nullptr;
     class QuickHomeBridge* quick = nullptr; ///< the Qt Quick home screen, when it loaded
+    class QuickGameBridge* quick_game = nullptr; ///< the Qt Quick game page, when it loaded
+    QWidget* game_view = nullptr;
     QToolButton* library_button = nullptr;
     QWidget* grid_box = nullptr;      ///< The game cards
     QGridLayout* grid = nullptr;

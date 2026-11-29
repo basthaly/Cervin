@@ -54,6 +54,7 @@
 #include "qt_common/game_list/game_list_p.h"
 #include "yuzu/fritchii/fritchii_ui.h"
 #include "yuzu/fritchii/game_page.h"
+#include "yuzu/fritchii/quick_game.h"
 #include "yuzu/fritchii/quick_home.h"
 #include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/fritchii/quick_settings.h"
@@ -424,6 +425,14 @@ QWidget* Home::MakePage() {
         if (QQuickWidget* const view = quick->MakeView(page)) {
             home_view = view;
             page_stack->addWidget(home_view);
+            quick_game = new QuickGameBridge(this, window, hooks, [this] { ShowHomeView(); });
+            if (QQuickWidget* const game = quick_game->MakeView(page)) {
+                game_view = game;
+                page_stack->addWidget(game_view);
+            } else {
+                delete quick_game;
+                quick_game = nullptr;
+            }
             game_page = new GamePage(window, hooks, [this] { ShowHomeView(); });
             page_stack->addWidget(game_page);
             return page;
@@ -811,6 +820,11 @@ QString Home::GameMeta(const HomeGame& game) const {
 void Home::OpenGame(const QString& path) {
     for (const Game& game : games) {
         if (game.path == path) {
+            if (quick_game != nullptr) {
+                quick_game->Open(game, GameMeta(game));
+                page_stack->setCurrentWidget(game_view);
+                return;
+            }
             game_page->Open(GamePageInfo{game, GameMeta(game)});
             page_stack->setCurrentWidget(game_page);
             return;

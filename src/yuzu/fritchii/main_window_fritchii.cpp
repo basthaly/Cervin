@@ -24,6 +24,7 @@
 #include "yuzu/fritchii/fritchii_ui.h"
 #include "yuzu/bootmanager.h"
 #include "yuzu/fritchii/game_controls.h"
+#include "yuzu/fritchii/quick_home.h"
 #include "yuzu/fritchii/quick_menu.h"
 #include "yuzu/fritchii/home.h"
 #include "yuzu/fritchii/precompile_gate.h"
@@ -294,6 +295,12 @@ void MainWindow::SetUpFritchiiUi() {
                                           Qt::NoModifier);
                         QApplication::sendEvent(card, &press);
                         break;
+                    }
+                    // The Qt Quick home screen: its first game.
+                    if (auto* const bridge = findChild<FritchiiUi::QuickHomeBridge*>();
+                        bridge != nullptr && !bridge->Games().isEmpty()) {
+                        bridge->openGame(
+                            bridge->Games().first().toMap().value(QStringLiteral("path")).toString());
                     }
                     QTimer::singleShot(1500, this, [this, file] {
                         grab().save(QString(file).replace(QStringLiteral(".png"),

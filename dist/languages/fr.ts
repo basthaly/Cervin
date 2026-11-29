@@ -8424,96 +8424,115 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
         <message>
             <location line="+35" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+38" />
             <source>DLSS priority</source>
             <translation>Priorité DLSS</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+1" />
             <source>Picture (base at 2/3)</source>
             <translation>Image (base aux 2/3)</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+2" />
             <source>Balanced (base at 58%)</source>
             <translation>Équilibre (base à 58 %)</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+2" />
             <source>FPS (base at half)</source>
             <translation>FPS (base à la moitié)</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+2" />
             <source>Max FPS (base at a third)</source>
             <translation>FPS max (base au tiers)</translation>
         </message>
         <message>
             <location line="+2" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+2" />
             <source>Edges only (DLAA): no FPS gain</source>
             <translation>Lissage seul (DLAA) : aucun gain de FPS</translation>
         </message>
         <message>
             <location line="+2" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+2" />
             <source>Auto (from the game's size)</source>
             <translation>Auto (selon la taille du jeu)</translation>
         </message>
         <message>
             <location line="+4" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+4" />
             <source>DLSS model</source>
             <translation>Modèle DLSS</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+1" />
             <source>Automatic (recommended)</source>
             <translation>Automatique (recommandé)</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+2" />
             <source>K: the all-rounder</source>
             <translation>K : le polyvalent</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+2" />
             <source>M: for a small base (FPS)</source>
             <translation>M : pour une petite base (FPS)</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+2" />
             <source>L: 4K from a very small base</source>
             <translation>L : la 4K depuis une très petite base</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+2" />
             <source>J: a bit sharper than K</source>
             <translation>J : un peu plus net que K</translation>
         </message>
         <message>
             <location line="+3" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+4" />
             <source>Console mode</source>
             <translation>Mode de la console</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+1" />
             <source>TV (sharper)</source>
             <translation>TV (plus net)</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+2" />
             <source>Handheld (smaller picture, more FPS)</source>
             <translation>Portable (image plus petite, plus de FPS)</translation>
         </message>
         <message>
             <location line="+3" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+5" />
             <source>Speed limit</source>
             <translation>Limite de vitesse</translation>
         </message>
         <message>
             <location line="+1" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+1" />
             <source>Normal speed</source>
             <translation>Vitesse normale</translation>
         </message>
         <message>
             <location line="+0" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+1" />
             <source>No limit (fast forward)</source>
             <translation>Sans limite (accéléré)</translation>
         </message>
@@ -8621,12 +8640,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi::Home</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/home.cpp" line="+575" />
+            <location filename="../../src/yuzu/fritchii/home.cpp" line="+584" />
             <source>Library</source>
             <translation>Bibliothèque</translation>
         </message>
         <message>
-            <location line="-222" />
+            <location line="-230" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
@@ -8651,26 +8670,26 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Menu</translation>
         </message>
         <message>
-            <location line="+138" />
+            <location line="+146" />
             <location line="+252" />
-            <location line="+144" />
+            <location line="+149" />
             <source>Delete Shader Cache...</source>
             <translation>Supprimer le cache des shaders...</translation>
         </message>
         <message>
-            <location line="-439" />
+            <location line="-444" />
             <source>Saves</source>
             <translation>Sauvegardes</translation>
         </message>
         <message>
             <location line="+71" />
             <location line="+217" />
-            <location line="+144" />
+            <location line="+149" />
             <source>Play</source>
             <translation>Jouer</translation>
         </message>
         <message>
-            <location line="-441" />
+            <location line="-446" />
             <source>Search a game</source>
             <translation>Chercher un jeu</translation>
         </message>
@@ -8797,7 +8816,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Dernière partie %1</translation>
         </message>
         <message>
-            <location line="+64" />
+            <location line="+69" />
             <source>No favourites yet: right click a game in the detailed list to add it.</source>
             <translation>Pas encore de favoris : fais un clic droit sur un jeu dans la liste détaillée pour l'ajouter.</translation>
         </message>
@@ -9619,6 +9638,139 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <location line="+2" />
             <source>Folder size is not calculated during game discovery.</source>
             <translation>La taille des dossiers n'est pas calculée pendant la recherche des jeux.</translation>
+        </message>
+    </context>
+    <context>
+        <name>GameView</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+78" />
+            <source>Home</source>
+            <translation>Accueil</translation>
+        </message>
+        <message>
+            <location line="+39" />
+            <source>Play</source>
+            <translation>Jouer</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Play online...</source>
+            <translation>Jouer en ligne…</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>In your favourites</source>
+            <translation>Dans tes favoris</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Add to favourites</source>
+            <translation>Ajouter aux favoris</translation>
+        </message>
+        <message>
+            <location line="+24" />
+            <source>This game's settings</source>
+            <translation>Réglages de ce jeu</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Updates, DLC and mods</source>
+            <translation>Mises à jour, DLC et mods</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Files and tools</source>
+            <translation>Fichiers et outils</translation>
+        </message>
+        <message>
+            <location line="+51" />
+            <source>Picture</source>
+            <translation>Image</translation>
+        </message>
+        <message>
+            <location line="+3" />
+            <source>DLSS needs an NVIDIA RTX card. "As in Settings" follows your main settings.</source>
+            <translation>Le DLSS demande une carte NVIDIA RTX. « Comme les Paramètres » suit tes réglages principaux.</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Console</source>
+            <translation>Console</translation>
+        </message>
+        <message>
+            <location line="+3" />
+            <source>TV: the best picture. Handheld: lighter for small cards.</source>
+            <translation>TV : la meilleure image. Portable : plus léger pour les petites cartes.</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Shaders</source>
+            <translation>Shaders</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Shaders this game has already used are kept, so effects don't stutter the next time. Clear them only if the picture looks wrong after an update.</source>
+            <translation>Les shaders déjà utilisés par ce jeu sont gardés, pour que les effets ne saccadent plus la fois suivante. Ne les vide que si l'image paraît fausse après une mise à jour.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Delete Shader Cache...</source>
+            <translation>Supprimer le cache des shaders...</translation>
+        </message>
+        <message>
+            <location line="+11" />
+            <source>A game is running</source>
+            <translation>Un jeu est en cours</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Close the game to change them here.</source>
+            <translation>Ferme le jeu pour les changer ici.</translation>
+        </message>
+        <message>
+            <location line="+6" />
+            <source>Recommended settings</source>
+            <translation>Réglages recommandés</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Cervin has settings made for this game: smoother races, especially online.</source>
+            <translation>Cervin a des réglages faits pour ce jeu : des courses plus fluides, surtout en ligne.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Recommended settings for this game...</source>
+            <translation>Réglages recommandés pour ce jeu...</translation>
+        </message>
+        <message>
+            <location line="+4" />
+            <source>All the game's settings</source>
+            <translation>Tous les réglages du jeu</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Graphics, audio, controls and more, for this game only. Everything else follows your Settings.</source>
+            <translation>Graphismes, son, manettes et plus, pour ce jeu seulement. Tout le reste suit tes Paramètres.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Open</source>
+            <translation>Ouvrir</translation>
+        </message>
+        <message>
+            <location line="+30" />
+            <source>No update, DLC or mod installed for this game.</source>
+            <translation>Aucune mise à jour, aucun DLC ni mod installé pour ce jeu.</translation>
+        </message>
+        <message>
+            <location line="+3" />
+            <source>To add an update or a DLC, use File &gt; Install Files. Mods go in the mod folder (Files and tools &gt; Open Mod Data Location).</source>
+            <translation>Pour ajouter une mise à jour ou un DLC : Fichier &gt; Installer des fichiers sur la NAND. Les mods vont dans le dossier des mods (Fichiers et outils &gt; Ouvrir l'emplacement des données des mods).</translation>
+        </message>
+        <message>
+            <location line="+8" />
+            <source>Manage saves...</source>
+            <translation>Gérer les sauvegardes...</translation>
         </message>
     </context>
     <context>
@@ -12286,7 +12438,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <translation>Null</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+47" />
+            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+48" />
             <source>Delete Shader Cache</source>
             <translation>Supprimer le cache des shaders</translation>
         </message>
