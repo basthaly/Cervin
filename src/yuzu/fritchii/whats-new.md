@@ -1,22 +1,24 @@
-## Cervin v1.0.7 — Moins de saccades sur NVIDIA, Paramètres plus rapides et mieux rangés
+## Cervin v1.0.8 — Mario Kart World stable sur les cartes de 8 Go, fenêtres réseau intégrées
 
-### Moins de saccades
+### Mario Kart World : la mémoire vidéo ne s'emballe plus
 
-- **Cartes NVIDIA : cache de shaders du pilote à 8 Go.** Au premier lancement, Cervin te propose
-  d'agrandir ce cache, pour Cervin seulement (le pilote le limite souvent à 1 Go, trop petit pour
-  les ~120 000 shaders d'OoT). Plus besoin de passer par l'application NVIDIA.
-- **Préparation des shaders plus maligne.** Cervin retient les shaders que tu croises en jouant :
-  la préparation en arrière-plan commence par les plus fréquents, et pendant la partie il prépare
-  en avance ceux qui viennent d'habitude juste après. Ça s'améliore à chaque session.
+- **Les grandes textures de lumière du décor sont gardées à demi-résolution.** MKW en charge
+  toujours plus au fil d'une course, et la mémoire vidéo montait jusqu'à saturer la carte
+  (10,7 Go sur 11 après 10 minutes de Survie). Après 10 minutes, il faut maintenant environ
+  2 Go de moins (7,5 Go au lieu de 9,7 sur une RTX 4070), et il y a deux fois moins de grosses
+  saccades. L'éclairage, déjà doux, reste le même à l'œil.
+- **Cartes de 8 Go : MKW reste stable.** Sur ces cartes, les grandes textures du terrain passent
+  aussi à demi-résolution. Testé sur une carte de 8 Go simulée : 30 FPS stables pendant
+  11 minutes de Survie, sans dépasser la mémoire de la carte. Les cartes de 12 Go et plus gardent
+  le terrain en pleine résolution.
 
-### Paramètres
+### Multijoueur
 
-- **Ils s'ouvrent quasi instantanément** (environ 25 ms au lieu d'une demi-seconde) : chaque
-  onglet est préparé seulement quand tu en as besoin.
-- **Vidéo et Vidéo › Avancée sont rangés en sections** (Résolution et upscaling, Netteté et
-  filtres, Image, Écran, Performance ; Fréquence d'images, Shaders et saccades, Vitesse, Textures,
-  Précision et compatibilité). Clique sur un titre pour replier ou déplier la section.
-- Deux réglages internes qui n'avaient rien à faire là sont cachés.
+- **Les fenêtres réseau ne passent plus au premier plan.** Salons, création de salon et connexion
+  directe s'ouvrent dans la fenêtre de Cervin, et pendant une partie, par-dessus le jeu sans le
+  cacher derrière une autre fenêtre. Rejoindre un salon pendant une partie n'ouvre plus la
+  fenêtre du salon par-dessus le jeu.
+- **Un bouton Multijoueur** dans la barre de gauche et dans la barre en jeu.
 
 ### Un problème ?
 
