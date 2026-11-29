@@ -40,6 +40,7 @@ class QLabel;
 class QLineEdit;
 class QListWidget;
 class QPushButton;
+class QVBoxLayout;
 class QTimer;
 
 namespace InputCommon {
@@ -120,6 +121,8 @@ private:
     void ApplyPreset(int preset);
 
     QWidget* preset_bar = nullptr;
+    QVBoxLayout* content_column = nullptr; ///< heading, presets, player cards, pages
+    bool player_cards_placed = false;
     std::vector<QPushButton*> preset_cards;
     QLabel* preset_note = nullptr;
     QLineEdit* search_box = nullptr;

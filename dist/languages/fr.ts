@@ -3450,19 +3450,19 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+435" />
+            <location line="+443" />
             <location line="+8" />
             <source>Audio</source>
             <translation>Son</translation>
         </message>
         <message>
-            <location line="-442" />
-            <location line="+440" />
+            <location line="-450" />
+            <location line="+448" />
             <source>CPU</source>
             <translation>CPU</translation>
         </message>
         <message>
-            <location line="-439" />
+            <location line="-447" />
             <source>Debug</source>
             <translation>Débogage</translation>
         </message>
@@ -3473,20 +3473,20 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+428" />
+            <location line="+436" />
             <location line="+7" />
             <source>General</source>
             <translation>Général</translation>
         </message>
         <message>
-            <location line="-434" />
-            <location line="+428" />
+            <location line="-442" />
+            <location line="+436" />
             <location line="+9" />
             <source>Graphics</source>
             <translation>Vidéo</translation>
         </message>
         <message>
-            <location line="-436" />
+            <location line="-444" />
             <source>GraphicsAdvanced</source>
             <translation>Graphismes avancés</translation>
         </message>
@@ -3502,13 +3502,13 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+425" />
+            <location line="+433" />
             <location line="+10" />
             <source>Controls</source>
             <translation>Contrôles</translation>
         </message>
         <message>
-            <location line="-434" />
+            <location line="-442" />
             <source>Profiles</source>
             <translation>Profils</translation>
         </message>
@@ -3519,13 +3519,13 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+424" />
+            <location line="+432" />
             <location line="+4" />
             <source>System</source>
             <translation>Système</translation>
         </message>
         <message>
-            <location line="-427" />
+            <location line="-435" />
             <source>Game List</source>
             <translation>Liste des jeux</translation>
         </message>
@@ -3536,12 +3536,12 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+32" />
-            <location line="+449" />
+            <location line="+457" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
         <message>
-            <location line="-448" />
+            <location line="-456" />
             <source>Some settings can't change while a game runs.</source>
             <translation>Certains paramètres ne peuvent pas changer pendant qu'un jeu tourne.</translation>
         </message>
@@ -3559,7 +3559,7 @@ Prend effet au lancement du jeu.</translation>
             <translation>Les utiliser aussi pour OoT</translation>
         </message>
         <message>
-            <location line="+345" />
+            <location line="+353" />
             <source>Advanced</source>
             <translation>Avancé</translation>
         </message>
@@ -3569,7 +3569,7 @@ Prend effet au lancement du jeu.</translation>
             <translation>Chercher un réglage</translation>
         </message>
         <message>
-            <location line="+38" />
+            <location line="+39" />
             <source>Quality</source>
             <translation>Qualité</translation>
         </message>
@@ -3614,7 +3614,7 @@ Prend effet au lancement du jeu.</translation>
             <translation>Aucun réglage ne correspond.</translation>
         </message>
         <message>
-            <location line="+64" />
+            <location line="+91" />
             <source>Close the game to change the preset.</source>
             <translation>Ferme le jeu pour changer de préréglage.</translation>
         </message>
@@ -3624,7 +3624,7 @@ Prend effet au lancement du jeu.</translation>
             <translation>Un préréglage change d'un coup la résolution, la priorité DLSS et l'anticrénelage, tout de suite. Les réglages propres à un jeu restent prioritaires.</translation>
         </message>
         <message>
-            <location line="-561" />
+            <location line="-589" />
             <source>Interface</source>
             <translation>Interface</translation>
         </message>
@@ -5236,7 +5236,7 @@ Exclusif peut réduire un peu la latence.</translation>
         </message>
         <message>
             <location line="+10" />
-            <location filename="../../src/yuzu/configuration/configure_input.cpp" line="+406" />
+            <location filename="../../src/yuzu/configuration/configure_input.cpp" line="+409" />
             <source>Connected</source>
             <translation>Connecté</translation>
         </message>
@@ -5251,23 +5251,28 @@ Exclusif peut réduire un peu la latence.</translation>
             <translation>Effacer</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/configuration/configure_input.cpp" line="-250" />
+            <location filename="../../src/yuzu/configuration/configure_input.cpp" line="-253" />
             <source>Microphone</source>
             <translation>Microphone</translation>
         </message>
         <message>
-            <location line="+196" />
+            <location line="+194" />
             <source>P%1</source>
             <translation>J%1</translation>
         </message>
         <message>
-            <location line="+54" />
-            <location line="+3" />
+            <location line="+59" />
+            <location line="+2" />
             <source>Free</source>
             <translation>Libre</translation>
         </message>
         <message>
             <location line="+3" />
+            <source>Any controller</source>
+            <translation>N'importe quelle manette</translation>
+        </message>
+        <message>
+            <location line="+4" />
             <source>Played as: %1</source>
             <translation>Jouée comme : %1</translation>
         </message>

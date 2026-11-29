@@ -53,6 +53,18 @@ public:
 
     QList<QWidget*> GetSubTabs() const;
 
+    /// Cervin: the player cards (BuildPlayerCards), for the Settings dialog to show over the
+    /// player pages it shows as its own tabs; null without the Fritchii UI.
+    [[nodiscard]] QWidget* PlayerCards() const {
+        return player_strip;
+    }
+    /// The page the dialog shows (its tab index): that player's card lights up.
+    void SetShownPlayer(int index);
+
+signals:
+    /// A player card was clicked: the dialog shows that player's page (tab `index`).
+    void PlayerCardClicked(int index);
+
 private:
     void changeEvent(QEvent* event) override;
     void RetranslateUI();
@@ -77,6 +89,8 @@ private:
     void BuildPlayerCards();
     void UpdatePlayerCards();
     std::array<QPushButton*, 4> player_cards{};
+    QWidget* player_strip = nullptr;
+    int shown_player = 0;
 
     std::unique_ptr<Ui::ConfigureInput> ui;
 

@@ -213,6 +213,14 @@ ConfigureDialog::ConfigureDialog(QWidget* parent, HotkeyRegistry& registry_,
 void ConfigureDialog::SaveScreenshots(const QString& folder) {
     QDir().mkpath(folder);
     grab().save(folder + QStringLiteral("/dialog.png"));
+    // CERVIN_TEST_SETTINGS_ROW=<n>: the whole dialog on that group (row.png).
+    if (const char* row = std::getenv("CERVIN_TEST_SETTINGS_ROW"); row != nullptr && row[0] != 0) {
+        ui->selectorList->setCurrentRow(std::atoi(row));
+        QCoreApplication::processEvents();
+        grab().save(folder + QStringLiteral("/row.png"));
+        ui->selectorList->setCurrentRow(0);
+        QCoreApplication::processEvents();
+    }
     // CERVIN_TEST_SETTINGS_PRESET=<0..2>: the Graphics group (video.png), then that preset
     // applied (video-preset.png).
     if (const char* preset = std::getenv("CERVIN_TEST_SETTINGS_PRESET");
@@ -619,6 +627,7 @@ void ConfigureDialog::BuildCervinShell() {
     // The group's name over its pages.
     auto* content = new QWidget(this);
     auto* column = new QVBoxLayout(content);
+    content_column = column;
     column->setContentsMargins(12, 0, 0, 0);
     column->setSpacing(6);
     page_heading = new QLabel(content);
@@ -839,6 +848,33 @@ void ConfigureDialog::UpdatePresetBar() {
         }
     }
     preset_bar->setVisible(graphics);
+    // The Controls group: the player cards over the player pages.
+    bool controls = false;
+    if (const auto items = ui->selectorList->selectedItems(); !items.isEmpty()) {
+        const int group = items[0]->data(Qt::UserRole).toInt();
+        if (group >= 0 && group < static_cast<int>(groups.size())) {
+            const auto& ids = groups[static_cast<size_t>(group)];
+            controls = std::find(ids.begin(), ids.end(), TabId::Input) != ids.end();
+        }
+    }
+    if (QWidget* const cards = input_tab ? input_tab->PlayerCards() : nullptr) {
+        if (!player_cards_placed && content_column != nullptr) {
+            content_column->insertWidget(content_column->indexOf(preset_bar) + 1, cards);
+            connect(input_tab.get(), &ConfigureInput::PlayerCardClicked, this,
+                    [this](int index) { ui->tabWidget->setCurrentIndex(index); });
+            connect(ui->tabWidget, &QTabWidget::currentChanged, this, [this](int index) {
+                if (input_tab && input_tab->PlayerCards() != nullptr &&
+                    input_tab->PlayerCards()->isVisible()) {
+                    input_tab->SetShownPlayer(index);
+                }
+            });
+            player_cards_placed = true;
+        }
+        cards->setVisible(controls);
+        if (controls) {
+            input_tab->SetShownPlayer(ui->tabWidget->currentIndex());
+        }
+    }
     // The saved values (Apply or a preset): the one that matches, else Custom.
     int active = 3;
     for (size_t i = 0; i < GraphicsPresets.size(); ++i) {

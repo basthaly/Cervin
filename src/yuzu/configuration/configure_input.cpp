@@ -331,11 +331,9 @@ void ConfigureInput::UpdateAllInputProfiles(std::size_t player_index) {
 }
 
 void ConfigureInput::BuildPlayerCards() {
-    auto* const top = qobject_cast<QBoxLayout*>(layout());
-    if (top == nullptr) {
-        return;
-    }
+    // The dialog shows the player pages as its own tabs, not this page: it places the strip.
     auto* strip = new QWidget(this);
+    strip->hide();
     auto* row = new QHBoxLayout(strip);
     row->setContentsMargins(0, 0, 0, 10);
     row->setSpacing(12);
@@ -372,16 +370,16 @@ void ConfigureInput::BuildPlayerCards() {
             if (!connected_controller_checkboxes[i]->isChecked()) {
                 PropagatePlayerNumberChanged(i, true);
             }
-            ui->tabWidget->setCurrentIndex(static_cast<int>(i));
+            shown_player = static_cast<int>(i);
+            emit PlayerCardClicked(static_cast<int>(i));
             UpdatePlayerCards();
         });
         row->addWidget(card, 1);
         player_cards[i] = card;
     }
-    top->insertWidget(0, strip);
+    player_strip = strip;
 
     const auto later = [this] { QTimer::singleShot(0, this, &ConfigureInput::UpdatePlayerCards); };
-    connect(ui->tabWidget, &QTabWidget::currentChanged, this, later);
     for (std::size_t i = 0; i < player_cards.size(); ++i) {
         connect(connected_controller_checkboxes[i], &QCheckBox::toggled, this, later);
         for (const char* const name : {"comboDevices", "comboControllerType"}) {
@@ -390,6 +388,11 @@ void ConfigureInput::BuildPlayerCards() {
             }
         }
     }
+    UpdatePlayerCards();
+}
+
+void ConfigureInput::SetShownPlayer(int index) {
+    shown_player = index;
     UpdatePlayerCards();
 }
 
@@ -405,14 +408,17 @@ void ConfigureInput::UpdatePlayerCards() {
         card->findChild<QLabel*>(QStringLiteral("CervinPlayerState"))
             ->setText(connected ? tr("Connected") : tr("Free"));
         card->findChild<QLabel*>(QStringLiteral("CervinPlayerName"))
-            ->setText(connected ? (devices != nullptr ? devices->currentText() : QString{})
-                                : tr("Free"));
+            ->setText(!connected            ? tr("Free")
+                      : devices == nullptr    ? QString{}
+                      : devices->currentText() == QStringLiteral("Any")
+                          ? tr("Any controller")
+                          : devices->currentText());
         card->findChild<QLabel*>(QStringLiteral("CervinPlayerDetail"))
             ->setText(connected && type != nullptr
                           ? tr("Played as: %1").arg(type->currentText())
                           : tr("Click to add this player, then pick a controller."));
         card->setProperty("cervinConnected", connected);
-        card->setProperty("cervinActive", ui->tabWidget->currentIndex() == static_cast<int>(i));
+        card->setProperty("cervinActive", shown_player == static_cast<int>(i));
         card->style()->unpolish(card);
         card->style()->polish(card);
         for (QLabel* const label : card->findChildren<QLabel*>()) {
