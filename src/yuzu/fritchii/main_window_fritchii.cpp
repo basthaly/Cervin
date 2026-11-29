@@ -171,19 +171,8 @@ void MainWindow::SetUpFritchiiUi() {
     connect(this, &MainWindow::EmulationStarting, fritchii_home,
             &FritchiiUi::Home::OnEmulationStarting);
 
-    // In-game controls: the menu bar is gone and the rail steps aside while a game runs.
-    auto* controls = new FritchiiUi::GameControls(
-        this, {.render = [this] { return static_cast<QWidget*>(render_window); },
-               .running = [] { return QtCommon::emu_thread && QtCommon::emu_thread->IsRunning(); },
-               .pause = ui->action_Pause,
-               .restart = ui->action_Restart,
-               .stop = ui->action_Stop,
-               .fullscreen = ui->action_Fullscreen,
-               .menus = {ui->menu_File, ui->menu_Emulation, ui->menu_View, ui->menu_Tools,
-                         ui->menu_Multiplayer, ui->menu_Help},
-               .network = ui->menu_Multiplayer});
-    connect(this, &MainWindow::EmulationStarting, controls, &FritchiiUi::GameControls::Start);
-    connect(this, &MainWindow::EmulationStopping, controls, &FritchiiUi::GameControls::Stop);
+    // In-game controls: Escape and its menu only (owner 2026-11-30: the strip at the top of the
+    // game is gone); a hint says so for a few seconds when a game starts (below).
 
     // Escape in a game: the quick menu over it (Cervin 2026-11-29).
     fritchii_quick_menu = new FritchiiUi::QuickMenu(
@@ -209,6 +198,9 @@ void MainWindow::SetUpFritchiiUi() {
          .stop = ui->action_Stop});
     connect(this, &MainWindow::EmulationStopping, fritchii_quick_menu,
             &FritchiiUi::QuickMenu::Dismiss);
+    connect(this, &MainWindow::EmulationStarting, fritchii_quick_menu, [this] {
+        QTimer::singleShot(4000, fritchii_quick_menu, &FritchiiUi::QuickMenu::ShowHint);
+    });
 
     // "Preparing shaders" before the game starts when its precompiled pipelines need preparing.
     auto* gate = new FritchiiUi::PrecompileGate(

@@ -222,25 +222,34 @@ void QuickMenu::Rebuild() {
     const auto [name, icon] = hooks.game ? hooks.game() : std::pair<QString, QPixmap>{};
     game_icon->setPixmap(RoundedIcon(icon, 44));
     game_name->setText(name.isEmpty() ? tr("The game") : name);
-    game_state->setText(resume_on_close ? tr("Paused") : tr("Paused before the menu opened"));
+    const bool running = hooks.running && hooks.running();
+    game_state->setText(running ? tr("Running") : tr("Paused"));
 
-    // Each entry closes the menu first; the game goes on unless the entry ends it.
-    const auto then = [this](QAction* action, bool resume) {
-        return [this, action, resume] {
-            if (resume) {
-                Continue();
-            } else {
-                Dismiss();
-            }
+    // Each entry closes the menu first. The menu never pauses the game by itself (owner
+    // 2026-11-30: an online race would be lost): Pause is an entry of its own.
+    const auto then = [this](QAction* action, bool) {
+        return [this, action] {
+            Continue();
             if (action != nullptr) {
                 action->trigger();
             }
         };
     };
 
-    QPushButton* resume = Item(QStringLiteral("play"), tr("Continue"), tr("Esc"));
-    resume->setProperty("cervinPrimary", true);
-    connect(resume, &QPushButton::clicked, this, &QuickMenu::Continue);
+    QPushButton* back = Item(QStringLiteral("play"), tr("Back to the game"), tr("Esc"));
+    back->setProperty("cervinPrimary", true);
+    connect(back, &QPushButton::clicked, this, &QuickMenu::Continue);
+
+    if (hooks.pause) {
+        QPushButton* pause = Item(running ? QStringLiteral("pause") : QStringLiteral("play"),
+                                  running ? tr("Pause the game") : tr("Resume the game"),
+                                  Shortcut(hooks.pause));
+        connect(pause, &QPushButton::clicked, this, [this] {
+            hooks.pause->trigger();
+            // The menu stays: its entry and the state under the name follow.
+            QTimer::singleShot(150, this, &QuickMenu::Rebuild);
+        });
+    }
 
     if (hooks.screenshot) {
         connect(Item(QStringLiteral("capture"), tr("Screenshot"), Shortcut(hooks.screenshot)),
@@ -259,10 +268,7 @@ void QuickMenu::Rebuild() {
         OpenMultiplayer(main_window);
     });
 
-    if (hooks.game_settings) {
-        connect(Item(QStringLiteral("settings"), tr("This game's settings"), {}),
-                &QPushButton::clicked, this, then(hooks.game_settings, false));
-    }
+    // No "This game's settings": a game's settings can't change while it runs.
     if (hooks.settings) {
         connect(Item(QStringLiteral("settings"), tr("Settings"), {}), &QPushButton::clicked, this,
                 then(hooks.settings, false));
@@ -298,7 +304,7 @@ void QuickMenu::Rebuild() {
         connect(quit, &QPushButton::clicked, this, then(hooks.stop, false));
     }
 
-    keys->setText(tr("Esc to continue") +
+    keys->setText(tr("Esc to go back to the game") +
                   (hooks.fullscreen && !Shortcut(hooks.fullscreen).isEmpty()
                        ? QStringLiteral("   ·   ") +
                              tr("%1 fullscreen").arg(Shortcut(hooks.fullscreen))
@@ -319,10 +325,6 @@ void QuickMenu::Open() {
     if (render == nullptr || !render->isVisible()) {
         return;
     }
-    resume_on_close = hooks.running && hooks.running();
-    if (resume_on_close && hooks.pause) {
-        hooks.pause->trigger();
-    }
     Rebuild();
     Follow();
     show();
@@ -335,10 +337,6 @@ void QuickMenu::Open() {
 void QuickMenu::Continue() {
     follow_timer->stop();
     hide();
-    if (resume_on_close && hooks.pause && hooks.running && !hooks.running()) {
-        hooks.pause->trigger();
-    }
-    resume_on_close = false;
     if (QWidget* const render = hooks.render ? hooks.render() : nullptr) {
         render->activateWindow();
         render->setFocus();
@@ -395,7 +393,7 @@ void QuickMenu::keyPressEvent(QKeyEvent* event) {
 }
 
 void QuickMenu::OnStats(const Core::PerfStatsResults& results) {
-    // Only while the game runs: the menu shows how it ran before the pause.
+    // Only while the game runs: paused, the card keeps how it ran.
     if (!hooks.running || !hooks.running()) {
         return;
     }
@@ -411,6 +409,9 @@ void QuickMenu::OnStats(const Core::PerfStatsResults& results) {
     }
     if (!std::isnan(results.emulation_speed)) {
         last_speed = results.emulation_speed * 100.0;
+    }
+    if (isVisible()) {
+        UpdatePerf();
     }
 }
 
@@ -429,6 +430,34 @@ void QuickMenu::UpdatePerf() {
     frame_label->setText(tr("%1 ms").arg(last_frametime_ms, 0, 'f', 1));
     speed_label->setText(tr("%1 %").arg(std::lround(last_speed)));
     bars->update();
+}
+
+void QuickMenu::ShowHint() {
+    QWidget* const render = hooks.render ? hooks.render() : nullptr;
+    if (render == nullptr || !render->isVisible() || isVisible()) {
+        return;
+    }
+    if (hint == nullptr) {
+        hint = new QWidget(render->window(), MenuFlags | Qt::WindowDoesNotAcceptFocus);
+        hint->setAttribute(Qt::WA_TranslucentBackground);
+        hint->setAttribute(Qt::WA_ShowWithoutActivating);
+        hint->setAttribute(Qt::WA_TransparentForMouseEvents);
+        auto* layout = new QHBoxLayout(hint);
+        layout->setContentsMargins(0, 0, 0, 0);
+        auto* label = new QLabel(hint);
+        label->setObjectName(QStringLiteral("CervinEscapeHint"));
+        label->setText(tr("<b>Esc</b>  menu: pause, screenshot, multiplayer, quit"));
+        layout->addWidget(label);
+    }
+    if (hint->parentWidget() != render->window()) {
+        hint->setParent(render->window(), MenuFlags | Qt::WindowDoesNotAcceptFocus);
+    }
+    hint->adjustSize();
+    const QRect area(render->mapToGlobal(QPoint(0, 0)), render->size());
+    hint->move(area.center().x() - hint->width() / 2, area.bottom() - hint->height() - 40);
+    hint->show();
+    hint->raise();
+    QTimer::singleShot(5000, hint, [this] { hint->hide(); });
 }
 
 } // namespace FritchiiUi

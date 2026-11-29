@@ -37,10 +37,11 @@ struct QuickMenuHooks {
     QAction* stop = nullptr;
 };
 
-/// Cervin (owner 2026-11-29, the "Nouvelle interface" mockup): Escape during a game pauses it and
-/// opens this menu over it, in place of the menus: Continue, screenshot, the room, this game's
-/// settings, Settings, fullscreen, the performance overlay, Restart and Quit, with the last frame
-/// rate and frame time beside it. Escape again (or Continue) closes it and the game goes on.
+/// Cervin (owner 2026-11-29, the "Nouvelle interface" mockup): Escape during a game opens this menu
+/// over it, in place of the menus: Back to the game, Pause, screenshot, the room, Settings,
+/// fullscreen, the performance overlay, Restart and Quit, with the frame rate and frame time beside
+/// it. It never pauses the game by itself (owner 2026-11-30: an online race goes on); Escape again
+/// closes it.
 /// A frameless window over the game: the game draws into a native window that covers plain
 /// widgets.
 class QuickMenu : public QWidget {
@@ -49,13 +50,15 @@ class QuickMenu : public QWidget {
 public:
     QuickMenu(MainWindow* main_window, QuickMenuHooks hooks);
 
-    /// Opens the menu (pausing the game), or closes it when open.
+    /// Opens the menu, or closes it when open. The game keeps running.
     void Toggle();
     void Open();
-    /// Closes the menu; the game goes on if it ran when the menu opened.
+    /// Closes the menu.
     void Continue();
     /// The game stopped: the menu goes without touching the game.
     void Dismiss();
+    /// "Esc: menu" for a few seconds at the bottom of the game (when a game starts).
+    void ShowHint();
     /// Test hook (CERVIN_TEST_QUICK_MENU): the menu over `area` without a game, saved as `file`.
     void SavePreview(const QRect& area, const QString& file);
 
@@ -87,6 +90,7 @@ private:
     QWidget* bars = nullptr;
     QLabel* keys = nullptr;
     QTimer* follow_timer = nullptr;
+    QWidget* hint = nullptr;
 
     std::deque<double> samples;   ///< frame rates while the game ran, newest last
     double last_fps = 0;

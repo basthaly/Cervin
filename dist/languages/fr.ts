@@ -9086,27 +9086,17 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Le jeu</translation>
         </message>
         <message>
-            <location line="+1" />
+            <location line="+2" />
             <source>Paused</source>
             <translation>En pause</translation>
         </message>
         <message>
-            <location line="+0" />
-            <source>Paused before the menu opened</source>
-            <translation>Déjà en pause avant le menu</translation>
-        </message>
-        <message>
-            <location line="+16" />
-            <source>Continue</source>
-            <translation>Reprendre</translation>
-        </message>
-        <message>
-            <location line="+0" />
+            <location line="+13" />
             <source>Esc</source>
             <translation>Échap</translation>
         </message>
         <message>
-            <location line="+5" />
+            <location line="+16" />
             <source>Screenshot</source>
             <translation>Capture d'écran</translation>
         </message>
@@ -9124,12 +9114,27 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             </translation>
         </message>
         <message>
-            <location line="+10" />
-            <source>This game's settings</source>
-            <translation>Réglages de ce jeu</translation>
+            <location line="-36" />
+            <source>Running</source>
+            <translation>En cours</translation>
         </message>
         <message>
-            <location line="+4" />
+            <location line="+13" />
+            <source>Back to the game</source>
+            <translation>Retour au jeu</translation>
+        </message>
+        <message>
+            <location line="+6" />
+            <source>Pause the game</source>
+            <translation>Mettre le jeu en pause</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Resume the game</source>
+            <translation>Reprendre le jeu</translation>
+        </message>
+        <message>
+            <location line="+28" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
@@ -9165,16 +9170,21 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
         <message>
             <location line="+5" />
-            <source>Esc to continue</source>
-            <translation>Échap pour reprendre</translation>
+            <source>Esc to go back to the game</source>
+            <translation>Échap pour revenir au jeu</translation>
         </message>
         <message>
-            <location line="+3" />
+            <location line="+142" />
+            <source>&lt;b&gt;Esc&lt;/b&gt;  menu: pause, screenshot, multiplayer, quit</source>
+            <translation>&lt;b&gt;Échap&lt;/b&gt;  menu : pause, capture, multijoueur, quitter</translation>
+        </message>
+        <message>
+            <location line="-139" />
             <source>%1 fullscreen</source>
             <translation>%1 plein écran</translation>
         </message>
         <message>
-            <location line="+121" />
+            <location line="+116" />
             <source>Steady</source>
             <translation>Stable</translation>
         </message>
@@ -12244,7 +12254,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <translation>Supprimer</translation>
         </message>
         <message>
-            <location line="+168" />
+            <location line="+160" />
             <source>the game</source>
             <translation>le jeu</translation>
         </message>
