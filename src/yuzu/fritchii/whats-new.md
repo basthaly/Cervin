@@ -14,10 +14,9 @@
 
 ### Multijoueur
 
-- **Les fenêtres réseau ne passent plus au premier plan.** Salons, création de salon et connexion
-  directe s'ouvrent dans la fenêtre de Cervin, et pendant une partie, par-dessus le jeu sans le
-  cacher derrière une autre fenêtre. Rejoindre un salon pendant une partie n'ouvre plus la
-  fenêtre du salon par-dessus le jeu.
+- **Les fenêtres réseau s'ouvrent dans Cervin.** Salons, création de salon et connexion directe
+  deviennent des pages de la fenêtre de Cervin, au lieu de fenêtres à part qui passaient devant
+  tout. C'est encore en rodage : si quelque chose cloche, envoie-nous le journal.
 - **Un bouton Multijoueur** dans la barre de gauche et dans la barre en jeu.
 
 ### Un problème ?
