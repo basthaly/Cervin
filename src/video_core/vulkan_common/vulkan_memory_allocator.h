@@ -20,6 +20,23 @@
 
 namespace Vulkan {
 
+/// Cervin: what a pool's device memory holds, for its VK_EXT_memory_priority priority.
+enum class MemoryPriorityClass {
+    Targets,     ///< Colour and depth targets: written and read every frame (1.0)
+    Buffers,     ///< The buffer cache's device buffers: vertex, index and uniform data (0.75)
+    SparseTiles, ///< Sparse texture tiles: Mario Kart World keeps every visited track's (0.4)
+};
+
+/// Set once at device creation: whether VK_EXT_memory_priority is enabled.
+void EnableMemoryPriority(bool enabled);
+
+/// A VkMemoryPriorityAllocateInfoEXT for VmaPoolCreateInfo::pMemoryAllocateNext (static storage,
+/// as VMA keeps the pointer for every block it makes), or null without the extension. Memory
+/// without one keeps the default 0.5 (textures, everything else). Past the budget the driver
+/// moves the lowest priorities into system memory first: an 8 GB card in a long online Mario
+/// Kart World session spilled for minutes at 18-25 FPS, with no say in what moved.
+[[nodiscard]] void* MemoryPriorityNext(MemoryPriorityClass kind);
+
     class Device;
 
 /// Hints and requirements for the backing memory type of a commit

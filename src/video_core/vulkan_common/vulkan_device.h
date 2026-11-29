@@ -68,6 +68,9 @@ struct VmaBudget;
     FEATURE(EXT, ExtendedDynamicState2, EXTENDED_DYNAMIC_STATE_2, extended_dynamic_state2)         \
     FEATURE(EXT, ExtendedDynamicState3, EXTENDED_DYNAMIC_STATE_3, extended_dynamic_state3)         \
     FEATURE(EXT, ImageViewMinLod, IMAGE_VIEW_MIN_LOD, image_view_min_lod)                         \
+    FEATURE(EXT, MemoryPriority, MEMORY_PRIORITY, memory_priority)                                 \
+    FEATURE(EXT, PageableDeviceLocalMemory, PAGEABLE_DEVICE_LOCAL_MEMORY,                          \
+            pageable_device_local_memory)                                                          \
     FEATURE(EXT, 4444Formats, 4444_FORMATS, format_a4b4g4r4)                                       \
     FEATURE(EXT, IndexTypeUint8, INDEX_TYPE_UINT8, index_type_uint8)                               \
     FEATURE(EXT, LineRasterization, LINE_RASTERIZATION, line_rasterization)                        \
@@ -963,6 +966,11 @@ FN_MAX_LIMIT_LIST
     /// Returns true if the device supports VK_EXT_depth_range_unrestricted.
     bool IsExtDepthRangeUnrestrictedSupported() const {
         return extensions.depth_range_unrestricted;
+    }
+
+    /// Returns true if the device supports VK_EXT_memory_priority (Cervin: see MemoryPriorityNext).
+    bool IsExtMemoryPrioritySupported() const {
+        return extensions.memory_priority;
     }
 
     /// Returns true if the device supports VK_EXT_image_view_min_lod.

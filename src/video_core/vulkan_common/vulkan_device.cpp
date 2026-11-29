@@ -48,6 +48,7 @@
 #include "video_core/vulkan_common/nsight_aftermath_tracker.h"
 #include "video_core/vulkan_common/vma.h"
 #include "video_core/vulkan_common/vulkan_debug_callback.h"
+#include "video_core/vulkan_common/vulkan_memory_allocator.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_kept_blocks.h"
 #include "video_core/nx2_perf.h"
@@ -1520,7 +1521,9 @@ VmaPool Device::GetSeparatePool(VmaAllocator owner, SeparatePool kind, u32 memor
             .maxBlockCount = 0,
             .priority = 0.f,
             .minAllocationAlignment = 0,
-            .pMemoryAllocateNext = nullptr,
+            .pMemoryAllocateNext = MemoryPriorityNext(kind == SeparatePool::DeviceBuffers
+                                                          ? MemoryPriorityClass::Buffers
+                                                          : MemoryPriorityClass::SparseTiles),
         };
         if (vmaCreatePool(owner, &ci, &pool) != VK_SUCCESS) {
             pool = VK_NULL_HANDLE;
@@ -2427,6 +2430,29 @@ void Device::RemoveUnsuitableExtensions() {
     extensions.image_view_min_lod = features.image_view_min_lod.minLod;
     RemoveExtensionFeatureIfUnsuitable(extensions.image_view_min_lod, features.image_view_min_lod,
                                        VK_EXT_IMAGE_VIEW_MIN_LOD_EXTENSION_NAME);
+
+    // VK_EXT_memory_priority and VK_EXT_pageable_device_local_memory (Cervin, see
+    // MemoryPriorityNext; CERVIN_MEMORY_PRIORITY=0 leaves both out).
+    {
+        static const bool wanted = [] {
+            const char* value = std::getenv("CERVIN_MEMORY_PRIORITY");
+            return value == nullptr || value[0] != '0';
+        }();
+        extensions.memory_priority = wanted && features.memory_priority.memoryPriority;
+        RemoveExtensionFeatureIfUnsuitable(extensions.memory_priority, features.memory_priority,
+                                           VK_EXT_MEMORY_PRIORITY_EXTENSION_NAME);
+        extensions.pageable_device_local_memory =
+            extensions.memory_priority &&
+            features.pageable_device_local_memory.pageableDeviceLocalMemory;
+        RemoveExtensionFeatureIfUnsuitable(extensions.pageable_device_local_memory,
+                                           features.pageable_device_local_memory,
+                                           VK_EXT_PAGEABLE_DEVICE_LOCAL_MEMORY_EXTENSION_NAME);
+        EnableMemoryPriority(extensions.memory_priority);
+        LOG_INFO(Render_Vulkan,
+                 "Memory priorities (CERVIN_MEMORY_PRIORITY): {}, pageable device-local memory {}",
+                 extensions.memory_priority ? "on" : "off",
+                 extensions.pageable_device_local_memory ? "on" : "off");
+    }
 
     // VK_EXT_descriptor_buffer
     extensions.descriptor_buffer = features.descriptor_buffer.descriptorBuffer;

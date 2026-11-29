@@ -3,6 +3,7 @@
 
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <atomic>
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -50,6 +51,40 @@
 #include "video_core/small_card.h"
 
 namespace Vulkan {
+
+namespace {
+std::atomic<bool> memory_priority_enabled{false};
+constexpr VkMemoryPriorityAllocateInfoEXT MemoryPriorityInfo(float priority) {
+    return VkMemoryPriorityAllocateInfoEXT{
+        .sType = VK_STRUCTURE_TYPE_MEMORY_PRIORITY_ALLOCATE_INFO_EXT,
+        .pNext = nullptr,
+        .priority = priority,
+    };
+}
+// Not const: VmaPoolCreateInfo takes a void* (VMA only reads it).
+VkMemoryPriorityAllocateInfoEXT TargetsPriority = MemoryPriorityInfo(1.0f);
+VkMemoryPriorityAllocateInfoEXT BuffersPriority = MemoryPriorityInfo(0.75f);
+VkMemoryPriorityAllocateInfoEXT SparseTilesPriority = MemoryPriorityInfo(0.4f);
+} // Anonymous namespace
+
+void EnableMemoryPriority(bool enabled) {
+    memory_priority_enabled.store(enabled, std::memory_order_relaxed);
+}
+
+void* MemoryPriorityNext(MemoryPriorityClass kind) {
+    if (!memory_priority_enabled.load(std::memory_order_relaxed)) {
+        return nullptr;
+    }
+    switch (kind) {
+    case MemoryPriorityClass::Targets:
+        return &TargetsPriority;
+    case MemoryPriorityClass::Buffers:
+        return &BuffersPriority;
+    case MemoryPriorityClass::SparseTiles:
+        return &SparseTilesPriority;
+    }
+    return nullptr;
+}
 namespace {
 
 // Helpers translating MemoryUsage to flags/usage
@@ -431,7 +466,7 @@ static VmaPool DepthPoolOfType(VmaAllocator allocator, u32 type, bool is_small) 
         .maxBlockCount = 0,
         .priority = 0.f,
         .minAllocationAlignment = 0,
-        .pMemoryAllocateNext = nullptr,
+        .pMemoryAllocateNext = MemoryPriorityNext(MemoryPriorityClass::Targets),
     };
     VmaPool pool{};
     if (vmaCreatePool(allocator, &pool_ci, &pool) != VK_SUCCESS) {
@@ -512,7 +547,7 @@ VmaPool ColourAttachmentPool(VmaAllocator allocator, const VkImageCreateInfo& ci
         .maxBlockCount = 0,
         .priority = 0.f,
         .minAllocationAlignment = 0,
-        .pMemoryAllocateNext = nullptr,
+        .pMemoryAllocateNext = MemoryPriorityNext(MemoryPriorityClass::Targets),
     };
     VmaPool pool{};
     if (vmaCreatePool(allocator, &pool_ci, &pool) != VK_SUCCESS) {
