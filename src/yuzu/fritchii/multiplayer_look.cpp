@@ -19,6 +19,7 @@
 #include <QLineEdit>
 #include <QPainter>
 #include <QPushButton>
+#include <QQuickWidget>
 #include <QSet>
 #include <QStyle>
 #include <QStyledItemDelegate>
@@ -32,6 +33,7 @@
 #include "core/core.h"
 #include "core/hle/service/acc/profile_manager.h"
 #include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/quick_rooms.h"
 
 namespace FritchiiUi {
 namespace {
@@ -508,6 +510,28 @@ void StyleLobbyPage(QDialog* lobby) {
                              });
         }
         break;
+    }
+    // Cervin (owner 2026-11-30): the rooms as cards in Qt Quick, each with its Join button, in
+    // place of the table (kept, hidden: its model and double click still do the work).
+    auto* bridge = new QuickRoomsBridge(rooms);
+    if (QQuickWidget* const view = bridge->MakeView(lobby)) {
+        if (lobby->layout() != nullptr &&
+            lobby->layout()->replaceWidget(rooms, view, Qt::FindChildrenRecursively) != nullptr) {
+            rooms->hide();
+            // The cards take the room the table had.
+            for (QBoxLayout* const box : lobby->findChildren<QBoxLayout*>()) {
+                if (const int at = box->indexOf(view); at >= 0) {
+                    box->setStretch(at, 1);
+                }
+            }
+            for (QPushButton* const button : lobby->findChildren<QPushButton*>()) {
+                if (button->text() == QObject::tr("Join") && button->property("cervinPrimary").toBool()) {
+                    button->hide();
+                }
+            }
+        } else {
+            delete view;
+        }
     }
 }
 

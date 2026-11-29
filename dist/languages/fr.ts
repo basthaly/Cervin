@@ -9643,7 +9643,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>GameView</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+78" />
+            <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+80" />
             <source>Home</source>
             <translation>Accueil</translation>
         </message>
@@ -9718,7 +9718,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Supprimer le cache des shaders...</translation>
         </message>
         <message>
-            <location line="+11" />
+            <location line="+12" />
             <source>A game is running</source>
             <translation>Un jeu est en cours</translation>
         </message>
@@ -15454,7 +15454,7 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
             <translation>Autres réglages</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/multiplayer_look.cpp" line="+170" />
+            <location filename="../../src/yuzu/fritchii/multiplayer_look.cpp" line="+172" />
             <source>You</source>
             <translation>Toi</translation>
         </message>
@@ -15535,18 +15535,18 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
         </message>
         <message>
             <location line="+5" />
-            <location line="+75" />
+            <location line="+91" />
             <source>Join by address</source>
             <translation>Rejoindre par adresse</translation>
         </message>
         <message>
-            <location line="-72" />
-            <location line="+61" />
+            <location line="-88" />
+            <location line="+77" />
             <source>Create a room</source>
             <translation>Créer un salon</translation>
         </message>
         <message>
-            <location line="-54" />
+            <location line="-70" />
             <source>Playing as</source>
             <translation>Tu joues en tant que</translation>
         </message>
@@ -15557,11 +15557,12 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
         </message>
         <message>
             <location line="+25" />
+            <location line="+28" />
             <source>Join</source>
             <translation>Rejoindre</translation>
         </message>
         <message>
-            <location line="+29" />
+            <location line="+17" />
             <source>Nickname</source>
             <translation>Pseudo</translation>
         </message>
@@ -16894,6 +16895,47 @@ p, li { white-space: pre-wrap; }
             <location line="+0" />
             <source>Cancel</source>
             <translation>Annuler</translation>
+        </message>
+    </context>
+    <context>
+        <name>RoomsView</name>
+        <message numerus="yes">
+            <location filename="../../src/yuzu/fritchii/qml/RoomsView.qml" line="+26" />
+            <source>%n room(s)</source>
+            <translation>
+                <numerusform>%n salon</numerusform>
+                <numerusform>%n salons</numerusform>
+            </translation>
+        </message>
+        <message>
+            <location line="+6" />
+            <source>No room matches: change the search or the filters, or refresh.</source>
+            <translation>Aucun salon ne correspond : change la recherche ou les filtres, ou actualise.</translation>
+        </message>
+        <message>
+            <location line="+67" />
+            <source>by %1</source>
+            <translation>par %1</translation>
+        </message>
+        <message>
+            <location line="+14" />
+            <source>%1 / %2 players</source>
+            <translation>%1 / %2 joueurs</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>full</source>
+            <translation>complet</translation>
+        </message>
+        <message>
+            <location line="+19" />
+            <source>Join</source>
+            <translation>Rejoindre</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Full</source>
+            <translation>Complet</translation>
         </message>
     </context>
     <context>
