@@ -327,21 +327,24 @@ enum class SparseTilesMode {
            Tegra::Nx2InSparseRegion(gpu_addr, size);
 }
 
-// Cervin: sparse tiled images whose level 0 stays out of video memory (never bound, never
-// uploaded); their views clamp to level 1 (VK_EXT_image_view_min_lod), so the GPU samples the
-// next level, at half resolution. Level 0 is 3/4 of an image.
-// - CERVIN_LIGHTMAP_HALF (default on, 0 off): the HDR lightmap arrays (BC6H, several layers).
-//   Mario Kart World keeps up to ~5.4 GB of their tiles mapped by the end of a race (the Switch 2
-//   has 12 GB for everything) and each mapped tile took as much VRAM: 4 -> 10.7 GB of an 11 GB
-//   budget in 10 min of Survival, over budget on 8 GB cards (FPS 50 -> 20). Halved, the same race
-//   on an RTX 4070: main heap 9.7 -> 7.5 GB, hitches over 100 ms 63 -> 27.
+// Cervin: sparse tiled images whose first levels stay out of video memory (never bound, never
+// uploaded); their views clamp past them (VK_EXT_image_view_min_lod), so the GPU samples the next
+// level kept, at half (one level kept out) or quarter (two) resolution. Level 0 is 3/4 of an
+// image, level 1 3/4 of the rest.
+// - CERVIN_LIGHTMAP_HALF (0 off, 1 one level, 2 two levels; default: one, two with the small card
+//   profile): the HDR lightmap arrays (BC6H, several layers). Mario Kart World keeps up to ~5.4 GB
+//   of their tiles mapped by the end of a race (the Switch 2 has 12 GB for everything) and each
+//   mapped tile took as much VRAM: 4 -> 10.7 GB of an 11 GB budget in 10 min of Survival, over
+//   budget on 8 GB cards (FPS 50 -> 20). Halved, the same race on an RTX 4070: main heap 9.7 ->
+//   7.5 GB, hitches over 100 ms 63 -> 27. Halved on an RTX 3070 (8 GB), 31 min online: the array
+//   still grew to 1.2 GB, 880 MiB of it level 1, with the heap 1.5 GB past the budget.
 // - CERVIN_SPARSE_HALF (0 never, 1 always, 2 default = with the small card profile): the other
 //   sparse tiled images too (Mario Kart World's 16384x16384 R8 and 8192x8192 R16 / R16G16 maps),
 //   for 8 GB cards, where they hold most of the video memory the texture cache can't evict.
 [[nodiscard]] u32 SparseSkipLevelsFor(const Device& device, const ImageInfo& info) {
-    static const bool lightmaps = [] {
+    static const int lightmaps = [] {
         const char* value = std::getenv("CERVIN_LIGHTMAP_HALF");
-        return value == nullptr || value[0] != '0';
+        return value == nullptr || value[0] == '\0' ? -1 : std::clamp(std::atoi(value), 0, 2);
     }();
     static const int others = [] {
         const char* value = std::getenv("CERVIN_SPARSE_HALF");
@@ -353,7 +356,10 @@ enum class SparseTilesMode {
     const bool lightmap = info.resources.layers > 1 && (info.format == PixelFormat::BC6H_UFLOAT ||
                                                         info.format == PixelFormat::BC6H_SFLOAT);
     if (lightmap) {
-        return lightmaps ? 1 : 0;
+        const u32 skip = lightmaps >= 0 ? static_cast<u32>(lightmaps)
+                         : VideoCore::SmallCard::Active() ? 2U
+                                                          : 1U;
+        return info.resources.levels > s32(skip) ? skip : 0U;
     }
     return others == 1 || (others == 2 && VideoCore::SmallCard::Active()) ? 1 : 0;
 }
@@ -3907,9 +3913,9 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
                 sparse_layers.tail_level > skip) {
                 sparse_skip_levels = skip;
                 LOG_INFO(Render_Vulkan,
-                         "Sparse tiled image {:#x}: level 0 kept out of video memory, sampled "
-                         "from level 1 ({}=0 keeps it)",
-                         gpu_addr,
+                         "Sparse tiled image {:#x}: levels 0-{} kept out of video memory, sampled "
+                         "from level {} ({}=0 keeps them)",
+                         gpu_addr, skip - 1, skip,
                          info.resources.layers > 1 ? "CERVIN_LIGHTMAP_HALF" : "CERVIN_SPARSE_HALF");
             }
         } else if (UsesSparseLayers(runtime_.device, info, gpu_addr_) && InitSparseLayers()) {
@@ -4858,7 +4864,9 @@ std::string Image::SparseTilesText() const {
     return fmt::format("{:#x} {}x{} {} layers format {}: {} MiB (levels {} MiB{})", gpu_addr,
                        info.size.width, info.size.height, info.resources.layers,
                        static_cast<u32>(info.format), s.bound_bytes >> 20, levels,
-                       sparse_skip_levels != 0 ? ", level 0 kept out" : "");
+                       sparse_skip_levels != 0
+                           ? fmt::format(", levels below {} kept out", sparse_skip_levels)
+                           : std::string{});
 }
 
 bool Image::BackTilesWhole() {
