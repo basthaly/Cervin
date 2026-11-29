@@ -899,6 +899,7 @@ private:
         u64 interval_sum{};
         u32 raised{};
         u32 capped{};
+        u32 spilled{}; ///< Checks with the driver's usage past the budget (floor quartered)
     } thrash_stats;
     /// The ghost slot of an address and shape.
     [[nodiscard]] static size_t ThrashSlot(GPUVAddr gpu_addr, u64 shape) noexcept {

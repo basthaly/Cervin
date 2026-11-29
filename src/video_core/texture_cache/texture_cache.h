@@ -1699,7 +1699,23 @@ void TextureCache<P>::TickThrashGuard() {
             thrash_image_bytes = bytes;
             if constexpr (requires { runtime.GetDeviceMemoryBudget(); }) {
                 const u64 budget = runtime.GetDeviceMemoryBudget();
-                if (budget != 0 && bytes > budget / 4 * 3) {
+                // Cervin: the images alone stayed under 3/4 of the budget while the driver's usage
+                // was well past it. An RTX 3070 (8 GB) in 31 min of online Mario Kart World: live
+                // images 4.9 GB of a 6.7 GB budget, buffers, sparse tiles and the driver's own
+                // 3.4 GB more, the heap at 7.4-8.3 GB, 10 s of every 10 over the budget for 8 min
+                // and 18-25 FPS, the floor at 600 frames (20 s at 30 FPS) all along, so the
+                // collector and the evictions before creates found nothing to take ("118 short").
+                // Spilling into system memory costs every frame; an image made again costs once:
+                // while the usage is past the budget the floor is quartered.
+                bool spilling = false;
+                if constexpr (requires { runtime.CanReportMemoryUsage(); }) {
+                    spilling = budget != 0 && runtime.CanReportMemoryUsage() &&
+                               runtime.GetDeviceMemoryUsage() > budget;
+                }
+                if (spilling) {
+                    floor /= 4;
+                    ++thrash_stats.spilled;
+                } else if (budget != 0 && bytes > budget / 4 * 3) {
                     floor /= 2;
                     ++thrash_stats.capped;
                 }
@@ -1712,7 +1728,7 @@ void TextureCache<P>::TickThrashGuard() {
     }
     auto& s = thrash_stats;
     const u64 remade = std::accumulate(s.remade.begin(), s.remade.end(), u64{0});
-    if (remade != 0 || thrash_floor != 0 || s.capped != 0) {
+    if (remade != 0 || thrash_floor != 0 || s.capped != 0 || s.spilled != 0) {
         const auto at = [&s](DeleteReason reason) { return s.remade[static_cast<size_t>(reason)]; };
         LOG_INFO(HW_GPU,
                  "Image churn (FRITCHII_TC_THRASH_GUARD={}) last 600 frames: {} images made, {} "
@@ -1720,7 +1736,7 @@ void TextureCache<P>::TickThrashGuard() {
                  "last use); deleted by: collector under pressure {}, collector {}, cold sweep "
                  "{}, superseded sweep {}, slot retire {}, join {}, unmap {}, unmap sweep {}, "
                  "other {}; collector age floor {} frames (raised {} times, halved {} times at "
-                 "3/4 of the budget), live images {} MiB",
+                 "3/4 of the budget, quartered {} times over the budget), live images {} MiB",
                  mode, s.made, remade, s.remade_kib >> 10, s.remade_costly,
                  remade != 0 ? static_cast<double>(s.interval_sum) / static_cast<double>(remade)
                              : 0.0,
@@ -1728,7 +1744,7 @@ void TextureCache<P>::TickThrashGuard() {
                  at(DeleteReason::ColdSweep), at(DeleteReason::SupersededSweep),
                  at(DeleteReason::SlotRetire), at(DeleteReason::Join), at(DeleteReason::Unmap),
                  at(DeleteReason::UnmapSweep), at(DeleteReason::Other), thrash_floor, s.raised,
-                 s.capped, thrash_image_bytes >> 20);
+                 s.capped, s.spilled, thrash_image_bytes >> 20);
     }
     s = {};
 }
