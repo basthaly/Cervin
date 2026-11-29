@@ -15,6 +15,8 @@
 #include "network/announce_multiplayer_session.h"
 #include "ui_client_room.h"
 #include "qt_common/game_list/game_list_p.h"
+#include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/multiplayer/client_room.h"
 #include "yuzu/multiplayer/message.h"
 #include "yuzu/multiplayer/moderation_dialog.h"
@@ -52,6 +54,9 @@ ClientRoomWindow::ClientRoomWindow(QWidget* parent)
     ui->moderation->setDefault(false);
     ui->moderation->setAutoDefault(false);
     connect(ui->chat, &ChatRoom::UserPinged, this, &ClientRoomWindow::ShowNotification);
+    if (FritchiiUi::Enabled()) {
+        FritchiiUi::StyleRoomPage(this);
+    }
     UpdateView();
 }
 
@@ -105,6 +110,13 @@ void ClientRoomWindow::UpdateView() {
                                .arg(memberlist.size())
                                .arg(information.member_slots));
             ui->description->setText(QString::fromStdString(information.description));
+            if (FritchiiUi::Enabled()) {
+                FritchiiUi::UpdateRoomPage(
+                    this, QString::fromStdString(information.name),
+                    QString::fromStdString(information.preferred_game.name),
+                    static_cast<int>(memberlist.size()), static_cast<int>(information.member_slots),
+                    QString::fromStdString(member->GetNickname()));
+            }
             return;
         }
     }

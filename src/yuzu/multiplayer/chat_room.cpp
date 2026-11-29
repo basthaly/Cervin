@@ -21,6 +21,8 @@
 #include "network/announce_multiplayer_session.h"
 #include "ui_chat_room.h"
 #include "qt_common/game_list/game_list_p.h"
+#include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/multiplayer/chat_room.h"
 #include "yuzu/multiplayer/message.h"
 #ifdef ENABLE_WEB_SERVICE
@@ -72,6 +74,9 @@ public:
         } else {
             name = QStringLiteral("%1 (%2)").arg(nickname, username);
         }
+        if (FritchiiUi::Enabled()) {
+            return FritchiiUi::ChatMessageHtml(timestamp, nickname, name, message, ContainsPing());
+        }
 
         QString style, text_color;
         if (ContainsPing()) {
@@ -113,6 +118,9 @@ public:
     }
 
     QString GetSystemChatMessage() const {
+        if (FritchiiUi::Enabled()) {
+            return FritchiiUi::ChatStatusHtml(timestamp, message);
+        }
         return QStringLiteral("[%1] <font color='%2'>* %3</font>")
             .arg(timestamp, QString::fromStdString(system_color), message);
     }

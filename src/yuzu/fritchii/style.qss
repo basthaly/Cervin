@@ -305,9 +305,62 @@ QPushButton#CervinSectionTitle {
 QPushButton#CervinSectionTitle:hover { color: #a78bfa; }
 /* Cervin: close button of a page shown in place of the library (multiplayer rooms). */
 QToolButton#CervinPageClose {
-    font-size: 16px; color: #9a9aa8; background: transparent; border: none; border-radius: 6px;
+    font-size: 20px; color: #9a9aa8; background: transparent; border: none; border-radius: 6px;
 }
 QToolButton#CervinPageClose:hover { color: #ececf1; background: #2a2a33; }
+/* Pages (ShowAsPage, multiplayer): header, red and violet buttons, cards (owner 2026-11-29). */
+QLabel#CervinPageTitle { font-size: 20px; font-weight: 600; color: #ececf1; }
+QLabel#CervinPageSubtitle { font-size: 13px; color: #9a9aa8; }
+QPushButton#CervinPageBack {
+    padding: 8px 14px 8px 8px; border: 1px solid #2a2a30; border-radius: 10px;
+    background: #18181b; color: #ececf1;
+}
+QPushButton#CervinPageBack:hover { background: #1f1f24; }
+QPushButton[cervinDanger="true"] {
+    padding: 8px 14px; border: 1px solid #5b2a2e; border-radius: 10px;
+    background: #2a1517; color: #fca5a5; font-weight: 600;
+}
+QPushButton[cervinDanger="true"]:hover { background: #3a1b1e; border-color: #7a3238; }
+QPushButton[cervinPrimary="true"] {
+    padding: 8px 16px; border: 1px solid #a78bfa; border-radius: 10px;
+    background: #a78bfa; color: #16121f; font-weight: 600;
+}
+QPushButton[cervinPrimary="true"]:hover { background: #b59dfb; border-color: #b59dfb; }
+QPushButton[cervinPrimary="true"]:disabled { background: #221d36; border-color: #2b2640; color: #6b6b78; }
+QLabel#CervinRoomStatus {
+    padding: 6px 12px; border-radius: 14px; background: #13251b; color: #6ee7a0; font-weight: 500;
+}
+QLabel#CervinRoomDescription { color: #c9c9d3; }
+QFrame#CervinNameBanner { border: 1px solid #2b2640; border-radius: 12px; background: #1c1830; }
+QFrame#CervinNameBanner QLabel { background: transparent; border: none; }
+QLabel#CervinBannerIcon { background: #2b2640; border-radius: 10px; }
+QLabel#CervinBannerTitle { font-weight: 600; color: #ececf1; }
+QLabel#CervinBannerText { color: #b9b4cc; }
+QPushButton#CervinBannerKeep { background: transparent; border: none; color: #b9b4cc; }
+QPushButton#CervinBannerKeep:hover { color: #ececf1; background: #2b2640; }
+QFrame[cervinCard="true"], QTextEdit[cervinCard="true"] {
+    border: 1px solid #222227; border-radius: 14px; background: #161619;
+}
+QTextEdit[cervinCard="true"] { padding: 8px 14px; }
+QLabel#CervinCardTitle { font-size: 15px; font-weight: 600; color: #ececf1; }
+QLabel#CervinPlayerCount { color: #9a9aa8; }
+QTreeView[cervinPlayers="true"] { background: transparent; border: none; }
+QTreeView[cervinPlayers="true"]::item:selected { background: transparent; }
+QCheckBox[cervinChip="true"] {
+    padding: 7px 12px; border: 1px solid #2a2a30; border-radius: 16px; color: #c9c9d3;
+}
+QCheckBox[cervinChip="true"]:hover { border-color: #3a3a42; }
+QCheckBox[cervinChip="true"]:checked { border-color: #3b3160; background: #221d36; color: #c4b5fd; }
+QCheckBox[cervinChip="true"]::indicator { width: 0px; height: 0px; border: none; }
+QTreeView[cervinRooms="true"] {
+    border: 1px solid #222227; border-radius: 14px; background: #161619; padding: 4px;
+}
+QTreeView[cervinRooms="true"]::item { padding: 9px 6px; }
+QTreeView[cervinRooms="true"]::item:hover { background: #1d1d22; }
+QTreeView[cervinRooms="true"]::item:selected { background: #221d36; color: #ececf1; }
+QTreeView[cervinRooms="true"] QHeaderView::section {
+    background: #161619; color: #9a9aa8; font-weight: 600; padding: 10px 6px;
+}
 QLabel#CervinSectionText { color: #9a9aa8; padding: 0 2px 4px 2px; }
 QLabel#CervinIntro { color: #9a9aa8; }
 QLabel#CervinWhat { color: #c9c9d3; }

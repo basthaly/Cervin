@@ -9,6 +9,8 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QStatusBar>
+#include <array>
+#include <QDialog>
 #include <QTimer>
 
 #include <fmt/format.h>
@@ -216,6 +218,33 @@ void MainWindow::SetUpFritchiiUi() {
                 OnConfigure();
             }
             close();
+        });
+    }
+    // Cervin test hook: CERVIN_TEST_MULTIPLAYER_SHOT=<folder> opens the public rooms, Create Room
+    // and Join by Address pages one after the other, saves each as <folder>/<page>.png and quits.
+    if (const char* shot = std::getenv("CERVIN_TEST_MULTIPLAYER_SHOT"); shot && shot[0] != 0) {
+        const QString folder = QString::fromLocal8Bit(shot);
+        QTimer::singleShot(5000, this, [this, folder] {
+            const std::array<std::pair<QAction*, QString>, 3> pages{{
+                {ui->action_View_Lobby, QStringLiteral("Lobby")},
+                {ui->action_Start_Room, QStringLiteral("HostRoom")},
+                {ui->action_Connect_To_Room, QStringLiteral("DirectConnect")},
+            }};
+            int delay = 0;
+            for (const auto& [action, name] : pages) {
+                QTimer::singleShot(delay, this, [action] { action->trigger(); });
+                QTimer::singleShot(delay + 2500, this, [this, folder, name] {
+                    for (QDialog* const page : findChildren<QDialog*>(name)) {
+                        if (page->isVisible()) {
+                            page->grab().save(folder + QLatin1Char('/') + name +
+                                              QStringLiteral(".png"));
+                            page->reject();
+                        }
+                    }
+                });
+                delay += 3500;
+            }
+            QTimer::singleShot(delay + 500, this, &QWidget::close);
         });
     }
 }

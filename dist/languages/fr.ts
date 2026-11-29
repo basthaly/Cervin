@@ -186,7 +186,7 @@ li.checked::marker { content: "\2612"; }
             <translation>Envoyer</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/multiplayer/chat_room.cpp" line="+182" />
+            <location filename="../../src/yuzu/multiplayer/chat_room.cpp" line="+190" />
             <source>Members</source>
             <translation>Membres</translation>
         </message>
@@ -286,13 +286,13 @@ Cela bannirait à la fois son nom d'utilisateur du forum et son adresse IP.</tra
         <message>
             <location line="+10" />
             <source>Leave Room</source>
-            <translation>Quitter le Salon</translation>
+            <translation>Quitter le salon</translation>
         </message>
     </context>
     <context>
         <name>ClientRoomWindow</name>
         <message>
-            <location filename="../../src/yuzu/multiplayer/client_room.cpp" line="+80" />
+            <location filename="../../src/yuzu/multiplayer/client_room.cpp" line="+85" />
             <source>Connected</source>
             <translation>Connecté</translation>
         </message>
@@ -8014,7 +8014,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>DirectConnectWindow</name>
         <message>
-            <location filename="../../src/yuzu/multiplayer/direct_connect.cpp" line="+123" />
+            <location filename="../../src/yuzu/multiplayer/direct_connect.cpp" line="+129" />
             <source>Connecting</source>
             <translation>Connexion</translation>
         </message>
@@ -8027,7 +8027,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="+365" />
+            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="+471" />
             <source>&amp;Game</source>
             <translation>&amp;Jeu</translation>
         </message>
@@ -9105,7 +9105,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>HostRoomWindow</name>
         <message>
-            <location filename="../../src/yuzu/multiplayer/host_room.cpp" line="+186" />
+            <location filename="../../src/yuzu/multiplayer/host_room.cpp" line="+192" />
             <source>Error</source>
             <translation>Erreur</translation>
         </message>
@@ -9542,10 +9542,10 @@ ou clique pour parcourir</translation>
         <message>
             <location line="+20" />
             <source>Refresh Lobby</source>
-            <translation>Rafraichir le menu</translation>
+            <translation>Actualiser</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/multiplayer/lobby.cpp" line="+122" />
+            <location filename="../../src/yuzu/multiplayer/lobby.cpp" line="+128" />
             <source>Password Required to Join</source>
             <translation>Mot de passe requis pour rejoindre</translation>
         </message>
@@ -11785,7 +11785,7 @@ Le profil %1 d'origine n'a pas été modifié. Garde-le jusqu'à ce que tu aies 
     <context>
         <name>MultiplayerState</name>
         <message>
-            <location filename="../../src/yuzu/multiplayer/state.cpp" line="+93" />
+            <location filename="../../src/yuzu/multiplayer/state.cpp" line="+95" />
             <source>Current connection status</source>
             <translation>État actuel de la connexion</translation>
         </message>
@@ -13836,7 +13836,19 @@ Ferme tout émulateur ou programme qui l'utilise, puis relance Cervin.</translat
             <translation>Vidage des caches de shaders...</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="+4" />
+            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="-331" />
+            <location line="+36" />
+            <location line="+25" />
+            <source>Back</source>
+            <translation>Retour</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Back to game</source>
+            <translation>Retour au jeu</translation>
+        </message>
+        <message>
+            <location line="+274" />
             <source>GRAPHICS</source>
             <translation>GRAPHISMES</translation>
         </message>
@@ -14441,8 +14453,7 @@ Les sauvegardes présentes sont d'abord mises de côté dans :
             <translation>Déplacer les sauvegardes qui n'apparaissent pas dans ton profil Cervin ?</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="-505" />
-            <location filename="../../src/yuzu/fritchii/saves_window.cpp" line="-379" />
+            <location line="-379" />
             <location line="+416" />
             <source>Close</source>
             <translation>Fermer</translation>
@@ -14644,6 +14655,118 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
             <location filename="../../src/yuzu/configuration/setting_cards.cpp" line="-108" />
             <source>Other settings</source>
             <translation>Autres réglages</translation>
+        </message>
+        <message>
+            <location filename="../../src/yuzu/fritchii/multiplayer_look.cpp" line="+169" />
+            <source>You</source>
+            <translation>Toi</translation>
+        </message>
+        <message>
+            <location line="+68" />
+            <source>In game, you are called "%1"</source>
+            <translation>En jeu, tu t'appelles « %1 »</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Your nickname in this room is "%1". Games show the name of your Switch profile.</source>
+            <translation>Ton pseudo dans ce salon est « %1 ». Les jeux affichent le nom de ton profil Switch.</translation>
+        </message>
+        <message>
+            <location line="+4" />
+            <source>Keep %1</source>
+            <translation>Garder %1</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Use "%1" in game</source>
+            <translation>Utiliser « %1 » en jeu</translation>
+        </message>
+        <message>
+            <location line="+41" />
+            <source>Done: in game you will be "%1"</source>
+            <translation>C'est fait : en jeu, tu seras « %1 »</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Applied when you stop this game: the next time it starts, it uses your nickname.</source>
+            <translation>Appliqué quand tu quittes ce jeu : au prochain lancement, il utilisera ton pseudo.</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Games started from now on use your nickname.</source>
+            <translation>Les jeux lancés à partir de maintenant utilisent ton pseudo.</translation>
+        </message>
+        <message>
+            <location line="+31" />
+            <source>Connected</source>
+            <translation>Connecté</translation>
+        </message>
+        <message>
+            <location line="+31" />
+            <source>Write a message... (@name to mention)</source>
+            <translation>Écris un message… (@pseudo pour mentionner)</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Send</source>
+            <translation>Envoyer</translation>
+        </message>
+        <message>
+            <location line="+16" />
+            <source>Players</source>
+            <translation>Joueurs</translation>
+        </message>
+        <message>
+            <location line="+30" />
+            <source>%1 / %2 players</source>
+            <translation>%1 / %2 joueurs</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>%1 · %2 / %3 players</source>
+            <translation>%1 · %2 / %3 joueurs</translation>
+        </message>
+        <message>
+            <location line="+17" />
+            <source>Multiplayer</source>
+            <translation>Multijoueur</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Join a public room or create your own.</source>
+            <translation>Rejoins un salon public ou crée le tien.</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <location line="+72" />
+            <source>Join by address</source>
+            <translation>Rejoindre par adresse</translation>
+        </message>
+        <message>
+            <location line="-69" />
+            <location line="+58" />
+            <source>Create a room</source>
+            <translation>Créer un salon</translation>
+        </message>
+        <message>
+            <location line="-51" />
+            <source>Playing as</source>
+            <translation>Tu joues en tant que</translation>
+        </message>
+        <message>
+            <location line="+6" />
+            <source>Search a room or a game</source>
+            <translation>Chercher un salon ou un jeu</translation>
+        </message>
+        <message>
+            <location line="+22" />
+            <source>Join</source>
+            <translation>Rejoindre</translation>
+        </message>
+        <message>
+            <location line="+29" />
+            <source>Nickname</source>
+            <translation>Pseudo</translation>
         </message>
     </context>
     <context>

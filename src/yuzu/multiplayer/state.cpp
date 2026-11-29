@@ -13,6 +13,7 @@
 #include "core/core.h"
 #include "qt_common/config/uisettings.h"
 #include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/game/game_list.h"
 #include "yuzu/multiplayer/client_room.h"
 #include "yuzu/multiplayer/direct_connect.h"
@@ -26,6 +27,7 @@ MultiplayerState::MultiplayerState(QWidget* parent, QStandardItemModel* game_lis
                                    QAction* leave_room_, QAction* show_room_, Core::System& system_)
     : QWidget(parent), game_list_model(game_list_model_), leave_room(leave_room_),
       show_room(show_room_), system{system_} {
+    FritchiiUi::SetMultiplayerSystem(&system);
     if (auto member = Network::GetRoomMember().lock()) {
         // register the network structs to use in slots and signals
         state_callback_handle = member->BindOnStateChanged(

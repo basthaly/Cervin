@@ -16,6 +16,8 @@
 #include "qt_common/config/uisettings.h"
 #include "ui_lobby.h"
 #include "qt_common/game_list/game_list_p.h"
+#include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/main_window.h"
 #include "yuzu/multiplayer/client_room.h"
 #include "yuzu/multiplayer/lobby.h"
@@ -95,6 +97,10 @@ Lobby::Lobby(QWidget* parent, QStandardItemModel* list,
     ui->games_owned->setChecked(UISettings::values.multiplayer_filter_games_owned.GetValue());
     ui->hide_empty->setChecked(UISettings::values.multiplayer_filter_hide_empty.GetValue());
     ui->hide_full->setChecked(UISettings::values.multiplayer_filter_hide_full.GetValue());
+
+    if (FritchiiUi::Enabled()) {
+        FritchiiUi::StyleLobbyPage(this);
+    }
 }
 
 Lobby::~Lobby() = default;

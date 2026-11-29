@@ -16,6 +16,8 @@
 #include "network/network.h"
 #include "qt_common/config/uisettings.h"
 #include "ui_direct_connect.h"
+#include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/main_window.h"
 #include "yuzu/multiplayer/client_room.h"
 #include "yuzu/multiplayer/direct_connect.h"
@@ -50,6 +52,10 @@ DirectConnectWindow::DirectConnectWindow(Core::System& system_, QWidget* parent)
     // TODO(jroweboy): Show or hide the connection options based on the current value of the combo
     // box. Add this back in when the traversal server support is added.
     connect(ui->connect, &QPushButton::clicked, this, &DirectConnectWindow::Connect);
+
+    if (FritchiiUi::Enabled()) {
+        FritchiiUi::StyleDirectConnectPage(this);
+    }
 }
 
 DirectConnectWindow::~DirectConnectWindow() = default;

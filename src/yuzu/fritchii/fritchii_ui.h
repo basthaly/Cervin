@@ -45,6 +45,9 @@ int ExecInMainWindow(QDialog* dialog, const char* rail_item = nullptr);
 /// As a window of its own it stayed above the game. False (nothing done) without the Fritchii UI:
 /// the caller shows it as before.
 bool ShowAsPage(QDialog* dialog, const char* rail_item = nullptr);
+/// The heading of a ShowAsPage page (owner 2026-11-29): `title` in place of the window title
+/// (empty: the window title again) and a grey line under it (empty: none).
+void SetPageHeading(QDialog* dialog, const QString& title, const QString& subtitle = {});
 
 /// Fusion style, the Graphite palette, Inter and the stylesheet. Does nothing (and returns false)
 /// when the Fritchii UI is off.

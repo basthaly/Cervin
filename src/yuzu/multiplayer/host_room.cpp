@@ -21,6 +21,8 @@
 #include "qt_common/config/uisettings.h"
 #include "ui_host_room.h"
 #include "qt_common/game_list/game_list_p.h"
+#include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/main_window.h"
 #include "yuzu/multiplayer/host_room.h"
 #include "yuzu/multiplayer/message.h"
@@ -77,6 +79,10 @@ HostRoomWindow::HostRoomWindow(QWidget* parent, QStandardItemModel* list,
     }
     ui->room_description->setText(
         QString::fromStdString(UISettings::values.multiplayer_room_description.GetValue()));
+
+    if (FritchiiUi::Enabled()) {
+        FritchiiUi::StyleHostPage(this);
+    }
 }
 
 HostRoomWindow::~HostRoomWindow() = default;

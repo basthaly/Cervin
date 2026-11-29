@@ -24,6 +24,8 @@
 #include <QEvent>
 #include <QEventLoop>
 #include <QPointer>
+#include <QBoxLayout>
+#include <QLabel>
 #include <QMainWindow>
 #include <QToolButton>
 #include <functional>
@@ -236,22 +238,60 @@ bool ShowAsPage(QDialog* dialog, const char* rail_item) {
                 PlacePage(dialog, area);
             }
         }));
-        // No title bar any more: a close button of its own, kept in the top right corner.
-        auto* close = new QToolButton(dialog);
-        close->setObjectName(QStringLiteral("CervinPageClose"));
-        close->setText(QStringLiteral("✕"));
-        close->setToolTip(QObject::tr("Close"));
-        close->setCursor(Qt::PointingHandCursor);
-        close->setFocusPolicy(Qt::NoFocus);
-        close->setAutoRaise(true);
-        close->setFixedSize(32, 32);
-        QObject::connect(close, &QToolButton::clicked, dialog, &QDialog::reject);
-        const auto corner = [dialog, close] {
-            close->move(dialog->width() - close->width() - 8, 8);
-            close->raise();
-        };
-        corner();
-        dialog->installEventFilter(new ResizeFollower(close, corner));
+        // No title bar any more: a header row of its own on top of the page (owner 2026-11-29:
+        // a close cross in the top right corner sat under Cervin's own and was taken for it).
+        // Back on the left closes the page, the title follows the window title (or
+        // SetPageHeading), the page's own buttons (property "cervinPageActions") go right.
+        if (auto* const box = qobject_cast<QBoxLayout*>(dialog->layout())) {
+            auto* header = new QWidget(dialog);
+            header->setObjectName(QStringLiteral("CervinPageHeader"));
+            auto* row = new QHBoxLayout(header);
+            row->setContentsMargins(0, 0, 0, 4);
+            row->setSpacing(16);
+            auto* back = new QPushButton(Icon(QStringLiteral("chevron-left"), 18),
+                                         QObject::tr("Back"), header);
+            back->setObjectName(QStringLiteral("CervinPageBack"));
+            back->setCursor(Qt::PointingHandCursor);
+            back->setAutoDefault(false);
+            QObject::connect(back, &QPushButton::clicked, dialog, &QDialog::reject);
+            row->addWidget(back);
+            auto* titles = new QVBoxLayout;
+            titles->setSpacing(2);
+            auto* title = new QLabel(header);
+            title->setObjectName(QStringLiteral("CervinPageTitle"));
+            auto* subtitle = new QLabel(header);
+            subtitle->setObjectName(QStringLiteral("CervinPageSubtitle"));
+            titles->addWidget(title);
+            titles->addWidget(subtitle);
+            row->addLayout(titles, 1);
+            if (auto* const actions =
+                    qobject_cast<QWidget*>(dialog->property("cervinPageActions").value<QObject*>())) {
+                row->addWidget(actions);
+            }
+            box->insertWidget(0, header);
+            box->setContentsMargins(28, 20, 28, 24);
+            box->setSpacing(16);
+            const auto heading = [dialog, title, subtitle] {
+                const QString own = dialog->property("cervinPageTitle").toString();
+                title->setText(own.isEmpty() ? dialog->windowTitle() : own);
+                const QString sub = dialog->property("cervinPageSubtitle").toString();
+                subtitle->setText(sub);
+                subtitle->setVisible(!sub.isEmpty());
+            };
+            heading();
+            QObject::connect(dialog, &QWidget::windowTitleChanged, title, heading);
+        } else {
+            // A layout without rows: a close button kept in the top left corner.
+            auto* close = new QToolButton(dialog);
+            close->setObjectName(QStringLiteral("CervinPageClose"));
+            close->setText(QStringLiteral("‹"));
+            close->setToolTip(QObject::tr("Back"));
+            close->setCursor(Qt::PointingHandCursor);
+            close->setAutoRaise(true);
+            close->setFixedSize(32, 32);
+            close->move(8, 8);
+            QObject::connect(close, &QToolButton::clicked, dialog, &QDialog::reject);
+        }
     }
     auto* const area = qobject_cast<QWidget*>(dialog->property("cervinPageArea").value<QObject*>());
     if (area == nullptr) {
@@ -269,6 +309,10 @@ bool ShowAsPage(QDialog* dialog, const char* rail_item) {
             dialog->setWindowModality(Qt::NonModal);
         }
         PlacePage(dialog, area);
+        if (auto* const back = dialog->findChild<QPushButton*>(QStringLiteral("CervinPageBack"))) {
+            const bool in_game = QtCommon::system != nullptr && QtCommon::system->IsPoweredOn();
+            back->setText(in_game ? QObject::tr("Back to game") : QObject::tr("Back"));
+        }
     }
     // Light the rail's button (and darken the library's) each time the page comes up.
     QWidget* const rail =
@@ -299,6 +343,21 @@ bool ShowAsPage(QDialog* dialog, const char* rail_item) {
     dialog->raise();
     dialog->setFocus();
     return true;
+}
+
+void SetPageHeading(QDialog* dialog, const QString& title, const QString& subtitle) {
+    if (dialog == nullptr) {
+        return;
+    }
+    dialog->setProperty("cervinPageTitle", title);
+    dialog->setProperty("cervinPageSubtitle", subtitle);
+    if (auto* const label = dialog->findChild<QLabel*>(QStringLiteral("CervinPageTitle"))) {
+        label->setText(title.isEmpty() ? dialog->windowTitle() : title);
+    }
+    if (auto* const label = dialog->findChild<QLabel*>(QStringLiteral("CervinPageSubtitle"))) {
+        label->setText(subtitle);
+        label->setVisible(!subtitle.isEmpty());
+    }
 }
 
 int ExecInMainWindow(QDialog* dialog, const char* rail_item) {
