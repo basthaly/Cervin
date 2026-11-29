@@ -3,6 +3,7 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <string>
 #include <vector>
 #include <QPixmap>
@@ -72,6 +73,8 @@ public:
 
     /// A game is starting in the main window: the render view takes the space.
     void OnEmulationStarting();
+    /// The library's game with that program ID (as last listed), for the in-game menu.
+    [[nodiscard]] std::optional<HomeGame> FindGame(u64 program_id) const;
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;

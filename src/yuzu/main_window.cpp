@@ -80,6 +80,7 @@
 #include "fritchii/occlusion_offer.h"
 #include "fritchii/fritchii_ui.h"
 #include "fritchii/perf_overlay.h"
+#include "fritchii/quick_menu.h"
 #include "fritchii/switches_window.h"
 #include "util/overlay_dialog.h"
 
@@ -1881,6 +1882,11 @@ void MainWindow::InitializeHotkeys() {
     };
 
     connect_shortcut(QStringLiteral("Exit Fullscreen"), [&] {
+        // Cervin (owner 2026-11-29): Escape in a game opens the quick menu (fullscreen is in it).
+        if (emulation_running && fritchii_quick_menu != nullptr) {
+            fritchii_quick_menu->Toggle();
+            return;
+        }
         if (emulation_running && ui->action_Fullscreen->isChecked()) {
             ui->action_Fullscreen->setChecked(false);
             ToggleFullscreen();

@@ -71,6 +71,7 @@ enum class DumpRomFSTarget;
 class GameListPlaceholder;
 namespace FritchiiUi {
 class Home;
+class QuickMenu;
 }
 
 class QtAmiiboSettingsDialog;
@@ -592,6 +593,7 @@ private:
 
     GameListPlaceholder* game_list_placeholder = nullptr;
     FritchiiUi::Home* fritchii_home = nullptr;
+    FritchiiUi::QuickMenu* fritchii_quick_menu = nullptr; ///< Escape in a game (Cervin)
 
     std::vector<VkDeviceInfo::Record> vk_device_records;
 

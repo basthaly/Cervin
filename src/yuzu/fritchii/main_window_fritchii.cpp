@@ -24,6 +24,7 @@
 #include "yuzu/fritchii/fritchii_ui.h"
 #include "yuzu/bootmanager.h"
 #include "yuzu/fritchii/game_controls.h"
+#include "yuzu/fritchii/quick_menu.h"
 #include "yuzu/fritchii/home.h"
 #include "yuzu/fritchii/precompile_gate.h"
 #include "yuzu/fritchii/nvidia_cache.h"
@@ -184,6 +185,31 @@ void MainWindow::SetUpFritchiiUi() {
     connect(this, &MainWindow::EmulationStarting, controls, &FritchiiUi::GameControls::Start);
     connect(this, &MainWindow::EmulationStopping, controls, &FritchiiUi::GameControls::Stop);
 
+    // Escape in a game: the quick menu over it (Cervin 2026-11-29).
+    fritchii_quick_menu = new FritchiiUi::QuickMenu(
+        this,
+        {.render = [this] { return static_cast<QWidget*>(render_window); },
+         .running = [] { return QtCommon::emu_thread && QtCommon::emu_thread->IsRunning(); },
+         .game =
+             [this]() -> std::pair<QString, QPixmap> {
+                 if (fritchii_home == nullptr || !QtCommon::system) {
+                     return {};
+                 }
+                 const auto game = fritchii_home->FindGame(
+                     QtCommon::system->GetApplicationProcessProgramID());
+                 return game ? std::pair{game->title, game->icon} : std::pair<QString, QPixmap>{};
+             },
+         .pause = ui->action_Pause,
+         .screenshot = ui->action_Capture_Screenshot,
+         .game_settings = ui->action_Configure_Current_Game,
+         .settings = ui->action_Configure,
+         .fullscreen = ui->action_Fullscreen,
+         .performance = ui->action_Show_Performance_Overlay,
+         .restart = ui->action_Restart,
+         .stop = ui->action_Stop});
+    connect(this, &MainWindow::EmulationStopping, fritchii_quick_menu,
+            &FritchiiUi::QuickMenu::Dismiss);
+
     // "Preparing shaders" before the game starts when its precompiled pipelines need preparing.
     auto* gate = new FritchiiUi::PrecompileGate(
         this, statusBar(),
@@ -246,6 +272,18 @@ void MainWindow::SetUpFritchiiUi() {
                 delay += 3500;
             }
             QTimer::singleShot(delay + 500, this, &QWidget::close);
+        });
+    }
+    // Cervin test hook: CERVIN_TEST_QUICK_MENU=<file.png> saves the in-game menu (no game) and
+    // quits.
+    if (const char* shot = std::getenv("CERVIN_TEST_QUICK_MENU"); shot && shot[0] != 0) {
+        const QString file = QString::fromLocal8Bit(shot);
+        QTimer::singleShot(8000, this, [this, file] {
+            resize(1440, 900);
+            QTimer::singleShot(800, this, [this, file] {
+                fritchii_quick_menu->SavePreview(geometry(), file);
+                QTimer::singleShot(2000, this, &QWidget::close);
+            });
         });
     }
     // Cervin test hook: CERVIN_TEST_HOME_SHOT=<file.png> saves the window (the home screen) once

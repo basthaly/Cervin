@@ -481,3 +481,37 @@ QPushButton#CervinActionButton {
 }
 QPushButton#CervinActionButton:hover { background: #1d1d23; border-color: #2c2c33; }
 QPushButton#CervinActionButton:disabled { color: #55555f; }
+
+/* In-game quick menu (owner 2026-11-29). */
+QFrame#CervinQuickMenuPanel { border: 1px solid #26262d; border-radius: 22px; background: #121216; }
+QFrame#CervinQuickMenuPanel QLabel { background: transparent; border: none; }
+QLabel#CervinQuickMenuGame { font-size: 16px; font-weight: 600; color: #ececf1; }
+QLabel#CervinQuickMenuState { font-size: 12px; color: #a1a1ae; }
+QPushButton#CervinMenuItem {
+    border: none; border-radius: 12px; background: transparent; color: #ececf1; text-align: left;
+    padding: 0;
+}
+QPushButton#CervinMenuItem:hover, QPushButton#CervinMenuItem:focus { background: #202027; }
+QPushButton#CervinMenuItem[cervinPrimary="true"] { background: #a78bfa; border: none; padding: 0; }
+QPushButton#CervinMenuItem[cervinPrimary="true"]:hover { background: #b59dfb; }
+QPushButton#CervinMenuItem[cervinPrimary="true"] QLabel#CervinMenuText { color: #16121f; font-weight: 700; }
+QPushButton#CervinMenuItem[cervinPrimary="true"] QLabel#CervinMenuHint { color: #2d2550; }
+QPushButton#CervinMenuItem[cervinPrimary="true"] QLabel#CervinMenuIcon { background: #8f73f0; }
+QPushButton#CervinMenuItem[cervinDanger="true"] { background: transparent; border: none; padding: 0; }
+QPushButton#CervinMenuItem[cervinDanger="true"]:hover { background: #2a1517; }
+QPushButton#CervinMenuItem[cervinDanger="true"] QLabel#CervinMenuText { color: #fca5a5; }
+QPushButton#CervinMenuItem[cervinDanger="true"] QLabel#CervinMenuIcon { background: #2a1517; }
+QFrame#CervinQuickMenuPanel QLabel#CervinMenuIcon { border-radius: 10px; background: #1f1f26; }
+QLabel#CervinMenuText { font-size: 15px; font-weight: 500; color: #ececf1; background: transparent; }
+QLabel#CervinMenuHint { font-size: 12px; color: #8e8e9a; background: transparent; }
+QFrame#CervinPerfCard { border: 1px solid #26262d; border-radius: 18px; background: #121216; }
+QFrame#CervinPerfCard QLabel { background: transparent; border: none; }
+QLabel#CervinPerfFps { font-size: 34px; font-weight: 600; color: #ececf1; }
+QLabel#CervinPerfUnit { color: #a1a1ae; }
+QLabel#CervinPerfState { font-size: 12px; font-weight: 600; color: #6ee7a0; }
+QLabel#CervinPerfState[cervinUneven="true"] { color: #fcd34d; }
+QLabel#CervinPerfCaption { font-size: 12px; color: #a1a1ae; }
+QLabel#CervinPerfValue { font-size: 13px; font-weight: 600; color: #ececf1; }
+QLabel#CervinQuickMenuKeys {
+    padding: 10px 14px; border-radius: 12px; background: #121216; color: #a1a1ae; font-size: 12px;
+}

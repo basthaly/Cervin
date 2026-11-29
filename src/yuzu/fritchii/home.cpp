@@ -994,6 +994,15 @@ void Home::OnEmulationStarting() {
     page->hide();
 }
 
+std::optional<HomeGame> Home::FindGame(u64 program_id) const {
+    for (const Game& game : games) {
+        if (game.program_id == program_id) {
+            return game;
+        }
+    }
+    return std::nullopt;
+}
+
 void Home::RecordRunningGame() {
     if (QtCommon::system == nullptr || !QtCommon::system->IsPoweredOn()) {
         return;

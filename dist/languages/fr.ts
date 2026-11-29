@@ -8976,6 +8976,137 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
     </context>
     <context>
+        <name>FritchiiUi::QuickMenu</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/quick_menu.cpp" line="+142" />
+            <source>frames/s</source>
+            <translation>images/s</translation>
+        </message>
+        <message>
+            <location line="+24" />
+            <source>Frame</source>
+            <translation>Image</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Speed</source>
+            <translation>Vitesse</translation>
+        </message>
+        <message>
+            <location line="+57" />
+            <source>The game</source>
+            <translation>Le jeu</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Paused</source>
+            <translation>En pause</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Paused before the menu opened</source>
+            <translation>Déjà en pause avant le menu</translation>
+        </message>
+        <message>
+            <location line="+16" />
+            <source>Continue</source>
+            <translation>Reprendre</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Esc</source>
+            <translation>Échap</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Screenshot</source>
+            <translation>Capture d'écran</translation>
+        </message>
+        <message>
+            <location line="+4" />
+            <source>Multiplayer</source>
+            <translation>Multijoueur</translation>
+        </message>
+        <message numerus="yes">
+            <location line="+3" />
+            <source>Room: %1 · %n player(s)</source>
+            <translation>
+                <numerusform>Salon : %1 · %n joueur</numerusform>
+                <numerusform>Salon : %1 · %n joueurs</numerusform>
+            </translation>
+        </message>
+        <message>
+            <location line="+10" />
+            <source>This game's settings</source>
+            <translation>Réglages de ce jeu</translation>
+        </message>
+        <message>
+            <location line="+4" />
+            <source>Settings</source>
+            <translation>Paramètres</translation>
+        </message>
+        <message>
+            <location line="+7" />
+            <source>Leave fullscreen</source>
+            <translation>Quitter le plein écran</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Fullscreen</source>
+            <translation>Plein écran</translation>
+        </message>
+        <message>
+            <location line="+12" />
+            <source>Hide the performance overlay</source>
+            <translation>Masquer les performances</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Show the performance overlay</source>
+            <translation>Afficher les performances</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Restart the game</source>
+            <translation>Redémarrer le jeu</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Quit the game</source>
+            <translation>Quitter le jeu</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Esc to continue</source>
+            <translation>Échap pour reprendre</translation>
+        </message>
+        <message>
+            <location line="+3" />
+            <source>%1 fullscreen</source>
+            <translation>%1 plein écran</translation>
+        </message>
+        <message>
+            <location line="+121" />
+            <source>Steady</source>
+            <translation>Stable</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Uneven</source>
+            <translation>Irrégulier</translation>
+        </message>
+        <message>
+            <location line="+4" />
+            <source>%1 ms</source>
+            <translation>%1 ms</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>%1 %</source>
+            <translation>%1 %</translation>
+        </message>
+    </context>
+    <context>
         <name>GRenderWindow</name>
         <message>
             <location filename="../../src/yuzu/bootmanager.cpp" line="+855" />
@@ -10073,7 +10204,7 @@ ou clique pour parcourir</translation>
         </message>
         <message>
             <location line="+8" />
-            <location filename="../../src/yuzu/main_window.cpp" line="+2292" />
+            <location filename="../../src/yuzu/main_window.cpp" line="+2298" />
             <source>&amp;Pause</source>
             <translation>&amp;Pause</translation>
         </message>
@@ -10331,7 +10462,7 @@ ou clique pour parcourir</translation>
         </message>
         <message>
             <location line="+5" />
-            <location filename="../../src/yuzu/main_window.cpp" line="-5388" />
+            <location filename="../../src/yuzu/main_window.cpp" line="-5393" />
             <location filename="../../src/qt_common/config/shared_translation.h" line="+30" />
             <source>None</source>
             <translation>Aucun</translation>
@@ -10472,12 +10603,12 @@ Change à tout moment avec le bouton 60 FPS / 30 FPS en bas de la fenêtre.</tra
         </message>
         <message>
             <location line="+3" />
-            <location line="+4944" />
+            <location line="+4949" />
             <source>60 FPS</source>
             <translation>60 FPS</translation>
         </message>
         <message>
-            <location line="-4943" />
+            <location line="-4948" />
             <source>30 FPS (lower-end PCs)</source>
             <translation>30 FPS (PC modestes)</translation>
         </message>
@@ -10567,7 +10698,7 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
             <translation>&amp;Effacer les fichiers récents</translation>
         </message>
         <message>
-            <location line="+292" />
+            <location line="+297" />
             <source>Prepare &amp;Shaders Now</source>
             <translation>Préparer les &amp;shaders maintenant</translation>
         </message>
@@ -11995,7 +12126,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <translation>Null</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+46" />
+            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+47" />
             <source>Delete Shader Cache</source>
             <translation>Supprimer le cache des shaders</translation>
         </message>
@@ -12025,7 +12156,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <translation>Supprimer</translation>
         </message>
         <message>
-            <location line="+143" />
+            <location line="+168" />
             <source>the game</source>
             <translation>le jeu</translation>
         </message>
