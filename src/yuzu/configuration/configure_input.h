@@ -18,6 +18,7 @@ class System;
 }
 
 class QCheckBox;
+class QPushButton;
 class QString;
 class QTimer;
 
@@ -70,6 +71,12 @@ private:
 
     /// Restore all buttons to their default values.
     void RestoreDefaults();
+
+    /// Cervin (owner 2026-11-29, the mockup): players 1 to 4 as cards over the pages, with their
+    /// controller and how it is played. A card opens that player; a free one adds it.
+    void BuildPlayerCards();
+    void UpdatePlayerCards();
+    std::array<QPushButton*, 4> player_cards{};
 
     std::unique_ptr<Ui::ConfigureInput> ui;
 

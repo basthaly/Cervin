@@ -3450,19 +3450,19 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+422" />
+            <location line="+435" />
             <location line="+8" />
             <source>Audio</source>
             <translation>Son</translation>
         </message>
         <message>
-            <location line="-429" />
-            <location line="+427" />
+            <location line="-442" />
+            <location line="+440" />
             <source>CPU</source>
             <translation>CPU</translation>
         </message>
         <message>
-            <location line="-426" />
+            <location line="-439" />
             <source>Debug</source>
             <translation>Débogage</translation>
         </message>
@@ -3473,20 +3473,20 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+415" />
+            <location line="+428" />
             <location line="+7" />
             <source>General</source>
             <translation>Général</translation>
         </message>
         <message>
-            <location line="-421" />
-            <location line="+415" />
+            <location line="-434" />
+            <location line="+428" />
             <location line="+9" />
             <source>Graphics</source>
             <translation>Vidéo</translation>
         </message>
         <message>
-            <location line="-423" />
+            <location line="-436" />
             <source>GraphicsAdvanced</source>
             <translation>Graphismes avancés</translation>
         </message>
@@ -3502,13 +3502,13 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+412" />
+            <location line="+425" />
             <location line="+10" />
             <source>Controls</source>
             <translation>Contrôles</translation>
         </message>
         <message>
-            <location line="-421" />
+            <location line="-434" />
             <source>Profiles</source>
             <translation>Profils</translation>
         </message>
@@ -3519,13 +3519,13 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+411" />
+            <location line="+424" />
             <location line="+4" />
             <source>System</source>
             <translation>Système</translation>
         </message>
         <message>
-            <location line="-414" />
+            <location line="-427" />
             <source>Game List</source>
             <translation>Liste des jeux</translation>
         </message>
@@ -3536,12 +3536,12 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+32" />
-            <location line="+436" />
+            <location line="+449" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
         <message>
-            <location line="-435" />
+            <location line="-448" />
             <source>Some settings can't change while a game runs.</source>
             <translation>Certains paramètres ne peuvent pas changer pendant qu'un jeu tourne.</translation>
         </message>
@@ -3559,7 +3559,7 @@ Prend effet au lancement du jeu.</translation>
             <translation>Les utiliser aussi pour OoT</translation>
         </message>
         <message>
-            <location line="+332" />
+            <location line="+345" />
             <source>Advanced</source>
             <translation>Avancé</translation>
         </message>
@@ -3614,7 +3614,7 @@ Prend effet au lancement du jeu.</translation>
             <translation>Aucun réglage ne correspond.</translation>
         </message>
         <message>
-            <location line="+63" />
+            <location line="+64" />
             <source>Close the game to change the preset.</source>
             <translation>Ferme le jeu pour changer de préréglage.</translation>
         </message>
@@ -3624,7 +3624,7 @@ Prend effet au lancement du jeu.</translation>
             <translation>Un préréglage change d'un coup la résolution, la priorité DLSS et l'anticrénelage, tout de suite. Les réglages propres à un jeu restent prioritaires.</translation>
         </message>
         <message>
-            <location line="-560" />
+            <location line="-561" />
             <source>Interface</source>
             <translation>Interface</translation>
         </message>
@@ -5236,6 +5236,7 @@ Exclusif peut réduire un peu la latence.</translation>
         </message>
         <message>
             <location line="+10" />
+            <location filename="../../src/yuzu/configuration/configure_input.cpp" line="+406" />
             <source>Connected</source>
             <translation>Connecté</translation>
         </message>
@@ -5250,9 +5251,30 @@ Exclusif peut réduire un peu la latence.</translation>
             <translation>Effacer</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/configuration/configure_input.cpp" line="+149" />
+            <location filename="../../src/yuzu/configuration/configure_input.cpp" line="-250" />
             <source>Microphone</source>
             <translation>Microphone</translation>
+        </message>
+        <message>
+            <location line="+196" />
+            <source>P%1</source>
+            <translation>J%1</translation>
+        </message>
+        <message>
+            <location line="+54" />
+            <location line="+3" />
+            <source>Free</source>
+            <translation>Libre</translation>
+        </message>
+        <message>
+            <location line="+3" />
+            <source>Played as: %1</source>
+            <translation>Jouée comme : %1</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Click to add this player, then pick a controller.</source>
+            <translation>Clique pour ajouter ce joueur, puis choisis une manette.</translation>
         </message>
     </context>
     <context>

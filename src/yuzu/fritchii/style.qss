@@ -545,3 +545,19 @@ QPushButton#CervinPresetCard QLabel#CervinPresetText { font-size: 12px; color: #
 QPushButton#CervinPresetCard[cervinActive="true"] QLabel#CervinPresetText { color: #b9b4cc; }
 QPushButton#CervinPresetCard[cervinLocked="true"] QLabel#CervinPresetName { color: #6b6b78; }
 QLabel#CervinPresetNote { font-size: 12px; color: #8e8e9a; }
+
+/* Controls: player cards (owner 2026-11-29). */
+QPushButton#CervinPlayerCard {
+    border: 1px dashed #2c2c33; border-radius: 16px; background: transparent; padding: 0; text-align: left;
+}
+QPushButton#CervinPlayerCard[cervinConnected="true"] { border: 1px solid #222228; background: #151519; }
+QPushButton#CervinPlayerCard[cervinActive="true"] { border: 1px solid #a78bfa; background: #1a1630; }
+QPushButton#CervinPlayerCard QLabel { background: transparent; border: none; }
+QPushButton#CervinPlayerCard QLabel#CervinPlayerBadge {
+    font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #25252c; color: #ececf1;
+}
+QPushButton#CervinPlayerCard[cervinActive="true"] QLabel#CervinPlayerBadge { background: #a78bfa; color: #16121f; }
+QPushButton#CervinPlayerCard QLabel#CervinPlayerState { font-size: 12px; font-weight: 600; color: #8e8e9a; }
+QPushButton#CervinPlayerCard[cervinConnected="true"] QLabel#CervinPlayerState { color: #6ee7a0; }
+QPushButton#CervinPlayerCard QLabel#CervinPlayerName { font-size: 15px; font-weight: 600; color: #ececf1; }
+QPushButton#CervinPlayerCard QLabel#CervinPlayerDetail { font-size: 12px; color: #8e8e9a; }

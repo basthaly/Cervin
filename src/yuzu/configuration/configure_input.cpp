@@ -5,6 +5,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <memory>
+#include <QBoxLayout>
+#include <QComboBox>
+#include <QLabel>
+#include <QPushButton>
+#include <QStyle>
+#include <QTimer>
 #include <thread>
 
 #include "common/settings.h"
@@ -30,6 +36,7 @@
 #include "yuzu/configuration/configure_touchscreen_advanced.h"
 #include "yuzu/configuration/configure_vibration.h"
 #include "yuzu/configuration/input_profiles.h"
+#include "yuzu/fritchii/fritchii_ui.h"
 
 namespace {
 template <typename Dialog, typename... Args>
@@ -182,6 +189,9 @@ void ConfigureInput::Initialize(InputCommon::InputSubsystem* input_subsystem,
 
     RetranslateUI();
     LoadConfiguration();
+    if (FritchiiUi::Enabled()) {
+        BuildPlayerCards();
+    }
 }
 
 void ConfigureInput::PropagatePlayerNumberChanged(size_t player_index, bool checked,
@@ -317,5 +327,97 @@ void ConfigureInput::UpdateAllInputProfiles(std::size_t player_index) {
         }
 
         player_controllers[i]->UpdateInputProfiles();
+    }
+}
+
+void ConfigureInput::BuildPlayerCards() {
+    auto* const top = qobject_cast<QBoxLayout*>(layout());
+    if (top == nullptr) {
+        return;
+    }
+    auto* strip = new QWidget(this);
+    auto* row = new QHBoxLayout(strip);
+    row->setContentsMargins(0, 0, 0, 10);
+    row->setSpacing(12);
+    for (std::size_t i = 0; i < player_cards.size(); ++i) {
+        auto* card = new QPushButton(strip);
+        card->setObjectName(QStringLiteral("CervinPlayerCard"));
+        card->setCursor(Qt::PointingHandCursor);
+        card->setMinimumHeight(96);
+        auto* column = new QVBoxLayout(card);
+        column->setContentsMargins(16, 12, 16, 12);
+        column->setSpacing(6);
+        auto* head = new QHBoxLayout;
+        head->setSpacing(8);
+        auto* badge = new QLabel(tr("P%1").arg(i + 1), card);
+        badge->setObjectName(QStringLiteral("CervinPlayerBadge"));
+        auto* state = new QLabel(card);
+        state->setObjectName(QStringLiteral("CervinPlayerState"));
+        head->addWidget(badge);
+        head->addWidget(state);
+        head->addStretch(1);
+        auto* name = new QLabel(card);
+        name->setObjectName(QStringLiteral("CervinPlayerName"));
+        auto* detail = new QLabel(card);
+        detail->setObjectName(QStringLiteral("CervinPlayerDetail"));
+        detail->setWordWrap(true);
+        for (QLabel* const label : {badge, state, name, detail}) {
+            label->setAttribute(Qt::WA_TransparentForMouseEvents);
+        }
+        column->addLayout(head);
+        column->addWidget(name);
+        column->addWidget(detail);
+        column->addStretch(1);
+        connect(card, &QPushButton::clicked, this, [this, i] {
+            if (!connected_controller_checkboxes[i]->isChecked()) {
+                PropagatePlayerNumberChanged(i, true);
+            }
+            ui->tabWidget->setCurrentIndex(static_cast<int>(i));
+            UpdatePlayerCards();
+        });
+        row->addWidget(card, 1);
+        player_cards[i] = card;
+    }
+    top->insertWidget(0, strip);
+
+    const auto later = [this] { QTimer::singleShot(0, this, &ConfigureInput::UpdatePlayerCards); };
+    connect(ui->tabWidget, &QTabWidget::currentChanged, this, later);
+    for (std::size_t i = 0; i < player_cards.size(); ++i) {
+        connect(connected_controller_checkboxes[i], &QCheckBox::toggled, this, later);
+        for (const char* const name : {"comboDevices", "comboControllerType"}) {
+            if (auto* const combo = player_controllers[i]->findChild<QComboBox*>(QLatin1String(name))) {
+                connect(combo, qOverload<int>(&QComboBox::currentIndexChanged), this, later);
+            }
+        }
+    }
+    UpdatePlayerCards();
+}
+
+void ConfigureInput::UpdatePlayerCards() {
+    for (std::size_t i = 0; i < player_cards.size(); ++i) {
+        QPushButton* const card = player_cards[i];
+        if (card == nullptr) {
+            continue;
+        }
+        const bool connected = connected_controller_checkboxes[i]->isChecked();
+        auto* const devices = player_controllers[i]->findChild<QComboBox*>(QStringLiteral("comboDevices"));
+        auto* const type = player_controllers[i]->findChild<QComboBox*>(QStringLiteral("comboControllerType"));
+        card->findChild<QLabel*>(QStringLiteral("CervinPlayerState"))
+            ->setText(connected ? tr("Connected") : tr("Free"));
+        card->findChild<QLabel*>(QStringLiteral("CervinPlayerName"))
+            ->setText(connected ? (devices != nullptr ? devices->currentText() : QString{})
+                                : tr("Free"));
+        card->findChild<QLabel*>(QStringLiteral("CervinPlayerDetail"))
+            ->setText(connected && type != nullptr
+                          ? tr("Played as: %1").arg(type->currentText())
+                          : tr("Click to add this player, then pick a controller."));
+        card->setProperty("cervinConnected", connected);
+        card->setProperty("cervinActive", ui->tabWidget->currentIndex() == static_cast<int>(i));
+        card->style()->unpolish(card);
+        card->style()->polish(card);
+        for (QLabel* const label : card->findChildren<QLabel*>()) {
+            label->style()->unpolish(label);
+            label->style()->polish(label);
+        }
     }
 }
