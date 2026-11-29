@@ -8027,7 +8027,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="+471" />
+            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="+472" />
             <source>&amp;Game</source>
             <translation>&amp;Jeu</translation>
         </message>
@@ -8290,18 +8290,22 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi::Home</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/home.cpp" line="+258" />
-            <location line="+99" />
+            <location filename="../../src/yuzu/fritchii/home.cpp" line="+562" />
             <source>Library</source>
             <translation>Bibliothèque</translation>
         </message>
         <message>
-            <location line="-94" />
+            <location line="-189" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
         <message>
-            <location line="+5" />
+            <location line="-5" />
+            <source>Home</source>
+            <translation>Accueil</translation>
+        </message>
+        <message>
+            <location line="+10" />
             <source>Multiplayer</source>
             <translation>Multijoueur</translation>
         </message>
@@ -8316,64 +8320,171 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Menu</translation>
         </message>
         <message>
-            <location line="+35" />
-            <source>Game Settings...</source>
-            <translation>Paramètres du jeu...</translation>
-        </message>
-        <message>
-            <location line="+5" />
+            <location line="+100" />
+            <location line="+323" />
             <source>Delete Shader Cache...</source>
             <translation>Supprimer le cache des shaders...</translation>
         </message>
         <message>
-            <location line="+15" />
+            <location line="-366" />
             <source>Saves</source>
             <translation>Sauvegardes</translation>
         </message>
         <message>
-            <location line="+125" />
-            <source>Show its quick settings</source>
-            <translation>Voir ses réglages rapides</translation>
-        </message>
-        <message>
-            <location line="+19" />
-            <source>Recommended settings available</source>
-            <translation>Réglages recommandés dispo</translation>
-        </message>
-        <message>
-            <location line="+8" />
+            <location line="+71" />
+            <location line="+288" />
             <source>Play</source>
             <translation>Jouer</translation>
         </message>
         <message>
-            <location line="+8" />
-            <source>Game settings</source>
-            <translation>Réglages du jeu</translation>
+            <location line="-367" />
+            <source>Search a game</source>
+            <translation>Chercher un jeu</translation>
         </message>
         <message>
-            <location line="+29" />
-            <source>All games</source>
-            <translation>Tous les jeux</translation>
+            <location line="+15" />
+            <source>Add games</source>
+            <translation>Ajouter des jeux</translation>
+        </message>
+        <message>
+            <location line="+107" />
+            <source>All</source>
+            <translation>Tous</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Played</source>
+            <translation>Joués</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Favorites</source>
+            <translation>Favoris</translation>
+        </message>
+        <message>
+            <location line="+16" />
+            <source>Detailed list</source>
+            <translation>Liste détaillée</translation>
+        </message>
+        <message>
+            <location line="+27" />
+            <location line="+112" />
+            <source>Never played</source>
+            <translation>Jamais lancé</translation>
+        </message>
+        <message>
+            <location line="-107" />
+            <source>%1 min</source>
+            <translation>%1 min</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>%1 h %2</source>
+            <translation>%1 h %2</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>%1 min ago</source>
+            <translation>il y a %1 min</translation>
         </message>
         <message>
             <location line="+3" />
-            <source>Add folder</source>
-            <translation>Ajouter un dossier</translation>
+            <source>%1 h ago</source>
+            <translation>il y a %1 h</translation>
         </message>
         <message>
-            <location line="+19" />
-            <source>Quick settings</source>
-            <translation>Réglages rapides</translation>
+            <location line="+3" />
+            <source>yesterday</source>
+            <translation>hier</translation>
         </message>
         <message>
-            <location line="+12" />
+            <location line="+2" />
+            <source>%1 days ago</source>
+            <translation>il y a %1 jours</translation>
+        </message>
+        <message>
+            <location line="+9" />
+            <source>Good evening</source>
+            <translation>Bonsoir</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Hello</source>
+            <translation>Bonjour</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Good evening, %1</source>
+            <translation>Bonsoir, %1</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Hello, %1</source>
+            <translation>Bonjour, %1</translation>
+        </message>
+        <message>
+            <location line="+6" />
+            <source>Add a folder of games to start.</source>
+            <translation>Ajoute un dossier de jeux pour commencer.</translation>
+        </message>
+        <message numerus="yes">
+            <location line="+1" />
+            <source>%n game(s)</source>
+            <translation>
+                <numerusform>%n jeu</numerusform>
+                <numerusform>%n jeux</numerusform>
+            </translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <location line="+72" />
+            <source>%1 played in all</source>
+            <translation>%1 de jeu au total</translation>
+        </message>
+        <message>
+            <location line="-10" />
+            <source>Selected</source>
+            <translation>Sélectionné</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Continue</source>
+            <translation>Reprendre</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Last played %1</source>
+            <translation>Dernière partie %1</translation>
+        </message>
+        <message>
+            <location line="+58" />
+            <source>No favourites yet: right click a game in the detailed list to add it.</source>
+            <translation>Pas encore de favoris : fais un clic droit sur un jeu dans la liste détaillée pour l'ajouter.</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>No game played yet.</source>
+            <translation>Aucun jeu lancé pour l'instant.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>No game matches "%1".</source>
+            <translation>Aucun jeu ne correspond à « %1 ».</translation>
+        </message>
+        <message>
+            <location line="+73" />
+            <source>This game's settings</source>
+            <translation>Réglages de ce jeu</translation>
+        </message>
+        <message>
+            <location line="+5" />
             <source>Close the game to change them here.</source>
             <translation>Ferme le jeu pour les changer ici.</translation>
         </message>
         <message>
             <location line="+1" />
             <source>Only this game. "As in Settings" follows your main settings.</source>
-            <translation>Ce jeu seulement. « Comme dans les Paramètres » suit tes réglages principaux.</translation>
+            <translation>Ce jeu seulement. « Comme les Paramètres » suit tes réglages principaux.</translation>
         </message>
         <message>
             <location line="+10" />
@@ -8471,17 +8582,17 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Sans limite (accéléré)</translation>
         </message>
         <message>
-            <location line="+21" />
+            <location line="+23" />
             <source>As in Settings</source>
-            <translation>Comme dans les Paramètres</translation>
+            <translation>Comme les Paramètres</translation>
         </message>
         <message>
-            <location line="+23" />
+            <location line="+29" />
             <source>Recommended settings for this game...</source>
             <translation>Réglages recommandés pour ce jeu...</translation>
         </message>
         <message>
-            <location line="+7" />
+            <location line="-411" />
             <source>All the game's settings</source>
             <translation>Tous les réglages du jeu</translation>
         </message>
@@ -11641,7 +11752,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <translation>Null</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+43" />
+            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+45" />
             <source>Delete Shader Cache</source>
             <translation>Supprimer le cache des shaders</translation>
         </message>
@@ -13836,9 +13947,9 @@ Ferme tout émulateur ou programme qui l'utilise, puis relance Cervin.</translat
             <translation>Vidage des caches de shaders...</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="-331" />
+            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="-332" />
             <location line="+36" />
-            <location line="+25" />
+            <location line="+26" />
             <source>Back</source>
             <translation>Retour</translation>
         </message>
@@ -14657,7 +14768,7 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
             <translation>Autres réglages</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/multiplayer_look.cpp" line="+169" />
+            <location filename="../../src/yuzu/fritchii/multiplayer_look.cpp" line="+170" />
             <source>You</source>
             <translation>Toi</translation>
         </message>
@@ -14738,18 +14849,18 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
         </message>
         <message>
             <location line="+5" />
-            <location line="+72" />
+            <location line="+75" />
             <source>Join by address</source>
             <translation>Rejoindre par adresse</translation>
         </message>
         <message>
-            <location line="-69" />
-            <location line="+58" />
+            <location line="-72" />
+            <location line="+61" />
             <source>Create a room</source>
             <translation>Créer un salon</translation>
         </message>
         <message>
-            <location line="-51" />
+            <location line="-54" />
             <source>Playing as</source>
             <translation>Tu joues en tant que</translation>
         </message>
@@ -14759,7 +14870,7 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
             <translation>Chercher un salon ou un jeu</translation>
         </message>
         <message>
-            <location line="+22" />
+            <location line="+25" />
             <source>Join</source>
             <translation>Rejoindre</translation>
         </message>

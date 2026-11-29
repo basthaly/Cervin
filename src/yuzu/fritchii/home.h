@@ -4,6 +4,8 @@
 
 #include <functional>
 #include <string>
+#include <vector>
+#include <QPixmap>
 #include <QWidget>
 #include "common/common_types.h"
 
@@ -12,6 +14,8 @@ class QFrame;
 class QGridLayout;
 class QHBoxLayout;
 class QLabel;
+class QLineEdit;
+class QScrollArea;
 class QMainWindow;
 class QMenu;
 class QPushButton;
@@ -21,6 +25,15 @@ class QToolButton;
 class QVBoxLayout;
 
 namespace FritchiiUi {
+
+/// A game of the library as the home screen shows it.
+struct HomeGame {
+    QString title;
+    QString path;
+    u64 program_id = 0;
+    QPixmap icon;
+    u64 play_time = 0; ///< seconds
+};
 
 /// What the home screen asks the main window to do.
 struct HomeHooks {
@@ -66,8 +79,18 @@ private:
     void ShowList();
     void Restore();
     void Refresh();
-    /// The quick settings beside the grid, for the selected game.
+    /// The cards again, for the search, the tab and the window's width (Cervin 2026-11-29).
+    void RebuildGrid();
+    /// The "Continue" card at the top: the selected game, its Play button and quick settings.
+    void UpdateHero();
+    /// A card was clicked: that game goes into the top card.
+    void Select(const QString& path);
+    /// The quick settings in the top card, for the selected game.
     void RefreshPanel();
+    /// Remembers the game that started (for "Continue"), a few seconds after it booted.
+    void RecordRunningGame();
+    [[nodiscard]] static QString PlayTimeText(u64 seconds);
+    [[nodiscard]] static QString AgoText(qint64 seconds);
 
     QWidget* MakeRail();
     QWidget* MakePage();
@@ -86,6 +109,21 @@ private:
     QFrame* panel = nullptr;          ///< The selected game's quick settings
     QVBoxLayout* panel_layout = nullptr;
     QTimer* refresh_timer = nullptr;
+    QTimer* layout_timer = nullptr;
+    QScrollArea* scroll = nullptr;
+    QLabel* greeting = nullptr;
+    QLabel* summary = nullptr;
+    QLineEdit* search = nullptr;
+    QFrame* hero = nullptr;
+    QLabel* hero_cover = nullptr;
+    QLabel* hero_kicker = nullptr;
+    QLabel* hero_name = nullptr;
+    QLabel* hero_meta = nullptr;
+    QLabel* empty_note = nullptr;
+    std::vector<QWidget*> cards;
+    std::vector<HomeGame> games;
+    int tab = 0;                      ///< 0 all, 1 played, 2 favourites
+    bool hero_picked = false;         ///< the player clicked a card (else: the last game played)
 
     bool list_mode = false;
     QString hero_path;                ///< The selected game

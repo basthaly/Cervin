@@ -390,3 +390,63 @@ QPushButton#CervinChoice:checked { background: #221d36; border-color: #a78bfa; }
 QPushButton#CervinChoice:disabled { background: #141416; border-color: #1f1f24; }
 QLabel#CervinChoiceTitle { color: #ececf1; }
 QLabel#CervinChoiceText { color: #9a9aa8; font-size: 12px; }
+
+/* Home (owner 2026-11-29, the "Nouvelle interface" mockup). */
+QWidget#FritchiiHome, QWidget#CervinHomeContent, QScrollArea#CervinHomeScroll { background: #0e0e10; }
+QScrollArea#CervinHomeScroll > QWidget > QWidget { background: #0e0e10; }
+QLabel#CervinHomeGreeting { font-size: 28px; font-weight: 600; color: #ececf1; }
+QLabel#CervinHomeSummary { color: #a1a1ae; }
+QLineEdit#CervinHomeSearch {
+    min-height: 42px; padding: 0 10px; border-radius: 12px; border: 1px solid #24242a;
+    background: #17171b;
+}
+QPushButton#CervinHomeButton {
+    min-height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid #24242a;
+    background: #17171b; color: #ececf1;
+}
+QPushButton#CervinHomeButton:hover { background: #1f1f25; }
+QFrame#CervinHero { border: 1px solid #222228; border-radius: 20px; background: #151519; }
+QFrame#CervinHero QLabel { background: transparent; border: none; }
+QLabel#CervinHeroKicker {
+    font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #a78bfa;
+}
+QLabel#CervinHeroName { font-size: 30px; font-weight: 600; color: #ececf1; }
+QLabel#CervinHeroMeta { color: #a1a1ae; }
+QPushButton#CervinHeroPlay {
+    min-height: 50px; padding: 0 28px; border: none; border-radius: 14px;
+    background: #a78bfa; color: #16121f; font-size: 16px; font-weight: 700;
+}
+QPushButton#CervinHeroPlay:hover { background: #b59dfb; }
+QPushButton#CervinHeroSecondary {
+    min-height: 50px; padding: 0 20px; border: none; border-radius: 14px;
+    background: #1d1d23; color: #ececf1; font-size: 14px;
+}
+QPushButton#CervinHeroSecondary:hover { background: #26262d; }
+QFrame#CervinQuickPanel { background: transparent; border: none; }
+QLabel#CervinPanelTitle { font-size: 15px; font-weight: 600; color: #ececf1; }
+QLabel#CervinPanelNote { font-size: 12px; color: #8e8e9a; }
+QLabel#CervinPanelLabel { font-size: 12px; font-weight: 600; color: #c9c9d3; padding-top: 6px; }
+QPushButton#CervinPanelReco {
+    border: 1px solid #3b3160; border-radius: 10px; background: #1f1b2e; color: #c4b5fd;
+}
+QLabel#CervinSectionTitle { font-size: 20px; font-weight: 600; color: #ececf1; }
+QPushButton#CervinTab {
+    min-height: 34px; padding: 0 14px; border: none; border-radius: 10px;
+    background: transparent; color: #a1a1ae; font-weight: 500;
+}
+QPushButton#CervinTab:hover { color: #ececf1; background: #17171b; }
+QPushButton#CervinTab:checked { background: #1f1b2e; color: #c4b5fd; }
+QPushButton#CervinLink {
+    min-height: 34px; padding: 0 12px; border: none; border-radius: 10px;
+    background: transparent; color: #a1a1ae;
+}
+QPushButton#CervinLink:hover { color: #ececf1; background: #17171b; }
+QFrame#CervinGameCard { background: transparent; border: none; }
+QFrame#CervinGameCard QLabel#CervinCardCover {
+    border: 3px solid #0e0e10; border-radius: 17px; background: transparent;
+}
+QFrame#CervinGameCard:hover QLabel#CervinCardCover { border-color: #2b2b33; }
+QFrame#CervinGameCard[selected="true"] QLabel#CervinCardCover { border-color: #a78bfa; }
+QLabel#CervinCardName { font-weight: 600; color: #ececf1; }
+QLabel#CervinCardMeta { font-size: 12px; color: #8e8e9a; }
+QLabel#CervinEmptyNote { color: #8e8e9a; padding: 12px 0; }

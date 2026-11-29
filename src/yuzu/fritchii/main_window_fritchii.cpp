@@ -247,4 +247,16 @@ void MainWindow::SetUpFritchiiUi() {
             QTimer::singleShot(delay + 500, this, &QWidget::close);
         });
     }
+    // Cervin test hook: CERVIN_TEST_HOME_SHOT=<file.png> saves the window (the home screen) once
+    // the game list has loaded, and quits.
+    if (const char* shot = std::getenv("CERVIN_TEST_HOME_SHOT"); shot && shot[0] != 0) {
+        const QString file = QString::fromLocal8Bit(shot);
+        QTimer::singleShot(8000, this, [this, file] {
+            resize(1440, 900);
+            QTimer::singleShot(1500, this, [this, file] {
+                grab().save(file);
+                close();
+            });
+        });
+    }
 }

@@ -24,6 +24,8 @@
         <file>icons/leave.svg</file>
         <file>icons/send.svg</file>
         <file>icons/user.svg</file>
+        <file>icons/search.svg</file>
+        <file>icons/home.svg</file>
         <file>icons/heart.svg</file>
         <file>icons/coffee.svg</file>
     </qresource>

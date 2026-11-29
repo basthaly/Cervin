@@ -9,6 +9,12 @@
 #include <vector>
 
 #include <QApplication>
+#include <QButtonGroup>
+#include <QContextMenuEvent>
+#include <QDateTime>
+#include <QFile>
+#include <QLineEdit>
+#include <QMouseEvent>
 #include <QBoxLayout>
 #include <QComboBox>
 #include <QDir>
@@ -26,10 +32,21 @@
 #include <QPainterPath>
 #include <QPushButton>
 #include <QStandardItemModel>
+#include <QTime>
 #include <QTimer>
 #include <QToolButton>
 
+#include <filesystem>
+
+#include "common/fs/fs_paths.h"
+#include "common/fs/path_util.h"
 #include "common/game_presets.h"
+#include "common/string_util.h"
+#include "core/core.h"
+#include "core/hle/service/acc/profile_manager.h"
+#include "qt_common/game_list/model.h"
+#include "qt_common/qt_common.h"
+#include "qt_common/config/uisettings.h"
 #include "common/settings.h"
 #include "qt_common/game_list/game_list_p.h"
 #include "yuzu/fritchii/fritchii_ui.h"
@@ -39,9 +56,9 @@ namespace FritchiiUi {
 namespace {
 
 constexpr u64 OcarinaOfTime = 0x0400486024DEC000ULL;
-constexpr int CardCover = 196;
-constexpr int CardWidth = 220;
-constexpr int PanelWidth = 320;
+constexpr int CardCover = 174;
+constexpr int CardWidth = 180;
+constexpr int PanelWidth = 460;
 
 /// One quick setting of a game: its choices (the first is "as in the main settings") and how it
 /// is read from and written to Settings::values while that game's settings are loaded.
@@ -76,12 +93,7 @@ QuickChoice MakeChoice(const QString& label, std::vector<std::pair<QString, u32>
     };
 }
 
-struct Game {
-    QString title;
-    QString path;
-    u64 program_id = 0;
-    QPixmap icon;
-};
+using Game = HomeGame;
 
 QPixmap Rounded(const QPixmap& source, int size, int radius) {
     const qreal ratio = qApp->devicePixelRatio();
@@ -148,7 +160,7 @@ std::vector<Game> CollectGames(QStandardItemModel* model, const QPixmap& fallbac
     if (!model) {
         return games;
     }
-    const auto add = [&](const QStandardItem* item) {
+    const auto add = [&](const QStandardItem* item, const QStandardItem* play_time) {
         if (item->data(GameListItem::TypeRole).toInt() !=
             static_cast<int>(GameListItemType::Game)) {
             return;
@@ -175,6 +187,9 @@ std::vector<Game> CollectGames(QStandardItemModel* model, const QPixmap& fallbac
             // No icon in the dump and none next to it: Fritchii's own icon, not an empty square.
             game.icon = fallback;
         }
+        if (play_time != nullptr) {
+            game.play_time = play_time->data(GameListItemPlayTime::PlayTimeRole).toULongLong();
+        }
         games.push_back(std::move(game));
     };
     for (int row = 0; row < model->rowCount(); ++row) {
@@ -184,13 +199,104 @@ std::vector<Game> CollectGames(QStandardItemModel* model, const QPixmap& fallbac
         }
         if (top->hasChildren()) {
             for (int child = 0; child < top->rowCount(); ++child) {
-                add(top->child(child));
+                add(top->child(child), top->child(child, GameListModel::COLUMN_PLAY_TIME));
             }
         } else {
-            add(top);
+            add(top, model->item(row, GameListModel::COLUMN_PLAY_TIME));
         }
     }
     return games;
+}
+
+/// The games started in Cervin, newest first: "<program id> <unix time>" lines in
+/// config/cervin-recent.txt (Cervin 2026-11-29, for the home screen's "Continue").
+std::filesystem::path RecentFile() {
+    return Common::FS::GetEdenPath(Common::FS::EdenPath::ConfigDir) / "cervin-recent.txt";
+}
+
+std::vector<std::pair<u64, qint64>> ReadRecent() {
+    std::vector<std::pair<u64, qint64>> recent;
+    QFile file(QString::fromStdString(Common::FS::PathToUTF8String(RecentFile())));
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return recent;
+    }
+    while (!file.atEnd()) {
+        const QList<QByteArray> parts = file.readLine().trimmed().split(' ');
+        bool id_ok = false;
+        bool time_ok = false;
+        if (parts.size() == 2) {
+            const u64 id = parts[0].toULongLong(&id_ok, 16);
+            const qint64 when = parts[1].toLongLong(&time_ok);
+            if (id_ok && time_ok && id != 0) {
+                recent.emplace_back(id, when);
+            }
+        }
+    }
+    return recent;
+}
+
+void WriteRecent(u64 program_id) {
+    const std::vector<std::pair<u64, qint64>> old = ReadRecent();
+    QStringList lines;
+    lines.append(QStringLiteral("%1 %2")
+                     .arg(QString::number(program_id, 16))
+                     .arg(QDateTime::currentSecsSinceEpoch()));
+    for (const std::pair<u64, qint64>& entry : old) {
+        if (entry.first != program_id && lines.size() < 30) {
+            lines.append(QStringLiteral("%1 %2")
+                             .arg(QString::number(entry.first, 16))
+                             .arg(entry.second));
+        }
+    }
+    QFile file(QString::fromStdString(Common::FS::PathToUTF8String(RecentFile())));
+    if (file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
+        lines.append(QString{});
+        const QByteArray text = lines.join(QChar(10)) /* one per line */.toUtf8();
+        file.write(text);
+    }
+}
+
+/// A library card: the cover, the name and the play time. A click selects the game, a double
+/// click plays it, a right click opens the game list's menu for it.
+class GameCard final : public QFrame {
+public:
+    using QFrame::QFrame;
+    std::function<void()> on_click;
+    std::function<void()> on_double_click;
+    std::function<void(const QPoint&)> on_menu;
+
+protected:
+    void mouseReleaseEvent(QMouseEvent* event) override {
+        if (event->button() == Qt::LeftButton && rect().contains(event->position().toPoint()) &&
+            on_click) {
+            on_click();
+        }
+        QFrame::mouseReleaseEvent(event);
+    }
+    void mouseDoubleClickEvent(QMouseEvent* event) override {
+        if (event->button() == Qt::LeftButton && on_double_click) {
+            on_double_click();
+        }
+    }
+    void contextMenuEvent(QContextMenuEvent* event) override {
+        if (on_menu) {
+            on_menu(event->globalPos());
+        }
+    }
+};
+
+QString ProfileName() {
+    if (QtCommon::system == nullptr) {
+        return {};
+    }
+    auto& manager = QtCommon::system->GetProfileManager();
+    const auto user = manager.GetUser(Settings::values.current_user.GetValue());
+    Service::Account::ProfileBase profile{};
+    if (!user.has_value() || !manager.GetProfileBase(*user, profile)) {
+        return {};
+    }
+    return QString::fromStdString(Common::StringFromFixedZeroTerminatedBuffer(
+        reinterpret_cast<const char*>(profile.username.data()), profile.username.size()));
 }
 
 } // namespace
@@ -225,6 +331,10 @@ Home::Home(QMainWindow* window_, QBoxLayout* central, QWidget* game_list_, QWidg
     refresh_timer->setSingleShot(true);
     refresh_timer->setInterval(150);
     connect(refresh_timer, &QTimer::timeout, this, &Home::Refresh);
+    layout_timer = new QTimer(this);
+    layout_timer->setSingleShot(true);
+    layout_timer->setInterval(120);
+    connect(layout_timer, &QTimer::timeout, this, &Home::RebuildGrid);
     if (hooks.model) {
         const auto later = [this] { refresh_timer->start(); };
         connect(hooks.model, &QAbstractItemModel::rowsInserted, this, later);
@@ -255,7 +365,7 @@ QWidget* Home::MakeRail() {
     layout->setContentsMargins(11, 16, 11, 16);
     layout->setSpacing(8);
 
-    library_button = RailButton(QStringLiteral("library"), tr("Library"));
+    library_button = RailButton(QStringLiteral("home"), tr("Home"));
     library_button->setCheckable(true);
     library_button->setProperty("cervinRailItem", QStringLiteral("library"));
     connect(library_button, &QToolButton::clicked, this, &Home::ShowHome);
@@ -292,146 +402,346 @@ QWidget* Home::MakeRail() {
     });
 
     // Discord and Donate are on the home page itself (MakePage), with their names.
+    // Cervin (2026-11-29, the mockup's order): Home, Multiplayer, Settings; Help and the classic
+    // menus at the bottom.
     layout->addWidget(library_button);
-    layout->addWidget(settings);
     if (hooks.network_menu) {
         layout->addWidget(network);
     } else {
         network->hide();
     }
-    layout->addWidget(help);
+    layout->addWidget(settings);
     layout->addStretch(1);
+    layout->addWidget(help);
     layout->addWidget(menu_button);
     return rail;
 }
 
 QWidget* Home::MakePage() {
+    // Cervin (owner 2026-11-29, after the "Nouvelle interface" mockup): a greeting and the search
+    // on top, the game to continue in a large card with its Play button and quick settings, then
+    // the library as covers with tabs.
     page = new QWidget;
     page->setObjectName(QStringLiteral("FritchiiHome"));
     page->setAttribute(Qt::WA_StyledBackground);
-    page->setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(page, &QWidget::customContextMenuRequested, this, [this](const QPoint& pos) {
+
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(36, 26, 36, 0);
+    layout->setSpacing(22);
+
+    auto* header = new QHBoxLayout;
+    header->setSpacing(10);
+    auto* titles = new QVBoxLayout;
+    titles->setSpacing(4);
+    greeting = new QLabel(page);
+    greeting->setObjectName(QStringLiteral("CervinHomeGreeting"));
+    summary = new QLabel(page);
+    summary->setObjectName(QStringLiteral("CervinHomeSummary"));
+    titles->addWidget(greeting);
+    titles->addWidget(summary);
+    header->addLayout(titles, 1);
+
+    search = new QLineEdit(page);
+    search->setObjectName(QStringLiteral("CervinHomeSearch"));
+    search->setPlaceholderText(tr("Search a game"));
+    search->setClearButtonEnabled(true);
+    search->addAction(Icon(QStringLiteral("search"), 16), QLineEdit::LeadingPosition);
+    search->setFixedWidth(280);
+    search->setFocusPolicy(Qt::ClickFocus);
+    connect(search, &QLineEdit::textChanged, this, [this] { RebuildGrid(); });
+    header->addWidget(search);
+
+    // v5.8.3: the Saves window (export, import, copy between Fritchii, Eden and Lichii).
+    auto* saves = new QPushButton(Icon(QStringLiteral("list"), 17), tr("Saves"), page);
+    saves->setObjectName(QStringLiteral("CervinHomeButton"));
+    saves->setCursor(Qt::PointingHandCursor);
+    saves->setFocusPolicy(Qt::NoFocus);
+    connect(saves, &QPushButton::clicked, this,
+            [this] { ShowSavesWindow(window, hooks.emulation_running); });
+    header->addWidget(saves);
+    auto* add = new QPushButton(Icon(QStringLiteral("plus"), 17), tr("Add games"), page);
+    add->setObjectName(QStringLiteral("CervinHomeButton"));
+    add->setCursor(Qt::PointingHandCursor);
+    add->setFocusPolicy(Qt::NoFocus);
+    connect(add, &QPushButton::clicked, this, [this] { hooks.add_folder(); });
+    header->addWidget(add);
+    layout->addLayout(header);
+
+    scroll = new QScrollArea(page);
+    scroll->setObjectName(QStringLiteral("CervinHomeScroll"));
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    // The number of columns follows the width (eventFilter).
+    scroll->viewport()->installEventFilter(this);
+    auto* content = new QWidget;
+    content->setObjectName(QStringLiteral("CervinHomeContent"));
+    auto* column = new QVBoxLayout(content);
+    column->setContentsMargins(0, 0, 0, 36);
+    column->setSpacing(28);
+    scroll->setWidget(content);
+    layout->addWidget(scroll, 1);
+
+    // The game to continue (the last one played, or the card the player clicked).
+    hero = new QFrame(content);
+    hero->setObjectName(QStringLiteral("CervinHero"));
+    hero->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(hero, &QWidget::customContextMenuRequested, this, [this](const QPoint& pos) {
         if (hero_path.isEmpty()) {
             return;
         }
-        // The game list's full menu (modders use its folders and dumps), then Delete Shader Cache.
         QMenu menu;
         if (hooks.game_menu) {
             hooks.game_menu(menu, hero_id, hero_path.toStdString());
-        } else {
-            menu.addAction(tr("Game Settings..."), &menu, [this] {
-                hooks.game_settings(hero_id, hero_path.toStdString());
-            });
         }
         menu.addSeparator();
         menu.addAction(tr("Delete Shader Cache..."), &menu,
                        [this] { hooks.delete_shader_cache(hero_id); });
-        menu.exec(page->mapToGlobal(pos));
+        menu.exec(hero->mapToGlobal(pos));
     });
+    auto* hero_row = new QHBoxLayout(hero);
+    hero_row->setContentsMargins(24, 24, 24, 24);
+    hero_row->setSpacing(28);
+    hero_cover = new QLabel(hero);
+    hero_cover->setFixedSize(200, 200);
+    hero_row->addWidget(hero_cover, 0, Qt::AlignTop);
 
-    auto* layout = new QVBoxLayout(page);
-    layout->setContentsMargins(56, 24, 56, 36);
-    layout->setSpacing(0);
-
-    // Discord and Donate in plain sight at the top right, with their names (2026-11-10: the
-    // rail's bare icons were easy to miss).
-    auto* links = new QHBoxLayout;
-    links->setSpacing(10);
-    links->addStretch(1);
-    // v5.8.3: the Saves window (export, import, copy between Fritchii, Eden and Lichii).
-    auto* saves = new QPushButton(Icon(QStringLiteral("list"), 18), tr("Saves"), page);
-    saves->setObjectName(QStringLiteral("FritchiiLink"));
-    saves->setIconSize(QSize(18, 18));
-    saves->setCursor(Qt::PointingHandCursor);
-    saves->setFocusPolicy(Qt::NoFocus);
-    connect(saves, &QPushButton::clicked, this, [this] {
-        ShowSavesWindow(window, hooks.emulation_running);
+    auto* info = new QVBoxLayout;
+    info->setSpacing(10);
+    info->addStretch(1);
+    hero_kicker = new QLabel(hero);
+    hero_kicker->setObjectName(QStringLiteral("CervinHeroKicker"));
+    hero_name = new QLabel(hero);
+    hero_name->setObjectName(QStringLiteral("CervinHeroName"));
+    hero_name->setWordWrap(true);
+    hero_meta = new QLabel(hero);
+    hero_meta->setObjectName(QStringLiteral("CervinHeroMeta"));
+    hero_meta->setWordWrap(true);
+    info->addWidget(hero_kicker);
+    info->addWidget(hero_name);
+    info->addWidget(hero_meta);
+    info->addSpacing(6);
+    auto* actions = new QHBoxLayout;
+    actions->setSpacing(10);
+    auto* play = new QPushButton(Glyph(QStringLiteral("play"), 0x16121f, 18), tr("Play"), hero);
+    play->setObjectName(QStringLiteral("CervinHeroPlay"));
+    play->setIconSize(QSize(18, 18));
+    play->setCursor(Qt::PointingHandCursor);
+    connect(play, &QPushButton::clicked, this, [this] {
+        if (!hero_path.isEmpty()) {
+            hooks.play(hero_path, hero_id);
+        }
     });
-    links->addWidget(saves);
-    // Cervin: no Discord or donation buttons here. Fritchii's pointed to its own Discord server and
-    // to Frizti's donation page, which are not Cervin's.
-    layout->addLayout(links);
-    layout->addSpacing(28);
+    auto* all = new QPushButton(tr("All the game's settings"), hero);
+    all->setObjectName(QStringLiteral("CervinHeroSecondary"));
+    all->setCursor(Qt::PointingHandCursor);
+    connect(all, &QPushButton::clicked, this, [this] {
+        if (!hero_path.isEmpty()) {
+            hooks.game_settings(hero_id, hero_path.toStdString());
+            Refresh();
+        }
+    });
+    actions->addWidget(play);
+    actions->addWidget(all);
+    actions->addStretch(1);
+    info->addLayout(actions);
+    info->addStretch(1);
+    hero_row->addLayout(info, 1);
 
-    // Cervin: the library as a grid of cards, the selected game's quick settings beside it.
-    auto* heading = new QLabel(tr("Library"), page);
-    heading->setObjectName(QStringLiteral("FritchiiHeroTitle"));
-    layout->addWidget(heading);
-    layout->addSpacing(18);
+    panel = new QFrame(hero);
+    panel->setObjectName(QStringLiteral("CervinQuickPanel"));
+    panel->setFixedWidth(PanelWidth);
+    panel_layout = new QVBoxLayout(panel);
+    panel_layout->setContentsMargins(0, 0, 0, 0);
+    panel_layout->setSpacing(8);
+    hero_row->addWidget(panel, 0, Qt::AlignVCenter);
+    column->addWidget(hero);
 
-    auto* body = new QHBoxLayout;
-    body->setSpacing(28);
+    // The library: tabs, then the covers.
+    auto* library_row = new QHBoxLayout;
+    library_row->setSpacing(6);
+    auto* heading = new QLabel(tr("Library"), content);
+    heading->setObjectName(QStringLiteral("CervinSectionTitle"));
+    library_row->addWidget(heading);
+    library_row->addSpacing(12);
+    auto* tabs = new QButtonGroup(content);
+    tabs->setExclusive(true);
+    const QStringList tab_names{tr("All"), tr("Played"), tr("Favorites")};
+    for (int i = 0; i < tab_names.size(); ++i) {
+        auto* button = new QPushButton(tab_names[i], content);
+        button->setObjectName(QStringLiteral("CervinTab"));
+        button->setCheckable(true);
+        button->setChecked(i == tab);
+        button->setCursor(Qt::PointingHandCursor);
+        button->setFocusPolicy(Qt::NoFocus);
+        tabs->addButton(button, i);
+        library_row->addWidget(button);
+    }
+    connect(tabs, &QButtonGroup::idClicked, this, [this](int id) {
+        tab = id;
+        RebuildGrid();
+    });
+    library_row->addStretch(1);
+    auto* list = new QPushButton(Icon(QStringLiteral("list"), 16), tr("Detailed list"), content);
+    list->setObjectName(QStringLiteral("CervinLink"));
+    list->setCursor(Qt::PointingHandCursor);
+    list->setFocusPolicy(Qt::NoFocus);
+    connect(list, &QPushButton::clicked, this, &Home::ShowList);
+    library_row->addWidget(list);
+    column->addLayout(library_row);
 
-    auto* scroll = new QScrollArea(page);
-    scroll->setWidgetResizable(true);
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    grid_box = new QWidget;
+    grid_box = new QWidget(content);
     grid_box->setObjectName(QStringLiteral("CervinLibraryGrid"));
     grid = new QGridLayout(grid_box);
     grid->setContentsMargins(0, 0, 0, 0);
-    grid->setHorizontalSpacing(18);
-    grid->setVerticalSpacing(18);
+    grid->setHorizontalSpacing(20);
+    grid->setVerticalSpacing(24);
     grid->setAlignment(Qt::AlignLeft | Qt::AlignTop);
-    scroll->setWidget(grid_box);
-    // The number of columns follows the width (eventFilter).
-    scroll->viewport()->installEventFilter(this);
-    body->addWidget(scroll, 1);
-
-    panel = new QFrame(page);
-    panel->setObjectName(QStringLiteral("CervinQuickPanel"));
-    panel->setFixedWidth(PanelWidth);
-    panel->setFrameShape(QFrame::StyledPanel);
-    panel_layout = new QVBoxLayout(panel);
-    panel_layout->setContentsMargins(18, 18, 18, 18);
-    panel_layout->setSpacing(10);
-    body->addWidget(panel, 0, Qt::AlignTop);
-
-    layout->addLayout(body, 1);
-
-    page->setStyleSheet(QStringLiteral(
-        "#CervinGameCard { border: 1px solid palette(mid); border-radius: 14px; }"
-        "#CervinGameCard[selected=\"true\"] { border: 2px solid palette(highlight); }"
-        "#CervinQuickPanel { border-radius: 14px; }"
-        "#CervinBadge { color: #F2B45A; font-weight: 600; }"));
+    column->addWidget(grid_box);
+    empty_note = new QLabel(content);
+    empty_note->setObjectName(QStringLiteral("CervinEmptyNote"));
+    empty_note->setWordWrap(true);
+    empty_note->hide();
+    column->addWidget(empty_note);
+    column->addStretch(1);
     return page;
 }
 
-void Home::Refresh() {
-    const std::vector<Game> games = CollectGames(hooks.model, window->windowIcon().pixmap(256));
-
-    // The selected game: the one picked last, else Ocarina of Time, else the first game.
-    const Game* hero = nullptr;
-    for (const Game& game : games) {
-        if (!hero_path.isEmpty() && game.path == hero_path) {
-            hero = &game;
-            break;
-        }
+QString Home::PlayTimeText(u64 seconds) {
+    if (seconds == 0) {
+        return tr("Never played");
     }
-    if (!hero) {
+    const u64 hours = seconds / 3600;
+    const u64 minutes = (seconds % 3600) / 60;
+    if (hours == 0) {
+        return tr("%1 min").arg((std::max)(u64{1}, minutes));
+    }
+    return tr("%1 h %2").arg(hours).arg(minutes, 2, 10, QLatin1Char('0'));
+}
+
+QString Home::AgoText(qint64 seconds) {
+    if (seconds < 3600) {
+        return tr("%1 min ago").arg((std::max)(qint64{1}, seconds / 60));
+    }
+    if (seconds < 24 * 3600) {
+        return tr("%1 h ago").arg(seconds / 3600);
+    }
+    if (seconds < 48 * 3600) {
+        return tr("yesterday");
+    }
+    return tr("%1 days ago").arg(seconds / (24 * 3600));
+}
+
+void Home::Refresh() {
+    games = CollectGames(hooks.model, window->windowIcon().pixmap(256));
+
+    const QString name = ProfileName();
+    const int hour = QTime::currentTime().hour();
+    const bool evening = hour >= 18 || hour < 5;
+    greeting->setText(name.isEmpty() ? (evening ? tr("Good evening") : tr("Hello"))
+                                     : (evening ? tr("Good evening, %1") : tr("Hello, %1")).arg(name));
+    u64 total = 0;
+    for (const Game& game : games) {
+        total += game.play_time;
+    }
+    summary->setText(games.empty()
+                         ? tr("Add a folder of games to start.")
+                         : tr("%n game(s)", "", static_cast<int>(games.size())) +
+                               QStringLiteral(" · ") +
+                               tr("%1 played in all").arg(PlayTimeText(total)));
+
+    // The game to continue: the card picked, else the last game started, else the most played,
+    // else Ocarina of Time, else the first.
+    const auto find = [this](const auto& match) -> const Game* {
         for (const Game& game : games) {
-            if (game.program_id == OcarinaOfTime) {
-                hero = &game;
+            if (match(game)) {
+                return &game;
+            }
+        }
+        return nullptr;
+    };
+    const Game* pick = nullptr;
+    if (hero_picked && !hero_path.isEmpty()) {
+        pick = find([this](const Game& game) { return game.path == hero_path; });
+    }
+    if (pick == nullptr) {
+        hero_picked = false;
+        for (const auto& [id, when] : ReadRecent()) {
+            pick = find([id](const Game& game) { return game.program_id == id; });
+            if (pick != nullptr) {
                 break;
             }
         }
     }
-    if (!hero && !games.empty()) {
-        hero = &games.front();
+    if (pick == nullptr) {
+        const auto most = std::max_element(games.begin(), games.end(),
+                                           [](const Game& a, const Game& b) {
+                                               return a.play_time < b.play_time;
+                                           });
+        if (most != games.end() && most->play_time > 0) {
+            pick = &*most;
+        }
     }
-    hero_path = hero ? hero->path : QString{};
-    hero_title = hero ? hero->title : QString{};
-    hero_id = hero ? hero->program_id : 0;
-
-    // Mario Kart World shows a badge while its recommended settings are not chosen.
-    bool mkw_recommended = true;
-    if (hooks.with_game_settings && !hooks.emulation_running()) {
-        hooks.with_game_settings(Settings::MarioKartWorldProgramId, [&mkw_recommended] {
-            mkw_recommended = Settings::values.mkw_recommended.GetValue();
-            return false;
-        });
+    if (pick == nullptr) {
+        pick = find([](const Game& game) { return game.program_id == OcarinaOfTime; });
     }
+    if (pick == nullptr && !games.empty()) {
+        pick = &games.front();
+    }
+    hero_path = pick ? pick->path : QString{};
+    hero_title = pick ? pick->title : QString{};
+    hero_id = pick ? pick->program_id : 0;
+    UpdateHero();
+    RebuildGrid();
+}
 
+void Home::UpdateHero() {
+    const Game* game = nullptr;
+    for (const Game& candidate : games) {
+        if (candidate.path == hero_path) {
+            game = &candidate;
+            break;
+        }
+    }
+    hero->setVisible(game != nullptr);
+    if (game == nullptr) {
+        return;
+    }
+    hero_title = game->title;
+    hero_id = game->program_id;
+    hero_cover->setPixmap(Rounded(game->icon, 200, 16));
+    hero_kicker->setText((hero_picked ? tr("Selected") : tr("Continue")).toUpper());
+    hero_name->setText(game->title);
+    QString when;
+    for (const auto& [id, at] : ReadRecent()) {
+        if (id == game->program_id) {
+            when = tr("Last played %1").arg(AgoText(QDateTime::currentSecsSinceEpoch() - at));
+            break;
+        }
+    }
+    const QString time = game->play_time > 0
+                             ? tr("%1 played in all").arg(PlayTimeText(game->play_time))
+                             : tr("Never played");
+    hero_meta->setText(when.isEmpty() ? time : when + QStringLiteral(" · ") + time);
+    for (QWidget* const card : cards) {
+        const bool selected = card->property("cervinPath").toString() == hero_path;
+        if (card->property("selected").toBool() != selected) {
+            card->setProperty("selected", selected);
+            card->style()->unpolish(card);
+            card->style()->polish(card);
+        }
+    }
+    RefreshPanel();
+}
+
+void Home::Select(const QString& path) {
+    hero_path = path;
+    hero_picked = true;
+    UpdateHero();
+    scroll->ensureVisible(0, 0);
+}
+
+void Home::RebuildGrid() {
     // deleteLater: a card's own click can land here.
     while (QLayoutItem* item = grid->takeAt(0)) {
         if (QWidget* widget = item->widget()) {
@@ -440,101 +750,82 @@ void Home::Refresh() {
         }
         delete item;
     }
-    const QWidget* const viewport = grid_box->parentWidget();
-    const int available = std::max(CardWidth, viewport != nullptr ? viewport->width() : 0);
-    const int columns = std::max(1, (available + 18) / (CardWidth + 18));
+    cards.clear();
 
-    int index = 0;
-    const auto place = [&](QWidget* widget) {
-        grid->addWidget(widget, index / columns, index % columns);
-        ++index;
-    };
+    const QString filter = search->text().trimmed();
+    std::vector<const Game*> shown;
     for (const Game& game : games) {
-        auto* card = new QFrame(grid_box);
-        card->setObjectName(QStringLiteral("CervinGameCard"));
-        card->setProperty("selected", game.path == hero_path);
-        card->setFixedWidth(CardWidth);
-        auto* card_layout = new QVBoxLayout(card);
-        card_layout->setContentsMargins(12, 12, 12, 12);
-        card_layout->setSpacing(8);
-
-        // The cover selects the game (its quick settings show beside the grid).
-        auto* cover_button = new QToolButton(card);
-        cover_button->setIcon(QIcon(Rounded(game.icon, CardCover, 14)));
-        cover_button->setIconSize(QSize(CardCover, CardCover));
-        cover_button->setAutoRaise(true);
-        cover_button->setCursor(Qt::PointingHandCursor);
-        cover_button->setToolTip(tr("Show its quick settings"));
-        connect(cover_button, &QToolButton::clicked, this,
-                [this, path = game.path, id = game.program_id] {
-                    hero_path = path;
-                    hero_id = id;
-                    Refresh();
-                });
-        card_layout->addWidget(cover_button, 0, Qt::AlignHCenter);
-
-        auto* name = new QLabel(card);
-        const QFontMetrics metrics(name->font());
-        name->setText(metrics.elidedText(game.title, Qt::ElideRight, CardWidth - 24));
-        name->setToolTip(game.title);
-        QFont name_font = name->font();
-        name_font.setBold(true);
-        name->setFont(name_font);
-        card_layout->addWidget(name);
-
-        if (game.program_id == Settings::MarioKartWorldProgramId && !mkw_recommended) {
-            auto* badge = new QLabel(tr("Recommended settings available"), card);
-            badge->setObjectName(QStringLiteral("CervinBadge"));
-            badge->setWordWrap(true);
-            card_layout->addWidget(badge);
+        if (!filter.isEmpty() && !game.title.contains(filter, Qt::CaseInsensitive)) {
+            continue;
         }
-
-        auto* buttons = new QHBoxLayout;
-        buttons->setSpacing(8);
-        auto* play_button = new QPushButton(Glyph(QStringLiteral("play"), 0x1c1433, 16), tr("Play"),
-                                            card);
-        play_button->setObjectName(QStringLiteral("FritchiiPlay"));
-        play_button->setCursor(Qt::PointingHandCursor);
-        connect(play_button, &QPushButton::clicked, this,
-                [this, path = game.path, id = game.program_id] { hooks.play(path, id); });
-        auto* settings_button = new QToolButton(card);
-        settings_button->setIcon(Icon(QStringLiteral("settings"), 18));
-        settings_button->setToolTip(tr("Game settings"));
-        settings_button->setCursor(Qt::PointingHandCursor);
-        connect(settings_button, &QToolButton::clicked, this,
-                [this, path = game.path, id = game.program_id] {
-                    hooks.game_settings(id, path.toStdString());
-                    Refresh();
-                });
-        buttons->addWidget(play_button, 1);
-        buttons->addWidget(settings_button);
-        card_layout->addLayout(buttons);
-        place(card);
+        if (tab == 1 && game.play_time == 0) {
+            continue;
+        }
+        if (tab == 2 && !UISettings::values.favorited_ids.contains(game.program_id)) {
+            continue;
+        }
+        shown.push_back(&game);
     }
-
-    // "All games" (the classic list) and "Add folder" close the grid.
-    const auto tile = [&](const QString& icon, const QString& text) {
-        auto* button = new QToolButton(grid_box);
-        button->setObjectName(QStringLiteral("FritchiiTile"));
-        button->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-        button->setIcon(Icon(icon, 40));
-        button->setIconSize(QSize(40, 40));
-        button->setText(text);
-        button->setFixedWidth(CardWidth);
-        button->setMinimumHeight(CardCover / 2);
-        button->setCursor(Qt::PointingHandCursor);
-        button->setFocusPolicy(Qt::NoFocus);
-        place(button);
-        return button;
-    };
-    if (!games.empty()) {
-        connect(tile(QStringLiteral("list"), tr("All games")), &QToolButton::clicked, this,
-                &Home::ShowList);
+    if (tab == 1) {
+        std::stable_sort(shown.begin(), shown.end(), [](const Game* a, const Game* b) {
+            return a->play_time > b->play_time;
+        });
     }
-    connect(tile(QStringLiteral("plus"), tr("Add folder")), &QToolButton::clicked, this,
-            [this] { hooks.add_folder(); });
+    empty_note->setVisible(shown.empty() && !games.empty());
+    empty_note->setText(tab == 2 && filter.isEmpty()
+                            ? tr("No favourites yet: right click a game in the detailed list to "
+                                 "add it.")
+                            : tab == 1 && filter.isEmpty() ? tr("No game played yet.")
+                                                           : tr("No game matches \"%1\".").arg(filter));
 
-    RefreshPanel();
+    const int available = std::max(CardWidth, scroll->viewport()->width());
+    const int columns = std::max(1, (available + 20) / (CardWidth + 20));
+    int index = 0;
+    for (const Game* game : shown) {
+        auto* card = new GameCard(grid_box);
+        card->setObjectName(QStringLiteral("CervinGameCard"));
+        card->setProperty("cervinPath", game->path);
+        card->setProperty("selected", game->path == hero_path);
+        card->setFixedWidth(CardWidth);
+        card->setCursor(Qt::PointingHandCursor);
+        card->setToolTip(game->title);
+        auto* card_layout = new QVBoxLayout(card);
+        card_layout->setContentsMargins(0, 0, 0, 0);
+        card_layout->setSpacing(10);
+        auto* cover = new QLabel(card);
+        cover->setObjectName(QStringLiteral("CervinCardCover"));
+        cover->setPixmap(Rounded(game->icon, CardCover, 14));
+        cover->setFixedSize(CardCover + 6, CardCover + 6);
+        cover->setAlignment(Qt::AlignCenter);
+        card_layout->addWidget(cover);
+        auto* name = new QLabel(card);
+        name->setObjectName(QStringLiteral("CervinCardName"));
+        name->setText(name->fontMetrics().elidedText(game->title, Qt::ElideRight, CardWidth - 4));
+        card_layout->addWidget(name);
+        auto* meta = new QLabel(PlayTimeText(game->play_time), card);
+        meta->setObjectName(QStringLiteral("CervinCardMeta"));
+        card_layout->addWidget(meta);
+        card->on_click = [this, path = game->path] { Select(path); };
+        card->on_double_click = [this, path = game->path, id = game->program_id] {
+            hooks.play(path, id);
+        };
+        card->on_menu = [this, path = game->path, id = game->program_id](const QPoint& at) {
+            QMenu menu;
+            menu.addAction(Glyph(QStringLiteral("play"), 0xececf1, 16), tr("Play"), &menu,
+                           [this, path, id] { hooks.play(path, id); });
+            menu.addSeparator();
+            if (hooks.game_menu) {
+                hooks.game_menu(menu, id, path.toStdString());
+            }
+            menu.addSeparator();
+            menu.addAction(tr("Delete Shader Cache..."), &menu,
+                           [this, id] { hooks.delete_shader_cache(id); });
+            menu.exec(at);
+        };
+        grid->addWidget(card, index / columns, index % columns);
+        cards.push_back(card);
+        ++index;
+    }
 }
 
 void Home::RefreshPanel() {
@@ -542,6 +833,14 @@ void Home::RefreshPanel() {
         if (QWidget* widget = item->widget()) {
             widget->hide();
             widget->deleteLater();
+        } else if (QLayout* child = item->layout()) {
+            while (QLayoutItem* inner = child->takeAt(0)) {
+                if (QWidget* widget = inner->widget()) {
+                    widget->hide();
+                    widget->deleteLater();
+                }
+                delete inner;
+            }
         }
         delete item;
     }
@@ -550,24 +849,17 @@ void Home::RefreshPanel() {
         return;
     }
 
-    auto* kicker = new QLabel(tr("Quick settings"), panel);
-    kicker->setForegroundRole(QPalette::PlaceholderText);
-    panel_layout->addWidget(kicker);
-    auto* name = new QLabel(hero_title, panel);
-    name->setWordWrap(true);
-    QFont name_font = name->font();
-    name_font.setPointSizeF(name_font.pointSizeF() * 1.3);
-    name_font.setBold(true);
-    name->setFont(name_font);
-    panel_layout->addWidget(name);
+    auto* title = new QLabel(tr("This game's settings"), panel);
+    title->setObjectName(QStringLiteral("CervinPanelTitle"));
+    panel_layout->addWidget(title);
 
     const bool running = hooks.emulation_running();
     auto* note = new QLabel(running ? tr("Close the game to change them here.")
                                     : tr("Only this game. \"As in Settings\" follows your main "
                                          "settings."),
                             panel);
+    note->setObjectName(QStringLiteral("CervinPanelNote"));
     note->setWordWrap(true);
-    note->setForegroundRole(QPalette::PlaceholderText);
     panel_layout->addWidget(note);
 
     using Settings::values;
@@ -604,21 +896,23 @@ void Home::RefreshPanel() {
 
     // The game's own values: read once with its settings loaded.
     std::vector<std::optional<u32>> current(choices.size());
+    bool mkw_recommended = true;
     if (hooks.with_game_settings && !running) {
         hooks.with_game_settings(hero_id, [&] {
             for (size_t i = 0; i < choices.size(); ++i) {
                 current[i] = choices[i].read();
             }
+            mkw_recommended = Settings::values.mkw_recommended.GetValue();
             return false;
         });
     }
 
+    auto* cells = new QGridLayout;
+    cells->setHorizontalSpacing(12);
+    cells->setVerticalSpacing(4);
     for (size_t i = 0; i < choices.size(); ++i) {
         auto* label = new QLabel(choices[i].label, panel);
-        QFont label_font = label->font();
-        label_font.setBold(true);
-        label->setFont(label_font);
-        panel_layout->addWidget(label);
+        label->setObjectName(QStringLiteral("CervinPanelLabel"));
         auto* combo = new QComboBox(panel);
         combo->addItem(tr("As in Settings"));
         for (const auto& [text, value] : choices[i].items) {
@@ -628,6 +922,8 @@ void Home::RefreshPanel() {
             const int row = combo->findData(*current[i]);
             combo->setCurrentIndex(row >= 0 ? row : 0);
         }
+        combo->setMinimumWidth(0);
+        combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         combo->setEnabled(!running && static_cast<bool>(hooks.with_game_settings));
         connect(combo, QOverload<int>::of(&QComboBox::activated), this,
                 [this, combo, write = choices[i].write](int row) {
@@ -639,25 +935,23 @@ void Home::RefreshPanel() {
                         return true;
                     });
                 });
-        panel_layout->addWidget(combo);
+        const int r = static_cast<int>(i / 2) * 2;
+        const int c = static_cast<int>(i % 2);
+        cells->addWidget(label, r, c);
+        cells->addWidget(combo, r + 1, c);
     }
+    panel_layout->addLayout(cells);
 
-    if (hero_id == Settings::MarioKartWorldProgramId) {
+    if (hero_id == Settings::MarioKartWorldProgramId && !mkw_recommended) {
         auto* reco = new QPushButton(tr("Recommended settings for this game..."), panel);
+        reco->setObjectName(QStringLiteral("CervinPanelReco"));
+        reco->setCursor(Qt::PointingHandCursor);
         connect(reco, &QPushButton::clicked, this, [this] {
             hooks.game_settings(hero_id, hero_path.toStdString());
             Refresh();
         });
         panel_layout->addWidget(reco);
     }
-    auto* all = new QPushButton(tr("All the game's settings"), panel);
-    connect(all, &QPushButton::clicked, this, [this] {
-        hooks.game_settings(hero_id, hero_path.toStdString());
-        Refresh();
-    });
-    panel_layout->addSpacing(6);
-    panel_layout->addWidget(all);
-    panel_layout->addStretch(1);
 }
 
 void Home::ShowHome() {
@@ -696,11 +990,22 @@ void Home::Restore() {
 }
 
 void Home::OnEmulationStarting() {
+    QTimer::singleShot(5000, this, &Home::RecordRunningGame);
     if (!hooks.single_window()) {
         return;
     }
     rail->hide();
     page->hide();
+}
+
+void Home::RecordRunningGame() {
+    if (QtCommon::system == nullptr || !QtCommon::system->IsPoweredOn()) {
+        return;
+    }
+    const u64 program_id = QtCommon::system->GetApplicationProcessProgramID();
+    if (program_id != 0) {
+        WriteRecent(program_id);
+    }
 }
 
 bool Home::eventFilter(QObject* watched, QEvent* event) {
@@ -710,9 +1015,9 @@ bool Home::eventFilter(QObject* watched, QEvent* event) {
         QTimer::singleShot(0, this, &Home::Restore);
     }
     // Cervin: the grid's width changed: lay the cards out again (once the resizing settles).
-    if (event->type() == QEvent::Resize && grid_box != nullptr &&
-        watched == grid_box->parentWidget() && refresh_timer != nullptr) {
-        refresh_timer->start();
+    if (event->type() == QEvent::Resize && scroll != nullptr && watched == scroll->viewport() &&
+        layout_timer != nullptr) {
+        layout_timer->start();
     }
     return QObject::eventFilter(watched, event);
 }
