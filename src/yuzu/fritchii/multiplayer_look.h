@@ -5,6 +5,7 @@
 #include <QString>
 
 class QDialog;
+class QWidget;
 
 namespace Core {
 class System;
@@ -17,6 +18,11 @@ class System;
 // not the nickname ("Fritchii" from an old version). Only for the Fritchii UI; the multiplayer
 // files call in here.
 namespace FritchiiUi {
+
+/// The Multiplayer button (rail, in-game strip; owner 2026-11-29: a page, not a small menu): the
+/// current room when the player is in one, else the public rooms with Join by address and Create
+/// a room. `any` is any widget of the main window.
+void OpenMultiplayer(QWidget* any);
 
 /// The system whose profile is renamed (MultiplayerState's).
 void SetMultiplayerSystem(Core::System* system);

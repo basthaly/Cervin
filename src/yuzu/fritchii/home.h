@@ -16,6 +16,7 @@ class QHBoxLayout;
 class QLabel;
 class QLineEdit;
 class QScrollArea;
+class QStackedLayout;
 class QMainWindow;
 class QMenu;
 class QPushButton;
@@ -33,6 +34,7 @@ struct HomeGame {
     u64 program_id = 0;
     QPixmap icon;
     u64 play_time = 0; ///< seconds
+    QString addons;    ///< the game list's add-ons column: updates, DLC, mods, one per line
 };
 
 /// What the home screen asks the main window to do.
@@ -89,6 +91,10 @@ private:
     void RefreshPanel();
     /// Remembers the game that started (for "Continue"), a few seconds after it booted.
     void RecordRunningGame();
+    /// The game's own page (Cervin 2026-11-29); ShowHomeView goes back to the covers.
+    void OpenGame(const QString& path);
+    void ShowHomeView();
+    [[nodiscard]] QString GameMeta(const HomeGame& game) const;
     [[nodiscard]] static QString PlayTimeText(u64 seconds);
     [[nodiscard]] static QString AgoText(qint64 seconds);
 
@@ -102,7 +108,10 @@ private:
     HomeHooks hooks;
 
     QWidget* rail = nullptr;
-    QWidget* page = nullptr;
+    QWidget* page = nullptr;          ///< the home view and the game page, one at a time
+    QStackedLayout* page_stack = nullptr;
+    QWidget* home_view = nullptr;
+    class GamePage* game_page = nullptr;
     QToolButton* library_button = nullptr;
     QWidget* grid_box = nullptr;      ///< The game cards
     QGridLayout* grid = nullptr;

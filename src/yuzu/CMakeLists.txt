@@ -224,6 +224,9 @@ add_executable(yuzu
     fritchii/fritchii_ui.h
     fritchii/home.cpp
     fritchii/home.h
+    fritchii/game_page.cpp
+    fritchii/game_page.h
+    fritchii/quick_settings.h
     fritchii/game_controls.cpp
     fritchii/game_controls.h
     fritchii/main_window_fritchii.cpp

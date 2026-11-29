@@ -7,6 +7,7 @@
 
 #include <QApplication>
 #include <QMessageBox>
+#include <QMouseEvent>
 #include <QPushButton>
 #include <QStatusBar>
 #include <array>
@@ -255,6 +256,22 @@ void MainWindow::SetUpFritchiiUi() {
             resize(1440, 900);
             QTimer::singleShot(1500, this, [this, file] {
                 grab().save(file);
+                // CERVIN_TEST_GAME_PAGE=1: then the first cover's game page, as <file>-game.png.
+                if (const char* game = std::getenv("CERVIN_TEST_GAME_PAGE"); game && game[0] == '1') {
+                    for (QWidget* const card : findChildren<QWidget*>(QStringLiteral("CervinGameCard"))) {
+                        QMouseEvent press(QEvent::MouseButtonRelease, QPointF(10, 10),
+                                          QPointF(10, 10), Qt::LeftButton, Qt::NoButton,
+                                          Qt::NoModifier);
+                        QApplication::sendEvent(card, &press);
+                        break;
+                    }
+                    QTimer::singleShot(1500, this, [this, file] {
+                        grab().save(QString(file).replace(QStringLiteral(".png"),
+                                                          QStringLiteral("-game.png")));
+                        close();
+                    });
+                    return;
+                }
                 close();
             });
         });

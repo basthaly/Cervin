@@ -304,6 +304,30 @@ QFrame* MakeNameBanner(QDialog* room) {
 
 } // namespace
 
+void OpenMultiplayer(QWidget* any) {
+    // The actions live in the main window (the game may show in a window of its own).
+    QWidget* main = any != nullptr ? any->window() : nullptr;
+    if (main == nullptr || main->findChild<QAction*>(QStringLiteral("action_View_Lobby")) == nullptr) {
+        main = nullptr;
+        for (QWidget* const top : QApplication::topLevelWidgets()) {
+            if (top->findChild<QAction*>(QStringLiteral("action_View_Lobby")) != nullptr) {
+                main = top;
+                break;
+            }
+        }
+    }
+    if (main == nullptr) {
+        return;
+    }
+    auto* const room = main->findChild<QAction*>(QStringLiteral("action_Show_Room"));
+    auto* const lobby = main->findChild<QAction*>(QStringLiteral("action_View_Lobby"));
+    if (room != nullptr && room->isEnabled()) {
+        room->trigger();
+    } else if (lobby != nullptr) {
+        lobby->trigger();
+    }
+}
+
 void SetMultiplayerSystem(Core::System* system) {
     g_system = system;
 }

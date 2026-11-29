@@ -12,6 +12,7 @@
 #include <QToolButton>
 
 #include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/multiplayer_look.h"
 
 namespace FritchiiUi {
 namespace {
@@ -51,9 +52,8 @@ GameControls::GameControls(QWidget* owner, GameControlHooks hooks_)
     // Cervin: the multiplayer room (or lobby) while a game runs, as a page over the game.
     if (hooks.network) {
         auto* network_button = Button(QStringLiteral("network"), tr("Multiplayer"), nullptr);
-        connect(network_button, &QToolButton::clicked, this, [this, network_button] {
-            hooks.network->exec(
-                network_button->mapToGlobal(QPoint(0, network_button->height() + 6)));
+        connect(network_button, &QToolButton::clicked, this, [this] {
+            OpenMultiplayer(this);
         });
         layout->addWidget(network_button);
     }

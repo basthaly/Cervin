@@ -450,3 +450,34 @@ QFrame#CervinGameCard[selected="true"] QLabel#CervinCardCover { border-color: #a
 QLabel#CervinCardName { font-weight: 600; color: #ececf1; }
 QLabel#CervinCardMeta { font-size: 12px; color: #8e8e9a; }
 QLabel#CervinEmptyNote { color: #8e8e9a; padding: 12px 0; }
+
+/* Game page (owner 2026-11-29). */
+QWidget#CervinGamePage, QWidget#CervinPages { background: #0e0e10; }
+QLabel#CervinGameKicker { font-size: 12px; font-weight: 600; letter-spacing: 1px; color: #8e8e9a; }
+QLabel#CervinGameTitle { font-size: 34px; font-weight: 600; color: #ececf1; }
+QPushButton#CervinHeroSecondary[cervinOn="true"] { background: #1f1b2e; color: #c4b5fd; }
+QPushButton#CervinGameTab {
+    min-height: 40px; padding: 0 2px; border: none; border-bottom: 2px solid transparent;
+    border-radius: 0; background: transparent; color: #a1a1ae; font-size: 14px; font-weight: 500;
+}
+QPushButton#CervinGameTab:hover { color: #ececf1; }
+QPushButton#CervinGameTab:checked { color: #ececf1; border-bottom-color: #a78bfa; }
+QFrame#CervinTabLine { background: #222228; border: none; }
+QFrame#CervinPanel { border: 1px solid #222228; border-radius: 16px; background: #151519; }
+QFrame#CervinPanel[cervinAccent="true"] { border-color: #2b2640; background: #1a1630; }
+QFrame#CervinPanel QLabel { background: transparent; border: none; }
+QLabel#CervinPanelHeading { font-size: 16px; font-weight: 600; color: #ececf1; }
+QPushButton#CervinPanelButton {
+    min-height: 40px; padding: 0 16px; border: 1px solid #2a2a31; border-radius: 10px;
+    background: #1d1d23; color: #ececf1;
+}
+QPushButton#CervinPanelButton:hover { background: #26262d; }
+QFrame#CervinRow { border: 1px solid #222228; border-radius: 12px; background: #151519; }
+QFrame#CervinRow QLabel { background: transparent; border: none; }
+QLabel#CervinRowText { color: #ececf1; }
+QPushButton#CervinActionButton {
+    min-height: 42px; padding: 0 16px; border: 1px solid #222228; border-radius: 12px;
+    background: #151519; color: #ececf1; text-align: left;
+}
+QPushButton#CervinActionButton:hover { background: #1d1d23; border-color: #2c2c33; }
+QPushButton#CervinActionButton:disabled { color: #55555f; }
