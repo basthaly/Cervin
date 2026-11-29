@@ -533,3 +533,15 @@ QListWidget#CervinSettingsResults::item:hover { background: #17171b; }
 QListWidget#CervinSettingsResults::item:selected { background: #1f1b2e; color: #ddd6fe; }
 QLabel#CervinSettingsHeading { font-size: 24px; font-weight: 600; color: #ececf1; padding: 2px 4px 6px 4px; }
 *[cervinFound="true"] { background: #2b2640; border-radius: 6px; }
+
+QPushButton#CervinPresetCard {
+    border: 1px solid #24242a; border-radius: 14px; background: #151519; padding: 0; text-align: left;
+}
+QPushButton#CervinPresetCard:hover { border-color: #3a3a42; }
+QPushButton#CervinPresetCard[cervinActive="true"] { border: 1px solid #a78bfa; background: #1a1630; }
+QPushButton#CervinPresetCard QLabel { background: transparent; border: none; }
+QPushButton#CervinPresetCard QLabel#CervinPresetName { font-size: 15px; font-weight: 600; color: #ececf1; }
+QPushButton#CervinPresetCard QLabel#CervinPresetText { font-size: 12px; color: #8e8e9a; }
+QPushButton#CervinPresetCard[cervinActive="true"] QLabel#CervinPresetText { color: #b9b4cc; }
+QPushButton#CervinPresetCard[cervinLocked="true"] QLabel#CervinPresetName { color: #6b6b78; }
+QLabel#CervinPresetNote { font-size: 12px; color: #8e8e9a; }

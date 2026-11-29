@@ -5,11 +5,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
+#include <array>
 #include <cstdlib>
 #include <chrono>
 #include <memory>
 #include <QAbstractButton>
 #include <QBoxLayout>
+#include <QDialogButtonBox>
+#include <QSignalBlocker>
 #include <QGroupBox>
 #include <QLineEdit>
 #include <QListWidget>
@@ -210,6 +213,19 @@ ConfigureDialog::ConfigureDialog(QWidget* parent, HotkeyRegistry& registry_,
 void ConfigureDialog::SaveScreenshots(const QString& folder) {
     QDir().mkpath(folder);
     grab().save(folder + QStringLiteral("/dialog.png"));
+    // CERVIN_TEST_SETTINGS_PRESET=<0..2>: the Graphics group (video.png), then that preset
+    // applied (video-preset.png).
+    if (const char* preset = std::getenv("CERVIN_TEST_SETTINGS_PRESET");
+        preset != nullptr && preset[0] != 0 && preset_bar != nullptr) {
+        ui->selectorList->setCurrentRow(1);
+        QCoreApplication::processEvents();
+        grab().save(folder + QStringLiteral("/video.png"));
+        ApplyPreset(std::atoi(preset));
+        QCoreApplication::processEvents();
+        grab().save(folder + QStringLiteral("/video-preset.png"));
+        ui->selectorList->setCurrentRow(0);
+        QCoreApplication::processEvents();
+    }
     // CERVIN_TEST_SETTINGS_SEARCH=<words>: the search's results too (search.png).
     if (const char* words = std::getenv("CERVIN_TEST_SETTINGS_SEARCH");
         words != nullptr && words[0] != 0 && search_box != nullptr) {
@@ -608,6 +624,50 @@ void ConfigureDialog::BuildCervinShell() {
     page_heading = new QLabel(content);
     page_heading->setObjectName(QStringLiteral("CervinSettingsHeading"));
     column->addWidget(page_heading);
+
+    // The Graphics group's presets, over its pages.
+    preset_bar = new QWidget(content);
+    auto* preset_column = new QVBoxLayout(preset_bar);
+    preset_column->setContentsMargins(4, 0, 4, 8);
+    preset_column->setSpacing(8);
+    auto* preset_row = new QHBoxLayout;
+    preset_row->setSpacing(12);
+    const std::array<std::pair<QString, QString>, 4> presets{{
+        {tr("Quality"), tr("The best picture, for big cards.")},
+        {tr("Balanced"), tr("Like the console, smooth and sharp.")},
+        {tr("Performance"), tr("Frame rate first.")},
+        {tr("Custom"), tr("Your own settings, below.")},
+    }};
+    for (size_t i = 0; i < presets.size(); ++i) {
+        auto* card = new QPushButton(preset_bar);
+        card->setObjectName(QStringLiteral("CervinPresetCard"));
+        card->setCursor(i < 3 ? Qt::PointingHandCursor : Qt::ArrowCursor);
+        card->setMinimumHeight(92);
+        auto* card_layout = new QVBoxLayout(card);
+        card_layout->setContentsMargins(16, 12, 16, 12);
+        card_layout->setSpacing(4);
+        auto* name = new QLabel(presets[i].first, card);
+        name->setObjectName(QStringLiteral("CervinPresetName"));
+        name->setAttribute(Qt::WA_TransparentForMouseEvents);
+        auto* text = new QLabel(presets[i].second, card);
+        text->setObjectName(QStringLiteral("CervinPresetText"));
+        text->setWordWrap(true);
+        text->setAttribute(Qt::WA_TransparentForMouseEvents);
+        card_layout->addWidget(name);
+        card_layout->addWidget(text);
+        if (i < 3) {
+            connect(card, &QPushButton::clicked, this,
+                    [this, i] { ApplyPreset(static_cast<int>(i)); });
+        }
+        preset_row->addWidget(card, 1);
+        preset_cards.push_back(card);
+    }
+    preset_column->addLayout(preset_row);
+    preset_note = new QLabel(preset_bar);
+    preset_note->setObjectName(QStringLiteral("CervinPresetNote"));
+    preset_note->setWordWrap(true);
+    preset_column->addWidget(preset_note);
+    column->addWidget(preset_bar);
     const int tabs_at = ui->horizontalLayout->indexOf(ui->tabWidget);
     ui->horizontalLayout->removeWidget(ui->tabWidget);
     ui->tabWidget->setParent(content);
@@ -620,7 +680,12 @@ void ConfigureDialog::BuildCervinShell() {
         page_heading->setText(items.isEmpty() ? QString{} : items[0]->text());
     };
     connect(ui->selectorList, &QListWidget::itemSelectionChanged, this, heading);
+    connect(ui->selectorList, &QListWidget::itemSelectionChanged, this,
+            &ConfigureDialog::UpdatePresetBar);
+    connect(ui->buttonBox, &QDialogButtonBox::clicked, this,
+            [this] { QTimer::singleShot(0, this, &ConfigureDialog::UpdatePresetBar); });
     heading();
+    UpdatePresetBar();
 
     search_timer = new QTimer(this);
     search_timer->setSingleShot(true);
@@ -739,4 +804,99 @@ void ConfigureDialog::RunSearch() {
     }
     ui->selectorList->hide();
     search_results->show();
+}
+
+namespace {
+
+struct GraphicsPreset {
+    Settings::ResolutionSetup resolution;
+    Settings::NvidiaDlssQuality dlss;
+    Settings::AntiAliasing anti_aliasing;
+};
+
+// The owner's values (2026-11-29): Quality, Balanced, Performance.
+constexpr std::array<GraphicsPreset, 3> GraphicsPresets{{
+    {Settings::ResolutionSetup::Res2X, Settings::NvidiaDlssQuality::Quality,
+     Settings::AntiAliasing::Smaa},
+    {Settings::ResolutionSetup::Res1X, Settings::NvidiaDlssQuality::Balanced,
+     Settings::AntiAliasing::Fxaa},
+    {Settings::ResolutionSetup::Res1X, Settings::NvidiaDlssQuality::Performance,
+     Settings::AntiAliasing::None},
+}};
+
+} // namespace
+
+void ConfigureDialog::UpdatePresetBar() {
+    if (preset_bar == nullptr) {
+        return;
+    }
+    bool graphics = false;
+    if (const auto items = ui->selectorList->selectedItems(); !items.isEmpty()) {
+        const int group = items[0]->data(Qt::UserRole).toInt();
+        if (group >= 0 && group < static_cast<int>(groups.size())) {
+            const auto& ids = groups[static_cast<size_t>(group)];
+            graphics = std::find(ids.begin(), ids.end(), TabId::Graphics) != ids.end();
+        }
+    }
+    preset_bar->setVisible(graphics);
+    // The saved values (Apply or a preset): the one that matches, else Custom.
+    int active = 3;
+    for (size_t i = 0; i < GraphicsPresets.size(); ++i) {
+        const auto& preset = GraphicsPresets[i];
+        if (Settings::values.resolution_setup.GetValue(true) == preset.resolution &&
+            Settings::values.nvidia_dlss_quality.GetValue(true) == preset.dlss &&
+            Settings::values.anti_aliasing.GetValue(true) == preset.anti_aliasing) {
+            active = static_cast<int>(i);
+            break;
+        }
+    }
+    const bool running = system.IsPoweredOn();
+    for (size_t i = 0; i < preset_cards.size(); ++i) {
+        QPushButton* const card = preset_cards[i];
+        card->setProperty("cervinActive", static_cast<int>(i) == active);
+        card->setEnabled(i == 3 || !running);
+        card->setProperty("cervinLocked", i != 3 && running);
+        card->style()->unpolish(card);
+        card->style()->polish(card);
+        for (QLabel* const label : card->findChildren<QLabel*>()) {
+            label->style()->unpolish(label);
+            label->style()->polish(label);
+        }
+    }
+    preset_note->setText(running ? tr("Close the game to change the preset.")
+                                 : tr("A preset sets the resolution, the DLSS priority and the "
+                                      "anti-aliasing at once, right away. A game's own settings "
+                                      "still come first."));
+}
+
+void ConfigureDialog::ApplyPreset(int preset) {
+    if (preset < 0 || preset >= static_cast<int>(GraphicsPresets.size()) || system.IsPoweredOn()) {
+        return;
+    }
+    // What the pages hold first (as Apply), then the preset, then the Graphics page again from
+    // the values: its widgets would write their old choices back on OK.
+    UISettings::values.configuration_applied = true;
+    ApplyConfiguration();
+    Settings::SetConfiguringGlobal(true);
+    const auto& values = GraphicsPresets[static_cast<size_t>(preset)];
+    Settings::values.resolution_setup.SetValue(values.resolution);
+    Settings::values.nvidia_dlss_quality.SetValue(values.dlss);
+    Settings::values.anti_aliasing.SetValue(values.anti_aliasing);
+    LOG_INFO(Frontend, "Settings: graphics preset {} applied", preset);
+
+    const int tab_index = ui->tabWidget->currentIndex();
+    if (graphics_tab) {
+        QObject* const wrapper = graphics_tab->property("FritchiiScroll").value<QObject*>();
+        {
+            [[maybe_unused]] const QSignalBlocker blocker(ui->tabWidget);
+            ui->tabWidget->clear();
+        }
+        graphics_tab.reset();
+        if (wrapper != nullptr) {
+            wrapper->deleteLater();
+        }
+    }
+    UpdateVisibleTabs();
+    ui->tabWidget->setCurrentIndex(std::max(0, tab_index));
+    UpdatePresetBar();
 }

@@ -3444,25 +3444,25 @@ Prend effet au lancement du jeu.</translation>
             <translation>Certains paramètres ne sont disponibles que lorsqu'un jeu n'est pas en cours d'exécution.</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/configuration/configure_dialog.cpp" line="+93" />
+            <location filename="../../src/yuzu/configuration/configure_dialog.cpp" line="+97" />
             <source>Applets</source>
             <translation>Applets</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+413" />
+            <location line="+422" />
             <location line="+8" />
             <source>Audio</source>
             <translation>Son</translation>
         </message>
         <message>
-            <location line="-420" />
-            <location line="+418" />
+            <location line="-429" />
+            <location line="+427" />
             <source>CPU</source>
             <translation>CPU</translation>
         </message>
         <message>
-            <location line="-417" />
+            <location line="-426" />
             <source>Debug</source>
             <translation>Débogage</translation>
         </message>
@@ -3473,20 +3473,20 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+406" />
+            <location line="+415" />
             <location line="+7" />
             <source>General</source>
             <translation>Général</translation>
         </message>
         <message>
-            <location line="-412" />
-            <location line="+406" />
+            <location line="-421" />
+            <location line="+415" />
             <location line="+9" />
             <source>Graphics</source>
             <translation>Vidéo</translation>
         </message>
         <message>
-            <location line="-414" />
+            <location line="-423" />
             <source>GraphicsAdvanced</source>
             <translation>Graphismes avancés</translation>
         </message>
@@ -3502,13 +3502,13 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+403" />
+            <location line="+412" />
             <location line="+10" />
             <source>Controls</source>
             <translation>Contrôles</translation>
         </message>
         <message>
-            <location line="-412" />
+            <location line="-421" />
             <source>Profiles</source>
             <translation>Profils</translation>
         </message>
@@ -3519,13 +3519,13 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+402" />
+            <location line="+411" />
             <location line="+4" />
             <source>System</source>
             <translation>Système</translation>
         </message>
         <message>
-            <location line="-405" />
+            <location line="-414" />
             <source>Game List</source>
             <translation>Liste des jeux</translation>
         </message>
@@ -3536,12 +3536,12 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+32" />
-            <location line="+427" />
+            <location line="+436" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
         <message>
-            <location line="-426" />
+            <location line="-435" />
             <source>Some settings can't change while a game runs.</source>
             <translation>Certains paramètres ne peuvent pas changer pendant qu'un jeu tourne.</translation>
         </message>
@@ -3559,7 +3559,7 @@ Prend effet au lancement du jeu.</translation>
             <translation>Les utiliser aussi pour OoT</translation>
         </message>
         <message>
-            <location line="+323" />
+            <location line="+332" />
             <source>Advanced</source>
             <translation>Avancé</translation>
         </message>
@@ -3569,12 +3569,62 @@ Prend effet au lancement du jeu.</translation>
             <translation>Chercher un réglage</translation>
         </message>
         <message>
-            <location line="+154" />
+            <location line="+38" />
+            <source>Quality</source>
+            <translation>Qualité</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>The best picture, for big cards.</source>
+            <translation>La plus belle image, pour les grosses cartes.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Balanced</source>
+            <translation>Équilibré</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Like the console, smooth and sharp.</source>
+            <translation>Comme la console, fluide et net.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Performance</source>
+            <translation>Performance</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Frame rate first.</source>
+            <translation>Les images par seconde avant tout.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Custom</source>
+            <translation>Personnalisé</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Your own settings, below.</source>
+            <translation>Tes propres réglages, ci-dessous.</translation>
+        </message>
+        <message>
+            <location line="+163" />
             <source>No setting matches.</source>
             <translation>Aucun réglage ne correspond.</translation>
         </message>
         <message>
-            <location line="-446" />
+            <location line="+63" />
+            <source>Close the game to change the preset.</source>
+            <translation>Ferme le jeu pour changer de préréglage.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>A preset sets the resolution, the DLSS priority and the anti-aliasing at once, right away. A game's own settings still come first.</source>
+            <translation>Un préréglage change d'un coup la résolution, la priorité DLSS et l'anticrénelage, tout de suite. Les réglages propres à un jeu restent prioritaires.</translation>
+        </message>
+        <message>
+            <location line="-560" />
             <source>Interface</source>
             <translation>Interface</translation>
         </message>

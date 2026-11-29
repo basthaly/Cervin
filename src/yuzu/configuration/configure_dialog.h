@@ -39,6 +39,7 @@ class HotkeyRegistry;
 class QLabel;
 class QLineEdit;
 class QListWidget;
+class QPushButton;
 class QTimer;
 
 namespace InputCommon {
@@ -113,6 +114,14 @@ private:
     /// The settings whose label holds `text`, listed in place of the groups (all pages built).
     void RunSearch();
 
+    /// The Graphics group's presets (owner 2026-11-29): Quality, Balanced, Performance set the
+    /// resolution, the DLSS priority and the anti-aliasing at once; Custom lights up otherwise.
+    void UpdatePresetBar();
+    void ApplyPreset(int preset);
+
+    QWidget* preset_bar = nullptr;
+    std::vector<QPushButton*> preset_cards;
+    QLabel* preset_note = nullptr;
     QLineEdit* search_box = nullptr;
     QListWidget* search_results = nullptr;
     QLabel* page_heading = nullptr;
