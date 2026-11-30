@@ -226,19 +226,34 @@ void QuickGameBridge::Reload() {
 }
 
 void QuickGameBridge::goBack() {
-    if (back) {
-        back();
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (back) {
+            back();
+        }
+    });
 }
 
 void QuickGameBridge::play() {
-    hooks.play(game.path, game.program_id);
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        hooks.play(game.path, game.program_id);
+    });
 }
 
 void QuickGameBridge::playOnline() {
-    if (auto* const lobby = window->findChild<QAction*>(QStringLiteral("action_View_Lobby"))) {
-        lobby->trigger();
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (auto* const lobby = window->findChild<QAction*>(QStringLiteral("action_View_Lobby"))) {
+            lobby->trigger();
+        }
+    });
 }
 
 void QuickGameBridge::toggleFavorite() {
@@ -272,31 +287,51 @@ void QuickGameBridge::setChoice(int choice, int index) {
 }
 
 void QuickGameBridge::deleteShaderCache() {
-    hooks.delete_shader_cache(game.program_id);
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        hooks.delete_shader_cache(game.program_id);
+    });
 }
 
 void QuickGameBridge::openAllSettings() {
-    // The Qt Quick Settings for this game when there are (Home sets the hook), else the classic
-    // per-game dialog.
-    if (hooks.open_game_settings_page) {
-        hooks.open_game_settings_page(game.program_id);
-        return;
-    }
-    hooks.game_settings(game.program_id, game.path.toStdString());
-    Reload();
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        // The Qt Quick Settings for this game when there are (Home sets the hook), else the classic
+        // per-game dialog.
+        if (hooks.open_game_settings_page) {
+            hooks.open_game_settings_page(game.program_id);
+            return;
+        }
+        hooks.game_settings(game.program_id, game.path.toStdString());
+        Reload();
+    });
 }
 
 void QuickGameBridge::manageSaves() {
-    ShowSavesWindow(window, hooks.emulation_running);
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        ShowSavesWindow(window, hooks.emulation_running);
+    });
 }
 
 void QuickGameBridge::runAction(int index) {
-    if (index < 0 || index >= static_cast<int>(action_list.size())) {
-        return;
-    }
-    if (QAction* const action = action_list[static_cast<size_t>(index)].data()) {
-        action->trigger();
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (index < 0 || index >= static_cast<int>(action_list.size())) {
+            return;
+        }
+        if (QAction* const action = action_list[static_cast<size_t>(index)].data()) {
+            action->trigger();
+        }
+    });
 }
 
 } // namespace FritchiiUi

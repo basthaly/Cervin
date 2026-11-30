@@ -182,39 +182,44 @@ void QuickMenu::Rebuild() {
 }
 
 void QuickMenu::activate(const QString& id) {
-    // Each entry but Pause and Fullscreen closes the menu first, then does its part.
-    const auto then = [this](QAction* action) {
-        Continue();
-        if (action != nullptr) {
-            action->trigger();
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        // Each entry but Pause and Fullscreen closes the menu first, then does its part.
+        const auto then = [this](QAction* action) {
+            Continue();
+            if (action != nullptr) {
+                action->trigger();
+            }
+        };
+        if (id == QStringLiteral("back")) {
+            Continue();
+        } else if (id == QStringLiteral("pause") && hooks.pause) {
+            hooks.pause->trigger();
+            // The menu stays: its entry and the state under the name follow.
+            QTimer::singleShot(150, this, &QuickMenu::Rebuild);
+        } else if (id == QStringLiteral("screenshot")) {
+            then(hooks.screenshot);
+        } else if (id == QStringLiteral("multiplayer")) {
+            Continue();
+            OpenMultiplayer(main_window);
+        } else if (id == QStringLiteral("settings")) {
+            then(hooks.settings);
+        } else if (id == QStringLiteral("fullscreen") && hooks.fullscreen) {
+            hooks.fullscreen->trigger();
+            QTimer::singleShot(300, this, [this] {
+                Follow();
+                Rebuild();
+            });
+        } else if (id == QStringLiteral("performance")) {
+            then(hooks.performance);
+        } else if (id == QStringLiteral("restart")) {
+            then(hooks.restart);
+        } else if (id == QStringLiteral("stop")) {
+            then(hooks.stop);
         }
-    };
-    if (id == QStringLiteral("back")) {
-        Continue();
-    } else if (id == QStringLiteral("pause") && hooks.pause) {
-        hooks.pause->trigger();
-        // The menu stays: its entry and the state under the name follow.
-        QTimer::singleShot(150, this, &QuickMenu::Rebuild);
-    } else if (id == QStringLiteral("screenshot")) {
-        then(hooks.screenshot);
-    } else if (id == QStringLiteral("multiplayer")) {
-        Continue();
-        OpenMultiplayer(main_window);
-    } else if (id == QStringLiteral("settings")) {
-        then(hooks.settings);
-    } else if (id == QStringLiteral("fullscreen") && hooks.fullscreen) {
-        hooks.fullscreen->trigger();
-        QTimer::singleShot(300, this, [this] {
-            Follow();
-            Rebuild();
-        });
-    } else if (id == QStringLiteral("performance")) {
-        then(hooks.performance);
-    } else if (id == QStringLiteral("restart")) {
-        then(hooks.restart);
-    } else if (id == QStringLiteral("stop")) {
-        then(hooks.stop);
-    }
+    });
 }
 
 void QuickMenu::resume() {

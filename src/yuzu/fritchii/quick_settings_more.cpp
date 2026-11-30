@@ -6,6 +6,7 @@
 
 #include <algorithm>
 
+#include <QTimer>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileDialog>
@@ -205,17 +206,27 @@ void QuickSettingsBridge::BuildExtra() {
 }
 
 void QuickSettingsBridge::configurePlayer(int player) {
-    if (hooks.open_controls) {
-        hooks.open_controls(player);
-        Rebuild();
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (hooks.open_controls) {
+            hooks.open_controls(player);
+            Rebuild();
+        }
+    });
 }
 
 void QuickSettingsBridge::addFolder() {
-    if (hooks.add_folder) {
-        hooks.add_folder();
-        Rebuild();
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (hooks.add_folder) {
+            hooks.add_folder();
+            Rebuild();
+        }
+    });
 }
 
 void QuickSettingsBridge::removeFolder(int index) {
@@ -244,21 +255,26 @@ void QuickSettingsBridge::setDeepScan(int index, bool deep) {
 }
 
 void QuickSettingsBridge::browsePath(int id) {
-    if (id < 0 || id >= static_cast<int>(std::size(DataPaths)) || Running()) {
-        return;
-    }
-    const Common::FS::EdenPath which = DataPaths[id];
-    const QString current = QString::fromStdString(Common::FS::GetEdenPathString(which));
-    const QString chosen = QFileDialog::getExistingDirectory(nullptr, DataPathName(which), current);
-    if (chosen.isEmpty()) {
-        return;
-    }
-    Common::FS::SetEdenPath(which, chosen.toStdString());
-    LOG_INFO(Frontend, "Settings: data folder {} changed", id);
-    if (hooks.save) {
-        hooks.save();
-    }
-    Rebuild();
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (id < 0 || id >= static_cast<int>(std::size(DataPaths)) || Running()) {
+            return;
+        }
+        const Common::FS::EdenPath which = DataPaths[id];
+        const QString current = QString::fromStdString(Common::FS::GetEdenPathString(which));
+        const QString chosen = QFileDialog::getExistingDirectory(nullptr, DataPathName(which), current);
+        if (chosen.isEmpty()) {
+            return;
+        }
+        Common::FS::SetEdenPath(which, chosen.toStdString());
+        LOG_INFO(Frontend, "Settings: data folder {} changed", id);
+        if (hooks.save) {
+            hooks.save();
+        }
+        Rebuild();
+    });
 }
 
 void QuickSettingsBridge::setShortcut(int id, int key, int modifiers) {

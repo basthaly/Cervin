@@ -172,40 +172,58 @@ void QuickStatusBar::Read() {
 }
 
 void QuickStatusBar::click(int id) {
-    QWidget* const widget = Widget(id);
-    if (widget == nullptr) {
-        return;
-    }
-    if (auto* const button = qobject_cast<QAbstractButton*>(widget)) {
-        button->click();
-    } else if (widget->metaObject()->indexOfSignal("clicked()") >= 0) {
-        QMetaObject::invokeMethod(widget, "clicked");
-    }
-    QTimer::singleShot(0, this, &QuickStatusBar::Read);
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    // The widget now: the list can change before the call runs.
+    QTimer::singleShot(0, this, [=, this, target = QPointer<QWidget>(Widget(id))] {
+        QWidget* const widget = target.data();
+        if (widget == nullptr) {
+            return;
+        }
+        if (auto* const button = qobject_cast<QAbstractButton*>(widget)) {
+            button->click();
+        } else if (widget->metaObject()->indexOfSignal("clicked()") >= 0) {
+            QMetaObject::invokeMethod(widget, "clicked");
+        }
+        QTimer::singleShot(0, this, &QuickStatusBar::Read);
+    });
 }
 
 void QuickStatusBar::menu(int id) {
-    QWidget* const widget = Widget(id);
-    if (widget == nullptr) {
-        return;
-    }
-    // As a right click on the widget underneath: its own menu (Qt::CustomContextMenu) opens.
-    const QPoint local(widget->width() / 2, widget->height() / 2);
-    QContextMenuEvent event(QContextMenuEvent::Mouse, local, widget->mapToGlobal(local));
-    QCoreApplication::sendEvent(widget, &event);
-    QTimer::singleShot(0, this, &QuickStatusBar::Read);
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    // The widget now: the list can change before the call runs.
+    QTimer::singleShot(0, this, [=, this, target = QPointer<QWidget>(Widget(id))] {
+        QWidget* const widget = target.data();
+        if (widget == nullptr) {
+            return;
+        }
+        // As a right click on the widget underneath: its own menu (Qt::CustomContextMenu) opens.
+        const QPoint local(widget->width() / 2, widget->height() / 2);
+        QContextMenuEvent event(QContextMenuEvent::Mouse, local, widget->mapToGlobal(local));
+        QCoreApplication::sendEvent(widget, &event);
+        QTimer::singleShot(0, this, &QuickStatusBar::Read);
+    });
 }
 
 void QuickStatusBar::wheel(int id, int delta) {
-    QWidget* const widget = Widget(id);
-    if (widget == nullptr) {
-        return;
-    }
-    const QPointF local(widget->width() / 2.0, widget->height() / 2.0);
-    QWheelEvent event(local, widget->mapToGlobal(local), QPoint(), QPoint(0, delta), Qt::NoButton,
-                      Qt::NoModifier, Qt::NoScrollPhase, false);
-    QCoreApplication::sendEvent(widget, &event);
-    QTimer::singleShot(0, this, &QuickStatusBar::Read);
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    // The widget now: the list can change before the call runs.
+    QTimer::singleShot(0, this, [=, this, target = QPointer<QWidget>(Widget(id))] {
+        QWidget* const widget = target.data();
+        if (widget == nullptr) {
+            return;
+        }
+        const QPointF local(widget->width() / 2.0, widget->height() / 2.0);
+        QWheelEvent event(local, widget->mapToGlobal(local), QPoint(), QPoint(0, delta), Qt::NoButton,
+                          Qt::NoModifier, Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(widget, &event);
+        QTimer::singleShot(0, this, &QuickStatusBar::Read);
+    });
 }
 
 void QuickStatusBar::tip(const QString& text, qreal x, qreal y) {

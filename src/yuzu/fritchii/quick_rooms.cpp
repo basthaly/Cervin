@@ -100,13 +100,18 @@ void QuickRoomsBridge::Reload() {
 }
 
 void QuickRoomsBridge::join(int row) {
-    QAbstractItemModel* const model = table ? table->model() : nullptr;
-    if (model == nullptr || row < 0 || row >= model->rowCount()) {
-        return;
-    }
-    const QModelIndex index = model->index(row, 0);
-    table->setCurrentIndex(index);
-    emit table->doubleClicked(index);
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        QAbstractItemModel* const model = table ? table->model() : nullptr;
+        if (model == nullptr || row < 0 || row >= model->rowCount()) {
+            return;
+        }
+        const QModelIndex index = model->index(row, 0);
+        table->setCurrentIndex(index);
+        emit table->doubleClicked(index);
+    });
 }
 
 } // namespace FritchiiUi

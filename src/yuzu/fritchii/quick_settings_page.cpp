@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdlib>
 
+#include <QTimer>
 #include <QQmlContext>
 #include <QQuickWidget>
 #include <QUrl>
@@ -663,15 +664,25 @@ void QuickSettingsBridge::applyRecommended() {
 }
 
 void QuickSettingsBridge::openClassic() {
-    if (hooks.open_classic) {
-        hooks.open_classic();
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (hooks.open_classic) {
+            hooks.open_classic();
+        }
+    });
 }
 
 void QuickSettingsBridge::goBack() {
-    if (hooks.back) {
-        hooks.back();
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (hooks.back) {
+            hooks.back();
+        }
+    });
 }
 
 } // namespace FritchiiUi

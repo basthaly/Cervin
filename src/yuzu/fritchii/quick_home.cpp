@@ -4,6 +4,7 @@
 
 #include <mutex>
 
+#include <QTimer>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickImageProvider>
@@ -101,39 +102,69 @@ void QuickHomeBridge::setHeroChoice(int choice, int index) {
 }
 
 void QuickHomeBridge::play(const QString& path) {
-    if (hooks.play && !path.isEmpty()) {
-        hooks.play(path);
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (hooks.play && !path.isEmpty()) {
+            hooks.play(path);
+        }
+    });
 }
 
 void QuickHomeBridge::openGame(const QString& path) {
-    if (hooks.open_game && !path.isEmpty()) {
-        hooks.open_game(path);
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (hooks.open_game && !path.isEmpty()) {
+            hooks.open_game(path);
+        }
+    });
 }
 
 void QuickHomeBridge::showMenu(const QString& path) {
-    if (hooks.show_menu && !path.isEmpty()) {
-        hooks.show_menu(path);
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (hooks.show_menu && !path.isEmpty()) {
+            hooks.show_menu(path);
+        }
+    });
 }
 
 void QuickHomeBridge::addGames() {
-    if (hooks.add_games) {
-        hooks.add_games();
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (hooks.add_games) {
+            hooks.add_games();
+        }
+    });
 }
 
 void QuickHomeBridge::openSaves() {
-    if (hooks.open_saves) {
-        hooks.open_saves();
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (hooks.open_saves) {
+            hooks.open_saves();
+        }
+    });
 }
 
 void QuickHomeBridge::showList() {
-    if (hooks.show_list) {
-        hooks.show_list();
-    }
+    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
+    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
+    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
+    QTimer::singleShot(0, this, [=, this] {
+        if (hooks.show_list) {
+            hooks.show_list();
+        }
+    });
 }
 
 } // namespace FritchiiUi
