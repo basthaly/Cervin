@@ -42,6 +42,9 @@ foreach ($pattern in @('Qt6*.dll', 'dxcompiler.dll', 'dxil.dll', 'qt.conf', 'nx2
     Get-ChildItem $bin -Filter $pattern -File | Copy-Item -Destination $stage
 }
 Copy-Item (Join-Path $bin 'plugins') (Join-Path $stage 'plugins') -Recurse
+# Les modules Qt Quick de l'interface (v1.1) : sans eux, les pages Qt Quick ne se chargent pas.
+if (-not (Test-Path (Join-Path $bin 'qml'))) { throw "Le dossier qml manque dans $bin : windeployqt --qmldir n'a pas tourné." }
+Copy-Item (Join-Path $bin 'qml') (Join-Path $stage 'qml') -Recurse
 
 # Le runtime C++ de Visual Studio, à côté de l'exe : un PC avec un runtime plus ancien ne lancerait
 # pas Cervin sinon (fichiers redistribuables de Microsoft).
