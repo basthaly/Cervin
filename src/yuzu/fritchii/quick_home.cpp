@@ -89,6 +89,17 @@ void QuickHomeBridge::SetData(const QString& greeting_, const QString& summary_,
     emit changed();
 }
 
+void QuickHomeBridge::SetHeroChoices(const QVariantList& choices, bool running_) {
+    hero_choices = choices;
+    running = running_;
+}
+
+void QuickHomeBridge::setHeroChoice(int choice, int index) {
+    if (hooks.set_choice) {
+        hooks.set_choice(choice, index);
+    }
+}
+
 void QuickHomeBridge::play(const QString& path) {
     if (hooks.play && !path.isEmpty()) {
         hooks.play(path);

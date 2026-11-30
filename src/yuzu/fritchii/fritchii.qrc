@@ -27,6 +27,7 @@
         <file>icons/search.svg</file>
         <file>icons/home.svg</file>
         <file>icons/capture.svg</file>
+        <file>icons/sliders.svg</file>
         <file>icons/heart.svg</file>
         <file>icons/coffee.svg</file>
     </qresource>

@@ -19,6 +19,11 @@ class QWidget;
 
 namespace FritchiiUi {
 
+struct QuickChoice;
+/// DLSS priority, DLSS model, console mode, speed limit: the game page's and the home screen's
+/// quick settings (in that order).
+[[nodiscard]] std::vector<QuickChoice> GameQuickChoices();
+
 /// Cervin (owner 2026-11-30): a game's page in Qt Quick (qml/GameView.qml), opened from a cover
 /// on the home screen. The C++ side gives it the game, its quick settings and the game list's
 /// right-click entries, and does what its buttons ask.

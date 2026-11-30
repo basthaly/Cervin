@@ -31,7 +31,9 @@ QString Tr(const char* text) {
     return QCoreApplication::translate("FritchiiUi::GamePage", text);
 }
 
-std::vector<QuickChoice> GameChoices() {
+} // namespace
+
+std::vector<QuickChoice> GameQuickChoices() {
     using Settings::values;
     std::vector<QuickChoice> list;
     list.push_back(MakeChoice(
@@ -77,6 +79,8 @@ std::vector<QuickChoice> GameChoices() {
         values.use_speed_limit));
     return list;
 }
+
+namespace {
 
 QString CoverUrl(const QPixmap& source) {
     constexpr int size = 360;
@@ -144,7 +148,7 @@ bool QuickGameBridge::Running() const {
 
 void QuickGameBridge::Reload() {
     // The quick settings, as the game's own settings hold them.
-    std::vector<QuickChoice> list = GameChoices();
+    std::vector<QuickChoice> list = GameQuickChoices();
     std::vector<std::optional<u32>> current(list.size());
     bool mkw_recommended = true;
     if (hooks.with_game_settings && !Running()) {
@@ -251,7 +255,7 @@ void QuickGameBridge::toggleFavorite() {
 }
 
 void QuickGameBridge::setChoice(int choice, int index) {
-    std::vector<QuickChoice> list = GameChoices();
+    std::vector<QuickChoice> list = GameQuickChoices();
     if (choice < 0 || choice >= static_cast<int>(list.size()) || Running() ||
         !hooks.with_game_settings) {
         return;

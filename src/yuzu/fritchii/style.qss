@@ -220,14 +220,14 @@ QToolButton#FritchiiStripButton:hover { background: #2b2640; }
 QToolButton#FritchiiStripButton:pressed { background: #3a3156; }
 
 /* Home and rail (fritchii/home.cpp) */
-QWidget#FritchiiRail { background: #0c0c0e; }
+QWidget#FritchiiRail { background: #0a0a0c; }
 QToolButton#FritchiiRailButton {
     background: transparent;
     border: none;
-    border-radius: 12px;
-    padding: 10px;
+    border-radius: 13px;
+    padding: 13px;
 }
-QToolButton#FritchiiRailButton:hover { background: #1b1b1f; }
+QToolButton#FritchiiRailButton:hover { background: #1b1b20; }
 QToolButton#FritchiiRailButton:checked { background: #1f1b2e; }
 QWidget#FritchiiHome { background: #111113; }
 QLabel#FritchiiHeroTitle { font-size: 30px; font-weight: 500; color: #ececf1; }

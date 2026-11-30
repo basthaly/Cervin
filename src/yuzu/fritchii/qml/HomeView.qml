@@ -136,11 +136,75 @@ Rectangle {
                             color: Theme.textMuted
                             font.pixelSize: 14
                         }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Repeater {
+                                model: home.hero.chips !== undefined ? home.hero.chips : []
+                                delegate: Rectangle {
+                                    required property string modelData
+                                    radius: 8
+                                    color: Theme.raised
+                                    width: chipText.implicitWidth + 20
+                                    height: 28
+                                    Text {
+                                        id: chipText
+                                        anchors.centerIn: parent
+                                        text: modelData
+                                        color: Theme.textSoft
+                                        font.pixelSize: 12
+                                        font.weight: Font.Medium
+                                    }
+                                }
+                            }
+                        }
                         Row {
                             spacing: 10
-                            topPadding: 8
+                            topPadding: 6
                             PrimaryButton { text: qsTr("Play"); icon: "play"; big: true; onClicked: home.play(home.hero.path) }
                             GhostButton { text: qsTr("Game page"); big: true; onClicked: home.openGame(home.hero.path) }
+                        }
+                    }
+                    // This game's settings: console mode (a segmented choice) and DLSS priority.
+                    ColumnLayout {
+                        visible: home.heroChoices.length >= 2
+                        Layout.alignment: Qt.AlignVCenter
+                        Layout.preferredWidth: 320
+                        spacing: 8
+                        Text {
+                            text: qsTr("This game's settings")
+                            color: Theme.text
+                            font.pixelSize: 15
+                            font.weight: Font.DemiBold
+                        }
+                        Text {
+                            text: home.heroChoices.length > 0 ? home.heroChoices[0].label : ""
+                            color: Theme.textSoft
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            topPadding: 4
+                        }
+                        Segmented {
+                            enabled: !home.running
+                            options: home.heroChoices.length > 0
+                                     ? home.heroChoices[0].options.map((text) => text.split(" (")[0])
+                                     : []
+                            current: home.heroChoices.length > 0 ? home.heroChoices[0].current : 0
+                            onPicked: (index) => home.setHeroChoice(home.heroChoices[0].choice, index)
+                        }
+                        Text {
+                            text: home.heroChoices.length > 1 ? home.heroChoices[1].label : ""
+                            color: Theme.textSoft
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            topPadding: 4
+                        }
+                        Combo {
+                            enabled: !home.running
+                            Layout.fillWidth: true
+                            model: home.heroChoices.length > 1 ? home.heroChoices[1].options : []
+                            currentIndex: home.heroChoices.length > 1 ? home.heroChoices[1].current : 0
+                            onActivated: (index) => home.setHeroChoice(home.heroChoices[1].choice, index)
                         }
                     }
                 }

@@ -27,6 +27,7 @@
 #include <QLabel>
 #include <QScrollArea>
 #include <QStackedLayout>
+#include <QStatusBar>
 #include <QStyle>
 #include <QMainWindow>
 #include <QMenu>
@@ -55,6 +56,7 @@
 #include "yuzu/fritchii/fritchii_ui.h"
 #include "yuzu/fritchii/game_page.h"
 #include "yuzu/fritchii/quick_game.h"
+#include <QCoreApplication>
 #include "yuzu/fritchii/quick_home.h"
 #include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/fritchii/quick_settings.h"
@@ -341,9 +343,9 @@ QWidget* Home::MakeRail() {
     rail = new QWidget;
     rail->setObjectName(QStringLiteral("FritchiiRail"));
     rail->setAttribute(Qt::WA_StyledBackground);
-    rail->setFixedWidth(64);
+    rail->setFixedWidth(76); // Cervin 2026-11-30: the Qt Quick mockup's rail
     auto* layout = new QVBoxLayout(rail);
-    layout->setContentsMargins(11, 16, 11, 16);
+    layout->setContentsMargins(14, 18, 14, 18);
     layout->setSpacing(8);
 
     library_button = RailButton(QStringLiteral("home"), tr("Home"));
@@ -351,7 +353,7 @@ QWidget* Home::MakeRail() {
     library_button->setProperty("cervinRailItem", QStringLiteral("library"));
     connect(library_button, &QToolButton::clicked, this, &Home::ShowHome);
 
-    QToolButton* settings = RailButton(QStringLiteral("settings"), tr("Settings"));
+    QToolButton* settings = RailButton(QStringLiteral("sliders"), tr("Settings"));
     settings->setProperty("cervinRailItem", QStringLiteral("settings"));
     connect(settings, &QToolButton::clicked, this, [this] { hooks.open_settings(); });
 
@@ -421,6 +423,26 @@ QWidget* Home::MakePage() {
                       .add_games = [this] { hooks.add_folder(); },
                       .open_saves = [this] { ShowSavesWindow(window, hooks.emulation_running); },
                       .show_list = [this] { ShowList(); },
+                      .set_choice =
+                          [this](int choice, int index) {
+                              const std::vector<QuickChoice> list = GameQuickChoices();
+                              if (choice < 0 || choice >= static_cast<int>(list.size()) ||
+                                  hero_id == 0 || !hooks.with_game_settings ||
+                                  hooks.emulation_running()) {
+                                  return;
+                              }
+                              const QuickChoice& item = list[static_cast<size_t>(choice)];
+                              const std::optional<u32> value =
+                                  index <= 0 || index > static_cast<int>(item.items.size())
+                                      ? std::nullopt
+                                      : std::optional<u32>{
+                                            item.items[static_cast<size_t>(index - 1)].second};
+                              hooks.with_game_settings(hero_id, [&] {
+                                  item.write(value);
+                                  return true;
+                              });
+                              refresh_timer->start();
+                          },
                   });
         if (QQuickWidget* const view = quick->MakeView(page)) {
             home_view = view;
@@ -750,6 +772,56 @@ void Home::PushQuick(const QString& greeting_text, const QString& summary_text) 
                 quick->AddCover(key + QStringLiteral("-big"), Rounded(game.icon, 420, 34));
         }
     }
+    // The hero game's console mode and DLSS priority (as on the game page), and its chips: the
+    // values it plays with, its own or the main settings'.
+    QVariantList hero_choices;
+    QStringList chips;
+    const bool running = hooks.emulation_running();
+    if (hero_id != 0) {
+        std::vector<QuickChoice> choices = GameQuickChoices();
+        std::vector<std::optional<u32>> own(choices.size());
+        if (hooks.with_game_settings && !running) {
+            hooks.with_game_settings(hero_id, [&] {
+                for (size_t i = 0; i < choices.size(); ++i) {
+                    own[i] = choices[i].read();
+                }
+                return false;
+            });
+        }
+        const auto shown = [&](size_t i, u32 global) {
+            const u32 value = own[i] ? *own[i] : global;
+            for (const auto& [text, item] : choices[i].items) {
+                if (item == value) {
+                    return text.section(QStringLiteral(" ("), 0, 0);
+                }
+            }
+            return QString{};
+        };
+        for (const size_t i : {size_t{2}, size_t{0}}) {
+            QStringList options{QCoreApplication::translate("FritchiiUi::Home", "As in Settings")};
+            int index = 0;
+            for (size_t j = 0; j < choices[i].items.size(); ++j) {
+                options.append(choices[i].items[j].first);
+                if (own[i] && *own[i] == choices[i].items[j].second) {
+                    index = static_cast<int>(j) + 1;
+                }
+            }
+            QVariantMap entry;
+            entry[QStringLiteral("choice")] = static_cast<int>(i);
+            entry[QStringLiteral("label")] = choices[i].label;
+            entry[QStringLiteral("options")] = options;
+            entry[QStringLiteral("current")] = index;
+            hero_choices.append(entry);
+        }
+        chips.append(QStringLiteral("DLSS \u00B7 ") +
+                     shown(0, static_cast<u32>(Settings::values.nvidia_dlss_quality.GetValue(true))));
+        chips.append(shown(2, static_cast<u32>(Settings::values.use_docked_mode.GetValue(true))));
+        if (Settings::values.use_speed_limit.GetValue(true) == false) {
+            chips.append(shown(3, 0));
+        }
+    }
+    hero_map[QStringLiteral("chips")] = chips;
+    quick->SetHeroChoices(hero_choices, running);
     quick->SetData(greeting_text, summary_text, list, hero_map);
 }
 
@@ -1062,6 +1134,11 @@ void Home::ShowHome() {
     page->show();
     page_stack->setCurrentWidget(home_view);
     library_button->setChecked(true);
+    // Cervin (2026-11-30, as the mockup): no status bar over the home screen; it comes back
+    // with a game when the player has it on (OnEmulationStarting).
+    if (quick != nullptr) {
+        window->statusBar()->hide();
+    }
     Refresh();
 }
 
@@ -1092,6 +1169,9 @@ void Home::Restore() {
 
 void Home::OnEmulationStarting() {
     QTimer::singleShot(5000, this, &Home::RecordRunningGame);
+    if (quick != nullptr && UISettings::values.show_status_bar.GetValue()) {
+        window->statusBar()->show();
+    }
     if (!hooks.single_window()) {
         return;
     }

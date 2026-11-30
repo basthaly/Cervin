@@ -8424,7 +8424,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
         <message>
             <location line="+35" />
-            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+38" />
+            <location filename="../../src/yuzu/fritchii/quick_game.cpp" line="+40" />
             <source>DLSS priority</source>
             <translation>Priorité DLSS</translation>
         </message>
@@ -8640,12 +8640,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi::Home</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/home.cpp" line="+584" />
+            <location filename="../../src/yuzu/fritchii/home.cpp" line="+606" />
             <source>Library</source>
             <translation>Bibliothèque</translation>
         </message>
         <message>
-            <location line="-230" />
+            <location line="-250" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
@@ -8670,26 +8670,26 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Menu</translation>
         </message>
         <message>
-            <location line="+146" />
-            <location line="+252" />
+            <location line="+166" />
+            <location line="+302" />
             <location line="+149" />
             <source>Delete Shader Cache...</source>
             <translation>Supprimer le cache des shaders...</translation>
         </message>
         <message>
-            <location line="-444" />
+            <location line="-494" />
             <source>Saves</source>
             <translation>Sauvegardes</translation>
         </message>
         <message>
             <location line="+71" />
-            <location line="+217" />
+            <location line="+267" />
             <location line="+149" />
             <source>Play</source>
             <translation>Jouer</translation>
         </message>
         <message>
-            <location line="-446" />
+            <location line="-496" />
             <source>Search a game</source>
             <translation>Chercher un jeu</translation>
         </message>
@@ -8725,12 +8725,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
         <message>
             <location line="+27" />
-            <location line="+183" />
+            <location line="+233" />
             <source>Never played</source>
             <translation>Jamais lancé</translation>
         </message>
         <message>
-            <location line="-178" />
+            <location line="-228" />
             <source>%1 min</source>
             <translation>%1 min</translation>
         </message>
@@ -8794,19 +8794,19 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
         <message>
             <location line="+1" />
-            <location line="+143" />
+            <location line="+193" />
             <source>%1 played in all</source>
             <translation>%1 de jeu au total</translation>
         </message>
         <message>
-            <location line="-67" />
-            <location line="+44" />
+            <location line="-117" />
+            <location line="+94" />
             <source>Selected</source>
             <translation>Sélectionné</translation>
         </message>
         <message>
-            <location line="-44" />
-            <location line="+44" />
+            <location line="-94" />
+            <location line="+94" />
             <source>Continue</source>
             <translation>Reprendre</translation>
         </message>
@@ -8941,7 +8941,8 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Sans limite (accéléré)</translation>
         </message>
         <message>
-            <location line="+23" />
+            <location line="-265" />
+            <location line="+288" />
             <source>As in Settings</source>
             <translation>Comme les Paramètres</translation>
         </message>
@@ -9791,7 +9792,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Ajouter des jeux</translation>
         </message>
         <message>
-            <location line="+57" />
+            <location line="+79" />
             <source>Play</source>
             <translation>Jouer</translation>
         </message>
@@ -9801,7 +9802,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Fiche du jeu</translation>
         </message>
         <message>
-            <location line="+11" />
+            <location line="+10" />
+            <source>This game's settings</source>
+            <translation>Réglages de ce jeu</translation>
+        </message>
+        <message>
+            <location line="+43" />
             <source>Library</source>
             <translation>Bibliothèque</translation>
         </message>
@@ -15535,18 +15541,18 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
         </message>
         <message>
             <location line="+5" />
-            <location line="+91" />
+            <location line="+97" />
             <source>Join by address</source>
             <translation>Rejoindre par adresse</translation>
         </message>
         <message>
-            <location line="-88" />
-            <location line="+77" />
+            <location line="-94" />
+            <location line="+83" />
             <source>Create a room</source>
             <translation>Créer un salon</translation>
         </message>
         <message>
-            <location line="-70" />
+            <location line="-76" />
             <source>Playing as</source>
             <translation>Tu joues en tant que</translation>
         </message>
@@ -15557,7 +15563,7 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
         </message>
         <message>
             <location line="+25" />
-            <location line="+28" />
+            <location line="+34" />
             <source>Join</source>
             <translation>Rejoindre</translation>
         </message>
