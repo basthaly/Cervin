@@ -33,6 +33,7 @@
 #include "core/core.h"
 #include "core/hle/service/acc/profile_manager.h"
 #include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/quick_room.h"
 #include "yuzu/fritchii/quick_rooms.h"
 
 namespace FritchiiUi {
@@ -420,10 +421,31 @@ void StyleRoomPage(QDialog* room) {
         players->setMouseTracking(true);
         players->setItemDelegate(new PlayerDelegate(players));
     }
+
+    // Cervin (owner 2026-11-30): the chat and the players in Qt Quick over the classic chat,
+    // which stays hidden to receive and send.
+    auto* bridge = new QuickRoomBridge(chat);
+    if (QQuickWidget* const view = bridge->MakeView(room)) {
+        if (top->replaceWidget(chat, view, Qt::FindChildrenRecursively) != nullptr) {
+            chat->hide();
+            room->setProperty("cervinRoomBridge", QVariant::fromValue<QObject*>(bridge));
+            for (QBoxLayout* const box : room->findChildren<QBoxLayout*>()) {
+                if (const int at = box->indexOf(view); at >= 0) {
+                    box->setStretch(at, 1);
+                }
+            }
+        } else {
+            delete view;
+        }
+    }
 }
 
 void UpdateRoomPage(QDialog* room, const QString& name, const QString& game, int members,
                     int slot_count, const QString& nickname) {
+    if (auto* const bridge =
+            qobject_cast<QuickRoomBridge*>(room->property("cervinRoomBridge").value<QObject*>())) {
+        bridge->SetSelf(nickname, slot_count);
+    }
     SetPageHeading(room, name,
                    game.isEmpty()
                        ? QObject::tr("%1 / %2 players").arg(members).arg(slot_count)
@@ -556,6 +578,12 @@ void StyleDirectConnectPage(QDialog* page) {
 
 QString ChatMessageHtml(const QString& time, const QString& nickname, const QString& name,
                         const QString& message, bool ping) {
+    QuickRoomBridge::Post({{QStringLiteral("kind"), QStringLiteral("chat")},
+                           {QStringLiteral("time"), time},
+                           {QStringLiteral("name"), name},
+                           {QStringLiteral("text"), message},
+                           {QStringLiteral("ping"), ping},
+                           {QStringLiteral("color"), PlayerColor(nickname).name()}});
     const QString block =
         ping ? QStringLiteral("margin-top:10px; background-color:#221d36;")
              : QStringLiteral("margin-top:10px;");
@@ -567,6 +595,9 @@ QString ChatMessageHtml(const QString& time, const QString& nickname, const QStr
 }
 
 QString ChatStatusHtml(const QString& time, const QString& message) {
+    QuickRoomBridge::Post({{QStringLiteral("kind"), QStringLiteral("status")},
+                           {QStringLiteral("time"), time},
+                           {QStringLiteral("text"), message}});
     return QStringLiteral("<p align='center' style='margin-top:10px'><span style='color:#9a9aa8; "
                           "font-size:small'>%1 · %2</span></p>")
         .arg(message.toHtmlEscaped(), time.toHtmlEscaped());

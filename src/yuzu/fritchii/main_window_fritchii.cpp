@@ -26,6 +26,9 @@
 #include "yuzu/bootmanager.h"
 #include "yuzu/fritchii/game_controls.h"
 #include "yuzu/fritchii/quick_home.h"
+#include "yuzu/fritchii/quick_room.h"
+#include <QQuickWidget>
+#include <tuple>
 #include "yuzu/fritchii/quick_menu.h"
 #include "yuzu/fritchii/home.h"
 #include "yuzu/fritchii/precompile_gate.h"
@@ -279,6 +282,41 @@ void MainWindow::SetUpFritchiiUi() {
                 fritchii_quick_menu->SavePreview(geometry(), file);
                 QTimer::singleShot(2000, this, &QWidget::close);
             });
+        });
+    }
+    // Cervin test hook: CERVIN_TEST_ROOM_VIEW=<file.png>: the room's Qt Quick view with sample
+    // messages (no room joined), saved, then quits.
+    if (const char* shot = std::getenv("CERVIN_TEST_ROOM_VIEW"); shot && shot[0] != 0) {
+        const QString file = QString::fromLocal8Bit(shot);
+        QTimer::singleShot(6000, this, [this, file] {
+            auto* holder = new QWidget(this, Qt::Window);
+            holder->resize(1100, 640);
+            auto* bridge = new FritchiiUi::QuickRoomBridge(holder);
+            if (QQuickWidget* const view = bridge->MakeView(holder)) {
+                view->setGeometry(0, 0, 1100, 640);
+                FritchiiUi::QuickRoomBridge::Post({{QStringLiteral("kind"), QStringLiteral("status")},
+                                                   {QStringLiteral("time"), QStringLiteral("21:04")},
+                                                   {QStringLiteral("text"), QStringLiteral("Connected")}});
+                for (const auto& [name, text, ping] :
+                     {std::tuple{QStringLiteral("Lucas"), QStringLiteral("On fait une Survie ?"), false},
+                      std::tuple{QStringLiteral("Manon"), QStringLiteral("Go !"), false},
+                      std::tuple{QStringLiteral("Sami"), QStringLiteral("@Alex tu viens ?"), true}}) {
+                    FritchiiUi::QuickRoomBridge::Post(
+                        {{QStringLiteral("kind"), QStringLiteral("chat")},
+                         {QStringLiteral("time"), QStringLiteral("21:05")},
+                         {QStringLiteral("name"), name},
+                         {QStringLiteral("text"), text},
+                         {QStringLiteral("ping"), ping},
+                         {QStringLiteral("color"), QStringLiteral("#f59e0b")}});
+                }
+                holder->show();
+                QTimer::singleShot(1200, this, [this, holder, view, file] {
+                    view->grabFramebuffer().save(file);
+                    close();
+                });
+            } else {
+                close();
+            }
         });
     }
     // Cervin test hook: CERVIN_TEST_QUICK_SETTINGS=<file.png>: the Qt Quick Settings (global, then

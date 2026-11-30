@@ -9306,7 +9306,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Désactivé</translation>
         </message>
         <message>
-            <location line="+129" />
+            <location line="+135" />
             <source>Recommended settings for Mario Kart World</source>
             <translation>Réglages recommandés pour Mario Kart World</translation>
         </message>
@@ -15614,7 +15614,7 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
             <translation>Autres réglages</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/multiplayer_look.cpp" line="+172" />
+            <location filename="../../src/yuzu/fritchii/multiplayer_look.cpp" line="+173" />
             <source>You</source>
             <translation>Toi</translation>
         </message>
@@ -15674,7 +15674,7 @@ Laisser Cervin agrandir ce cache à 8 Go, pour Cervin uniquement ? Tes autres je
             <translation>Joueurs</translation>
         </message>
         <message>
-            <location line="+30" />
+            <location line="+51" />
             <source>%1 / %2 players</source>
             <translation>%1 / %2 joueurs</translation>
         </message>
@@ -17055,6 +17055,34 @@ p, li { white-space: pre-wrap; }
             <location line="+0" />
             <source>Cancel</source>
             <translation>Annuler</translation>
+        </message>
+    </context>
+    <context>
+        <name>RoomView</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/qml/RoomView.qml" line="+31" />
+            <source>Chat</source>
+            <translation>Discussion</translation>
+        </message>
+        <message>
+            <location line="+124" />
+            <source>Write a message... (@name to mention)</source>
+            <translation>Écris un message… (@pseudo pour mentionner)</translation>
+        </message>
+        <message>
+            <location line="+16" />
+            <source>Send</source>
+            <translation>Envoyer</translation>
+        </message>
+        <message>
+            <location line="+25" />
+            <source>Players</source>
+            <translation>Joueurs</translation>
+        </message>
+        <message>
+            <location line="+70" />
+            <source>You</source>
+            <translation>Toi</translation>
         </message>
     </context>
     <context>

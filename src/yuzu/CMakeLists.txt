@@ -229,6 +229,8 @@ add_executable(yuzu
     fritchii/quick_home.cpp
     fritchii/quick_home.h
     fritchii/quick_menu.cpp
+    fritchii/quick_room.cpp
+    fritchii/quick_room.h
     fritchii/quick_rooms.cpp
     fritchii/quick_settings_page.cpp
     fritchii/quick_settings_page.h
@@ -370,7 +372,8 @@ set(CERVIN_QML_FILES
     fritchii/qml/GameView.qml
     fritchii/qml/RoomsView.qml
     fritchii/qml/SettingRow.qml
-    fritchii/qml/SettingsView.qml)
+    fritchii/qml/SettingsView.qml
+    fritchii/qml/RoomView.qml)
 set_source_files_properties(fritchii/qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 foreach(qml_file IN LISTS CERVIN_QML_FILES)
     get_filename_component(qml_name "${qml_file}" NAME)
