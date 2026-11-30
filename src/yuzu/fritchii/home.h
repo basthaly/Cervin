@@ -137,6 +137,7 @@ private:
     QWidget* settings_view = nullptr;
     QToolButton* library_button = nullptr;
     QToolButton* settings_button = nullptr;
+    class QuickMenuPopup* game_popup = nullptr; ///< a cover's right-click menu
     QWidget* grid_box = nullptr;      ///< The game cards
     QGridLayout* grid = nullptr;
     QFrame* panel = nullptr;          ///< The selected game's quick settings

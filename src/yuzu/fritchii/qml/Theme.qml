@@ -51,6 +51,7 @@ QtObject {
         shrink: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
         chart: "M3 3v18h18M7 15l4-4 3 3 5-6",
         restart: "M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5",
-        leave: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"
+        leave: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
+        menu: "M4 7h16M4 12h16M4 17h16"
     })
 }

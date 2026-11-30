@@ -32,9 +32,17 @@ class QByteArray;
 class QGraphicsOpacityEffect;
 class QMovie;
 class QPropertyAnimation;
+class QQuickWidget;
 
 class LoadingScreen : public QWidget {
     Q_OBJECT
+    // Cervin (owner 2026-11-30): the screen in Qt Quick (fritchii/qml/LoadingView.qml).
+    Q_PROPERTY(QString stageText MEMBER quick_stage NOTIFY quickChanged)
+    Q_PROPERTY(QString estimate MEMBER quick_estimate NOTIFY quickChanged)
+    Q_PROPERTY(int value MEMBER quick_value NOTIFY quickChanged)
+    Q_PROPERTY(int total MEMBER quick_total NOTIFY quickChanged)
+    Q_PROPERTY(int mode MEMBER quick_mode NOTIFY quickChanged) ///< 0 prepare, 1 build, 2 complete
+    Q_PROPERTY(QString logo MEMBER quick_logo NOTIFY quickChanged)
 
 public:
     explicit LoadingScreen(QWidget* parent = nullptr);
@@ -64,6 +72,10 @@ signals:
     /// Signals that this widget is completely hidden now and should be replaced with the other
     /// widget
     void Hidden();
+    void quickChanged();
+    /// The Qt Quick view fades out (OnLoadComplete) or comes back (Prepare).
+    void quickFade();
+    void quickReset();
 
 private:
 #ifndef YUZU_QT_MOVIE_MISSING
@@ -72,6 +84,13 @@ private:
     std::unique_ptr<QByteArray> backing_mem;
 #endif
     std::unique_ptr<Ui::LoadingScreen> ui;
+    QQuickWidget* quick_view = nullptr;
+    QString quick_stage;
+    QString quick_estimate;
+    int quick_value = 0;
+    int quick_total = 0;
+    int quick_mode = 0;
+    QString quick_logo;
     std::size_t previous_total = 0;
     VideoCore::LoadCallbackStage previous_stage;
 

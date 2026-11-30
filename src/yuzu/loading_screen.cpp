@@ -11,6 +11,10 @@
 #include <QPainter>
 #include <QPixmap>
 #include <QPropertyAnimation>
+#include <QQmlContext>
+#include <QQuickWidget>
+#include <QUrl>
+#include "common/logging.h"
 #include <QStyleOption>
 #include "common/container/unordered_map.h"
 #include "core/frontend/framebuffer_layout.h"
@@ -101,6 +105,25 @@ LoadingScreen::LoadingScreen(QWidget* parent)
         progressbar_style[VideoCore::LoadCallbackStage::Build] = FritchiiUi::LoadingBarStyle();
         progressbar_style[VideoCore::LoadCallbackStage::Complete] = FritchiiUi::LoadingBarStyle();
         ui->progress_bar->setFixedHeight(6);
+        // The Qt Quick screen over the classic one, which stays as the fallback.
+        if (!qEnvironmentVariableIsSet("CERVIN_WIDGET_HOME") && layout() != nullptr) {
+            quick_view = new QQuickWidget(this);
+            quick_view->setResizeMode(QQuickWidget::SizeRootObjectToView);
+            quick_view->setClearColor(Qt::black);
+            quick_view->rootContext()->setContextProperty(QStringLiteral("loading"), this);
+            quick_view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/Cervin/UI/LoadingView.qml")));
+            if (quick_view->status() == QQuickWidget::Ready) {
+                ui->fade_parent->hide();
+                layout()->addWidget(quick_view);
+            } else {
+                for (const QQmlError& error : quick_view->errors()) {
+                    LOG_ERROR(Frontend, "Loading screen (Qt Quick): {}",
+                              error.toString().toStdString());
+                }
+                delete quick_view;
+                quick_view = nullptr;
+            }
+        }
     }
 }
 
@@ -128,13 +151,22 @@ void LoadingScreen::Prepare(Loader::AppLoader& loader) {
         QPixmap map;
         map.loadFromData(buffer.data(), static_cast<uint>(buffer.size()));
         ui->logo->setPixmap(map);
+        if (quick_view != nullptr) {
+            const QByteArray png(reinterpret_cast<const char*>(buffer.data()),
+                                 static_cast<qsizetype>(buffer.size()));
+            quick_logo = QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.toBase64());
+        }
+    } else {
+        quick_logo.clear();
     }
+    emit quickReset();
 
     slow_shader_compile_start = false;
     OnLoadProgress(VideoCore::LoadCallbackStage::Prepare, 0, 0);
 }
 
 void LoadingScreen::OnLoadComplete() {
+    emit quickFade();
     fadeout_animation->start(QPropertyAnimation::KeepWhenStopped);
 }
 
@@ -196,6 +228,14 @@ void LoadingScreen::OnLoadProgress(VideoCore::LoadCallbackStage stage, std::size
     ui->value->setText(estimate);
     ui->progress_bar->setValue(static_cast<int>(value));
     previous_time = now;
+    quick_stage = ui->stage->text();
+    quick_estimate = estimate;
+    quick_value = static_cast<int>(value);
+    quick_total = static_cast<int>(total);
+    quick_mode = stage == VideoCore::LoadCallbackStage::Prepare ? 0
+                 : stage == VideoCore::LoadCallbackStage::Build ? 1
+                                                                 : 2;
+    emit quickChanged();
 }
 
 void LoadingScreen::paintEvent(QPaintEvent* event) {

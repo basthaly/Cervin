@@ -167,7 +167,7 @@ Rectangle {
                     leftPadding: panel.trail.length > 0 ? 0 : 8
                     text: panel.trail.length > 0 ? panel.trail
                           : (root.split ? (panel.sections[panel.current] ? panel.sections[panel.current].title : "")
-                                        : qsTr("Help"))
+                                        : panel.title)
                     color: Theme.text
                     font.pixelSize: 16
                     font.weight: Font.DemiBold

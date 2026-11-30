@@ -59,6 +59,7 @@
 #include <QCoreApplication>
 #include "yuzu/fritchii/quick_home.h"
 #include "yuzu/fritchii/quick_popup.h"
+#include "yuzu/fritchii/quick_rail.h"
 #include "yuzu/fritchii/quick_settings_page.h"
 #include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/fritchii/quick_settings.h"
@@ -336,6 +337,9 @@ QToolButton* Home::RailButton(const QString& icon, const QString& tip) {
     button->setIcon(Icon(icon, 22));
     button->setIconSize(QSize(22, 22));
     button->setToolTip(tip);
+    // The Qt Quick rail's icon (Theme.icons).
+    button->setProperty("cervinIcon",
+                        icon == QStringLiteral("network") ? QStringLiteral("globe") : icon);
     button->setCursor(Qt::PointingHandCursor);
     button->setFocusPolicy(Qt::NoFocus);
     return button;
@@ -381,8 +385,10 @@ QWidget* Home::MakeRail() {
     auto* classic_popup = new QuickMenuPopup(rail, hooks.classic_menus);
     classic_popup->setObjectName(QStringLiteral("CervinMenuPopup"));
     QToolButton* menu_button = RailButton(QStringLiteral("menu"), tr("Menu"));
-    connect(menu_button, &QToolButton::clicked, this, [classic, classic_popup, menu_button] {
-        if (classic_popup->Popup(menu_button, true)) {
+    menu_button->setProperty("cervinRailBottom", true);
+    connect(menu_button, &QToolButton::clicked, this, [this, classic, classic_popup, menu_button] {
+        // With the Qt Quick rail the button is hidden: the panel opens beside the rail's bottom.
+        if (classic_popup->Popup(menu_button->isVisible() ? menu_button : rail, true)) {
             return;
         }
         const QSize size = classic->sizeHint();
@@ -392,6 +398,23 @@ QWidget* Home::MakeRail() {
 
     // Discord and Donate are on the home page itself (MakePage), with their names.
     // Cervin (2026-11-29, the mockup's order): Home, Multiplayer, Settings; the menus at the bottom.
+    if (!hooks.network_menu) {
+        network->setProperty("cervinRailHidden", true);
+    }
+    // Cervin (owner 2026-11-30): the rail in Qt Quick (QuickRailBridge); the buttons stay,
+    // hidden, as its source, and show themselves if the view can't load.
+    if (!qEnvironmentVariableIsSet("CERVIN_WIDGET_HOME")) {
+        auto* bridge =
+            new QuickRailBridge(rail, {library_button, network, settings_button, menu_button});
+        if (QQuickWidget* const view = bridge->MakeView(rail)) {
+            layout->setContentsMargins(0, 0, 0, 0);
+            layout->addWidget(view);
+            for (QToolButton* const button : {library_button, network, settings_button, menu_button}) {
+                button->hide();
+            }
+            return rail;
+        }
+    }
     layout->addWidget(library_button);
     if (hooks.network_menu) {
         layout->addWidget(network);
@@ -869,17 +892,33 @@ void Home::GameMenu(const QString& path, const QPoint& at) {
             break;
         }
     }
-    QMenu menu;
-    menu.addAction(Glyph(QStringLiteral("play"), 0xececf1, 16), tr("Play"), &menu,
-                   [this, path, id] { hooks.play(path, id); });
-    menu.addSeparator();
-    if (hooks.game_menu) {
-        hooks.game_menu(menu, id, path.toStdString());
+    QString title;
+    for (const Game& game : games) {
+        if (game.path == path) {
+            title = game.title;
+            break;
+        }
     }
-    menu.addSeparator();
-    menu.addAction(tr("Delete Shader Cache..."), &menu,
-                   [this, id] { hooks.delete_shader_cache(id); });
-    menu.exec(at);
+    // Cervin (owner 2026-11-30): the menu shows as a Qt Quick panel (QuickMenuPopup), which
+    // owns it; the drop-down menu stays if the panel can't load.
+    auto* menu = new QMenu(window);
+    menu->addAction(Glyph(QStringLiteral("play"), 0xececf1, 16), tr("Play"), menu,
+                    [this, path, id] { hooks.play(path, id); });
+    menu->addSeparator();
+    if (hooks.game_menu) {
+        hooks.game_menu(*menu, id, path.toStdString());
+    }
+    menu->addSeparator();
+    menu->addAction(tr("Delete Shader Cache..."), menu,
+                    [this, id] { hooks.delete_shader_cache(id); });
+    if (game_popup == nullptr) {
+        game_popup = new QuickMenuPopup(window, {});
+        game_popup->setObjectName(QStringLiteral("CervinGamePopup"));
+    }
+    game_popup->SetMenu(menu, title);
+    if (!game_popup->PopupAt(at)) {
+        menu->exec(at);
+    }
 }
 
 void Home::UpdateHero() {
@@ -965,8 +1004,15 @@ void Home::SyncRail() {
     // Cervin (owner 2026-11-30): the rail lights the page shown, Settings included.
     const bool on_settings = settings_view != nullptr && page_stack != nullptr &&
                              page_stack->currentWidget() == settings_view && !list_mode;
-    settings_button->setCheckable(on_settings);
-    settings_button->setChecked(on_settings);
+    // Checked before not checkable: a button made uncheckable drops "checked" without a signal,
+    // and the Qt Quick rail follows the signal.
+    if (on_settings) {
+        settings_button->setCheckable(true);
+        settings_button->setChecked(true);
+    } else {
+        settings_button->setChecked(false);
+        settings_button->setCheckable(false);
+    }
     library_button->setChecked(!list_mode && !on_settings);
 }
 

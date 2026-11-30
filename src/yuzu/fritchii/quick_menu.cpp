@@ -360,10 +360,21 @@ void QuickMenu::ShowHint() {
         hint->setAttribute(Qt::WA_TransparentForMouseEvents);
         auto* layout = new QHBoxLayout(hint);
         layout->setContentsMargins(0, 0, 0, 0);
-        auto* label = new QLabel(hint);
-        label->setObjectName(QStringLiteral("CervinEscapeHint"));
-        label->setText(tr("<b>Esc</b>  menu: pause, screenshot, multiplayer, quit"));
-        layout->addWidget(label);
+        // Cervin 2026-11-30: in Qt Quick (qml/EscapeHint.qml); the label if it can't load.
+        auto* view = new QQuickWidget(hint);
+        view->setResizeMode(QQuickWidget::SizeViewToRootObject);
+        view->setClearColor(Qt::transparent);
+        view->setAttribute(Qt::WA_TransparentForMouseEvents);
+        view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/Cervin/UI/EscapeHint.qml")));
+        if (view->status() == QQuickWidget::Ready) {
+            layout->addWidget(view);
+        } else {
+            delete view;
+            auto* label = new QLabel(hint);
+            label->setObjectName(QStringLiteral("CervinEscapeHint"));
+            label->setText(tr("<b>Esc</b>  menu: pause, screenshot, multiplayer, quit"));
+            layout->addWidget(label);
+        }
     }
     if (hint->parentWidget() != render->window()) {
         hint->setParent(render->window(), MenuFlags | Qt::WindowDoesNotAcceptFocus);

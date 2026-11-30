@@ -31,6 +31,10 @@
 #include <tuple>
 #include "yuzu/fritchii/quick_menu.h"
 #include "yuzu/fritchii/quick_popup.h"
+#include "yuzu/fritchii/quick_status.h"
+#include "yuzu/loading_screen.h"
+#include "video_core/rasterizer_interface.h"
+#include <QLabel>
 #include "yuzu/fritchii/home.h"
 #include "yuzu/fritchii/precompile_gate.h"
 #include "yuzu/fritchii/nvidia_cache.h"
@@ -129,6 +133,10 @@ void MainWindow::SetUpFritchiiUi() {
 #endif
     };
     statusBar()->insertPermanentWidget(0, FritchiiUi::MakeGraphicsButton(this, graphics));
+    // Cervin (owner 2026-11-30): the status bar drawn in Qt Quick over the classic widgets.
+    if (!qEnvironmentVariableIsSet("CERVIN_WIDGET_HOME")) {
+        FritchiiUi::QuickStatusBar::Install(statusBar());
+    }
 
     // Home screen and rail.
     FritchiiUi::HomeHooks home{
@@ -282,6 +290,37 @@ void MainWindow::SetUpFritchiiUi() {
             QTimer::singleShot(800, this, [this, file] {
                 fritchii_quick_menu->SavePreview(geometry(), file);
                 QTimer::singleShot(2000, this, &QWidget::close);
+            });
+        });
+    }
+    // Cervin test hook: CERVIN_TEST_CHROME=<prefix>: the window with its Qt Quick rail
+    // (<prefix>-home.png), the status bar with sample values (-status.png), the loading screen
+    // (-loading.png) and a one-menu panel (-single.png), then quits.
+    if (const char* shot = std::getenv("CERVIN_TEST_CHROME"); shot && shot[0] != 0) {
+        const QString prefix = QString::fromLocal8Bit(shot);
+        QTimer::singleShot(7000, this, [this, prefix] {
+            resize(1440, 900);
+            QTimer::singleShot(800, this, [this, prefix] {
+                grab().save(prefix + QStringLiteral("-home.png"));
+                statusBar()->show();
+                game_fps_label->setText(tr("Game: %1 FPS").arg(60));
+                emu_speed_label->setText(QStringLiteral("Speed: 100%"));
+                emu_frametime_label->setText(QStringLiteral("Frame: 16.6 ms"));
+                for (QLabel* const label : {game_fps_label, emu_speed_label, emu_frametime_label}) {
+                    label->show();
+                }
+                QTimer::singleShot(1200, this, [this, prefix] {
+                    statusBar()->grab().save(prefix + QStringLiteral("-status.png"));
+                    loading_screen->show();
+                    loading_screen->OnLoadProgress(VideoCore::LoadCallbackStage::Build, 120, 400);
+                    QTimer::singleShot(900, this, [this, prefix] {
+                        loading_screen->grab().save(prefix + QStringLiteral("-loading.png"));
+                        loading_screen->hide();
+                        auto* popup = new FritchiiUi::QuickMenuPopup(this, {ui->menu_Help});
+                        popup->SavePreview(0, {}, prefix + QStringLiteral("-single.png"));
+                        QTimer::singleShot(1500, this, &QWidget::close);
+                    });
+                });
             });
         });
     }

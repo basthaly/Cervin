@@ -14,7 +14,6 @@
 #include <QScreen>
 #include <QTimer>
 #include <QUrl>
-#include <QVBoxLayout>
 
 #include "common/logging.h"
 
@@ -66,8 +65,35 @@ QuickMenuPopup::QuickMenuPopup(QWidget* parent, QList<QMenu*> menus_)
         menus.append(menu);
     }
     setAttribute(Qt::WA_TranslucentBackground);
-    auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
+}
+
+QuickMenuPopup::~QuickMenuPopup() {
+    delete owned;
+}
+
+void QuickMenuPopup::SetMenu(QMenu* menu, const QString& title_) {
+    hide();
+    delete owned;
+    owned = menu;
+    menus = {menu};
+    title = title_;
+    current = 0;
+    opened.clear();
+}
+
+bool QuickMenuPopup::PopupAt(const QPoint& at_) {
+    if (!Load()) {
+        return false;
+    }
+    anchor = nullptr;
+    point = at_;
+    opened.clear();
+    Fill();
+    Place();
+    show();
+    activateWindow();
+    view->setFocus();
+    return true;
 }
 
 bool QuickMenuPopup::Load() {
@@ -87,10 +113,11 @@ bool QuickMenuPopup::Load() {
         view = nullptr;
         return false;
     }
-    layout()->addWidget(view);
     if (QQuickItem* const root = view->rootObject()) {
-        connect(root, &QQuickItem::implicitHeightChanged, this, &QuickMenuPopup::Place);
-        connect(root, &QQuickItem::implicitWidthChanged, this, &QuickMenuPopup::Place);
+        connect(root, &QQuickItem::implicitHeightChanged, this, &QuickMenuPopup::Place,
+                Qt::QueuedConnection);
+        connect(root, &QQuickItem::implicitWidthChanged, this, &QuickMenuPopup::Place,
+                Qt::QueuedConnection);
     }
     return true;
 }
@@ -101,6 +128,7 @@ bool QuickMenuPopup::Popup(QWidget* anchor_, bool from_bottom_) {
     }
     anchor = anchor_;
     from_bottom = from_bottom_;
+    point = QPoint(-1, -1);
     opened.clear();
     current = std::clamp(current, 0, (std::max)(0, static_cast<int>(menus.size()) - 1));
     Fill();
@@ -157,6 +185,13 @@ QVariantList QuickMenuPopup::Sections() const {
         list.append(section);
     }
     return list;
+}
+
+QString QuickMenuPopup::Title() const {
+    if (!title.isEmpty() || menus.isEmpty() || menus.front() == nullptr) {
+        return title;
+    }
+    return Plain(menus.front()->title());
 }
 
 QString QuickMenuPopup::Trail() const {
@@ -219,7 +254,7 @@ void QuickMenuPopup::Place() {
     const int width = static_cast<int>(std::ceil(root->implicitWidth()));
     const int height = (std::min)(static_cast<int>(std::ceil(root->implicitHeight())),
                                   avail.height() - 16);
-    QPoint at = pos();
+    QPoint at = point.x() >= 0 ? point : pos();
     if (anchor != nullptr) {
         const QPoint corner = anchor->mapToGlobal(QPoint(anchor->width() + 10, 0));
         at = from_bottom ? QPoint(corner.x(), corner.y() + anchor->height() - height) : corner;
@@ -227,6 +262,12 @@ void QuickMenuPopup::Place() {
     at.setX(std::clamp(at.x(), avail.left() + 8, (std::max)(avail.left() + 8, avail.right() - width - 8)));
     at.setY(std::clamp(at.y(), avail.top() + 8, (std::max)(avail.top() + 8, avail.bottom() - height - 8)));
     setGeometry(QRect(at, QSize(width, height)));
+    // No layout: the view follows at once (a layout resized it later, and the panel then showed
+    // its first, smaller frame stretched).
+    view->setGeometry(0, 0, width, height);
+    // And the scene too: the view did not always pass a size change made while it was hidden to
+    // the root item, which then drew only its first height.
+    root->setSize(QSizeF(width, height));
 }
 
 void QuickMenuPopup::select(int section) {
