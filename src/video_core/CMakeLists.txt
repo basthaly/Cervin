@@ -375,6 +375,7 @@ add_library(video_core STATIC
     shader_cache.h
     shader_environment.cpp
     shader_environment.h
+    mkw_wave_workaround.h
     evicted_pointer_slots.h
     shader_handle_program.h
     texture_handle_values.h
