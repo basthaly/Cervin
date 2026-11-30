@@ -58,24 +58,31 @@ bool IsContained(const fs::path& relative) {
                                 [](const fs::path& part) { return part == ".." || part == "."; });
 }
 
+thread_local fs::path last_failed;
+
 // Rename without replacing anything. A rename can fail for a moment on Windows while a virus
-// scanner or the search indexer holds the file, so it is retried for about two seconds.
+// scanner, an anti-cheat or the search indexer holds the file. Cervin (2026-11-30): the v1.1
+// update failed twice with "used by another process" while Battlefield 6 and its anti-cheat ran,
+// with two seconds of retries; now about fifteen.
 void Move(const fs::path& from, const fs::path& to, std::error_code& ec) {
     if (Exists(to)) {
         ec = std::make_error_code(std::errc::file_exists);
+        last_failed = to;
         return;
     }
     fs::create_directories(to.parent_path(), ec);
     if (ec) {
+        last_failed = to.parent_path();
         return;
     }
-    for (int attempt = 0; attempt < 20; ++attempt) {
+    for (int attempt = 0; attempt < 150; ++attempt) {
         fs::rename(from, to, ec);
         if (!ec || !Exists(from)) {
             return;
         }
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
+    last_failed = from;
 }
 
 bool IsFile(const fs::path& path) {
@@ -142,6 +149,7 @@ Outcome Swap(const fs::path& install_dir, const fs::path& package, const fs::pat
              const fs::path& exe_name, std::error_code& ec) {
     const auto old_dir = install_dir / OldName;
     const auto journal_path = install_dir / JournalName;
+    last_failed.clear();
     if (Exists(journal_path)) {
         ec = std::make_error_code(std::errc::device_or_resource_busy);
         return Outcome::Unchanged;
@@ -489,6 +497,10 @@ Recovery Recover(const fs::path& install_dir, std::error_code& ec) {
     }
     fs::remove(journal_path, ec);
     return ec ? Recovery::Failed : Recovery::Undone;
+}
+
+fs::path LastFailedPath() {
+    return last_failed;
 }
 
 void CleanStaging(const fs::path& install_dir) {

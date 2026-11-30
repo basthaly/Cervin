@@ -346,10 +346,25 @@ void UpdateDialog::InstallInPlace() {
                              .arg(QString::fromStdString(m_release.title)));
         return;
     case UpdateInstaller::Outcome::Unchanged:
-        LOG_ERROR(Frontend, "Could not install {}: {}", m_release.tag, ec.message());
-        fail(tr("Could not replace the files of this version (%1). Cervin was not changed.")
-                 .arg(ErrorText(ec)));
+        LOG_ERROR(Frontend, "Could not install {}: {} ({})", m_release.tag, ec.message(),
+                  PathText(UpdateInstaller::LastFailedPath()));
+    {
+        QString text =
+            tr("Could not replace the files of this version (%1). Cervin was not changed.")
+                .arg(ErrorText(ec));
+        // Cervin (owner 2026-11-30): "used by another process" came from Battlefield 6's
+        // anti-cheat holding the new files; closing the game let the update through.
+        // ERROR_ACCESS_DENIED 5, ERROR_SHARING_VIOLATION 32, ERROR_LOCK_VIOLATION 33.
+        if (ec.category() == std::system_category() &&
+            (ec.value() == 5 || ec.value() == 32 || ec.value() == 33)) {
+            text += QStringLiteral("\n\n") +
+                    tr("Another program is holding Cervin's files: usually a game's anti-cheat "
+                       "(Battlefield, Valorant, Call of Duty...) or an antivirus scanning the new "
+                       "files. Close your other games, then try the update again.");
+        }
+        fail(text);
         return;
+    }
     case UpdateInstaller::Outcome::Interrupted:
         LOG_CRITICAL(Frontend, "Installing {} failed and could not be undone: {}", m_release.tag,
                      ec.message());

@@ -96,6 +96,9 @@ Recovery Recover(const std::filesystem::path& install_dir, std::error_code& ec);
 // Remove StagingName, unless a swap still needs it.
 void CleanStaging(const std::filesystem::path& install_dir);
 
+// The file the last failed move was about (this thread), for the log; empty if none failed.
+std::filesystem::path LastFailedPath();
+
 // The path of the running exe. Windows reports the new path once the exe is renamed into
 // OldName, so callers read it at startup, before any swap.
 std::filesystem::path RunningExePath();

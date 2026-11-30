@@ -18874,6 +18874,10 @@ La version précédente est conservée : Aide &gt; Revenir à la version précé
             <translation>Impossible de remplacer les fichiers de cette version (%1). Cervin n'a pas été modifié.</translation>
         </message>
         <message>
+            <source>Another program is holding Cervin's files: usually a game's anti-cheat (Battlefield, Valorant, Call of Duty...) or an antivirus scanning the new files. Close your other games, then try the update again.</source>
+            <translation>Un autre programme bloque les fichiers de Cervin : le plus souvent l'anti-triche d'un jeu (Battlefield, Valorant, Call of Duty...) ou un antivirus qui analyse les nouveaux fichiers. Ferme tes autres jeux, puis relance la mise à jour.</translation>
+        </message>
+        <message>
             <location line="+7" />
             <source>The update failed (%1) and some files could not be put back. Close Cervin and start it again to restore the previous version. If it does not start, download the release again and unzip it over your Cervin folder; your user data is not affected.</source>
             <translation>La mise à jour a échoué (%1) et certains fichiers n'ont pas pu être remis en place. Ferme Cervin et relance-le pour restaurer la version précédente. S'il ne démarre pas, télécharge à nouveau la version et décompresse-la par-dessus ton dossier Cervin ; tes données utilisateur ne sont pas affectées.</translation>
