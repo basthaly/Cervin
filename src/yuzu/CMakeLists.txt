@@ -236,6 +236,7 @@ add_executable(yuzu
     fritchii/quick_room.h
     fritchii/quick_rooms.cpp
     fritchii/quick_settings_page.cpp
+    fritchii/quick_settings_more.cpp
     fritchii/quick_settings_page.h
     fritchii/quick_rooms.h
     fritchii/quick_menu.h

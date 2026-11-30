@@ -4296,6 +4296,16 @@ namespace {
 bool g_settings_page_open = false;
 } // namespace
 
+namespace {
+int g_controls_player = -1; ///< OnConfigureControls: the player to show, for OnConfigure
+} // namespace
+
+void MainWindow::OnConfigureControls(int player) {
+    g_controls_player = player;
+    OnConfigure();
+    g_controls_player = -1;
+}
+
 void MainWindow::OnConfigure() {
     if (g_settings_page_open) {
         return;
@@ -4321,6 +4331,9 @@ void MainWindow::OnConfigure() {
             &MainWindow::OnLanguageChanged);
     connect(&configure_dialog, &ConfigureDialog::ExternalContentDirsChanged, this,
             &MainWindow::OnGameListRefresh);
+    if (g_controls_player >= 0) {
+        configure_dialog.ShowControls(g_controls_player);
+    }
 
     // Cervin: how long Settings take to appear (owner: ~1.5 s), built and first painted.
     LOG_INFO(Frontend, "Settings page built in {} ms",

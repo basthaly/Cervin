@@ -210,6 +210,26 @@ ConfigureDialog::ConfigureDialog(QWidget* parent, HotkeyRegistry& registry_,
     }
 }
 
+void ConfigureDialog::ShowControls(int player) {
+    for (int row = 0; row < ui->selectorList->count(); ++row) {
+        const int group = ui->selectorList->item(row)->data(Qt::UserRole).toInt();
+        if (group < 0 || group >= static_cast<int>(groups.size())) {
+            continue;
+        }
+        const auto& ids = groups[static_cast<size_t>(group)];
+        if (std::find(ids.begin(), ids.end(), TabId::Input) != ids.end()) {
+            ui->selectorList->setCurrentRow(row);
+            // The page fills its tabs when shown: the player once it has.
+            QTimer::singleShot(0, this, [this, player] {
+                if (player >= 0 && player < ui->tabWidget->count()) {
+                    ui->tabWidget->setCurrentIndex(player);
+                }
+            });
+            return;
+        }
+    }
+}
+
 void ConfigureDialog::SaveScreenshots(const QString& folder) {
     QDir().mkpath(folder);
     grab().save(folder + QStringLiteral("/dialog.png"));

@@ -26,6 +26,8 @@ class QTimer;
 class QToolButton;
 class QVBoxLayout;
 
+class HotkeyRegistry;
+
 namespace FritchiiUi {
 
 /// A game of the library as the home screen shows it.
@@ -60,6 +62,12 @@ struct HomeHooks {
     std::function<void(u64 program_id, const std::function<bool()>& change)> with_game_settings;
     /// Cervin: writes the global settings to disk (and applies them), for the Qt Quick Settings.
     std::function<void()> save_settings;
+    /// Cervin (2026-11-30), for the Qt Quick Settings pages that were classic.
+    std::function<void()> games_changed;            ///< the game folders changed: scan again
+    std::function<void(int player)> open_controls;  ///< the classic Controls page, on a player
+    std::function<void()> hotkeys_changed;          ///< save and apply the shortcuts
+    std::function<void(const QString& locale)> language_changed;
+    HotkeyRegistry* hotkeys = nullptr;
     /// Set by Home itself: the Qt Quick Settings for a game (empty: the classic dialog).
     std::function<void(u64 program_id)> open_game_settings_page;
 };

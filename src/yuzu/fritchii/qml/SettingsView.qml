@@ -171,28 +171,368 @@ Rectangle {
                     }
                 }
 
-                // Classic pages.
+                // The players (Controls, 2026-11-30): each one's controller; Configure opens the
+                // classic page on that player to connect it and map its buttons.
+                ColumnLayout {
+                    visible: (settings.extra.players || []).length > 0
+                    Layout.fillWidth: true
+                    spacing: 12
+                    Text {
+                        text: qsTr("Players")
+                        color: Theme.text
+                        font.pixelSize: 16
+                        font.weight: Font.DemiBold
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 12
+                        Repeater {
+                            model: settings.extra.players || []
+                            delegate: Rectangle {
+                                id: playerCard
+                                required property var modelData
+                                width: 236
+                                height: 138
+                                radius: 16
+                                color: Theme.surface
+                                border.color: modelData.connected ? Theme.accentLine : Theme.line
+                                Column {
+                                    x: 16
+                                    y: 14
+                                    width: parent.width - 32
+                                    spacing: 4
+                                    Row {
+                                        spacing: 8
+                                        Rectangle {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 8
+                                            height: 8
+                                            radius: 4
+                                            color: playerCard.modelData.connected ? Theme.good : "#3a3a44"
+                                        }
+                                        Text {
+                                            text: playerCard.modelData.name
+                                            color: Theme.text
+                                            font.pixelSize: 15
+                                            font.weight: Font.DemiBold
+                                        }
+                                    }
+                                    Text {
+                                        width: parent.width
+                                        text: playerCard.modelData.connected ? playerCard.modelData.type : qsTr("Not connected")
+                                        color: playerCard.modelData.connected ? Theme.textSoft : Theme.textFaint
+                                        font.pixelSize: 13
+                                        elide: Text.ElideRight
+                                    }
+                                    Text {
+                                        visible: playerCard.modelData.connected
+                                        text: playerCard.modelData.device
+                                        color: Theme.textFaint
+                                        font.pixelSize: 12
+                                    }
+                                }
+                                GhostButton {
+                                    anchors.left: parent.left
+                                    anchors.bottom: parent.bottom
+                                    anchors.margins: 12
+                                    text: qsTr("Configure")
+                                    enabled: !settings.running
+                                    opacity: enabled ? 1 : 0.5
+                                    onClicked: settings.configurePlayer(playerCard.modelData.index)
+                                }
+                            }
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        text: qsTr("Configure opens the controls of that player: connect it, choose its controller and map its buttons.")
+                        color: Theme.textFaint
+                        font.pixelSize: 13
+                    }
+                    Text {
+                        Layout.topMargin: 8
+                        text: qsTr("Options")
+                        color: Theme.text
+                        font.pixelSize: 16
+                        font.weight: Font.DemiBold
+                    }
+                }
+
+                // The game folders (Folders and games).
                 Rectangle {
-                    visible: settings.classic && settings.search === ""
+                    visible: settings.extra.folders !== undefined
                     Layout.fillWidth: true
                     radius: 18
                     color: Theme.surface
                     border.color: Theme.line
-                    implicitHeight: classicColumn.implicitHeight + 40
+                    implicitHeight: folderColumn.implicitHeight + 36
                     ColumnLayout {
-                        id: classicColumn
+                        id: folderColumn
                         x: 20
-                        y: 20
+                        y: 18
                         width: parent.width - 40
-                        spacing: 12
+                        spacing: 10
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ColumnLayout {
+                                spacing: 2
+                                Text {
+                                    text: qsTr("Game folders")
+                                    color: Theme.text
+                                    font.pixelSize: 16
+                                    font.weight: Font.DemiBold
+                                }
+                                Text {
+                                    text: qsTr("Where Cervin looks for your games. Subfolders: it looks inside them too.")
+                                    color: Theme.textFaint
+                                    font.pixelSize: 13
+                                }
+                            }
+                            Item { Layout.fillWidth: true }
+                            PrimaryButton {
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                                text: qsTr("Add a folder")
+                                icon: "plus"
+                                onClicked: settings.addFolder()
+                            }
+                        }
+                        Repeater {
+                            model: settings.extra.folders || []
+                            delegate: Rectangle {
+                                id: folderRow
+                                required property var modelData
+                                Layout.fillWidth: true
+                                implicitHeight: 56
+                                radius: 12
+                                color: Theme.ground
+                                border.color: Theme.line
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 14
+                                    anchors.rightMargin: 10
+                                    spacing: 12
+                                    Icon {
+                                        d: Theme.icons.folder
+                                        size: 18
+                                        color: Theme.textMuted
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: folderRow.modelData.path
+                                        color: Theme.textSoft
+                                        font.pixelSize: 14
+                                        elide: Text.ElideMiddle
+                                    }
+                                    Text {
+                                        text: qsTr("Subfolders")
+                                        color: Theme.textFaint
+                                        font.pixelSize: 13
+                                    }
+                                    Toggle {
+                                        checked: folderRow.modelData.deep
+                                        onToggled: (on) => settings.setDeepScan(folderRow.modelData.index, on)
+                                    }
+                                    GhostButton {
+                                        text: qsTr("Remove")
+                                        onClicked: settings.removeFolder(folderRow.modelData.index)
+                                    }
+                                }
+                            }
+                        }
+                        Text {
+                            visible: (settings.extra.folders || []).length === 0
+                            text: qsTr("No folder yet: add the one your games are in.")
+                            color: Theme.textFaint
+                            font.pixelSize: 13
+                        }
+                    }
+                }
+
+                // Where Cervin keeps its data (Folders and games).
+                Rectangle {
+                    visible: settings.extra.paths !== undefined
+                    Layout.fillWidth: true
+                    radius: 18
+                    color: Theme.surface
+                    border.color: Theme.line
+                    implicitHeight: pathColumn.implicitHeight + 36
+                    ColumnLayout {
+                        id: pathColumn
+                        x: 20
+                        y: 18
+                        width: parent.width - 40
+                        spacing: 10
+                        Text {
+                            text: qsTr("Data folders")
+                            color: Theme.text
+                            font.pixelSize: 16
+                            font.weight: Font.DemiBold
+                        }
+                        Repeater {
+                            model: settings.extra.paths || []
+                            delegate: RowLayout {
+                                id: pathRow
+                                required property var modelData
+                                Layout.fillWidth: true
+                                spacing: 12
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+                                    Text {
+                                        text: pathRow.modelData.name
+                                        color: Theme.text
+                                        font.pixelSize: 14
+                                        font.weight: Font.DemiBold
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: pathRow.modelData.path
+                                        color: Theme.textFaint
+                                        font.pixelSize: 13
+                                        elide: Text.ElideMiddle
+                                    }
+                                }
+                                GhostButton {
+                                    text: qsTr("Change")
+                                    enabled: !settings.running
+                                    opacity: enabled ? 1 : 0.5
+                                    onClicked: settings.browsePath(pathRow.modelData.id)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // The shortcuts: click one, then press the keys (Backspace clears it).
+                Rectangle {
+                    visible: settings.extra.shortcuts !== undefined
+                    Layout.fillWidth: true
+                    radius: 18
+                    color: Theme.surface
+                    border.color: Theme.line
+                    implicitHeight: shortcutColumn.implicitHeight + 36
+                    property int capturing: -1
+                    id: shortcutCard
+                    ColumnLayout {
+                        id: shortcutColumn
+                        x: 20
+                        y: 18
+                        width: parent.width - 40
+                        spacing: 6
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("This page has tools of its own (lists, buttons to press, folders): it opens in the classic Settings window for now.")
-                            color: Theme.textSoft
-                            font.pixelSize: 14
                             wrapMode: Text.WordWrap
+                            text: qsTr("Click a shortcut, then press the new keys. Backspace removes it, Escape cancels.")
+                            color: Theme.textFaint
+                            font.pixelSize: 13
                         }
-                        PrimaryButton { text: qsTr("Open"); onClicked: settings.openClassic() }
+                        Text {
+                            visible: (settings.extra.conflict || "").length > 0
+                            text: settings.extra.conflict || ""
+                            color: Theme.warn
+                            font.pixelSize: 13
+                        }
+                        Repeater {
+                            model: settings.extra.shortcuts || []
+                            delegate: ColumnLayout {
+                                id: groupColumn
+                                required property var modelData
+                                Layout.fillWidth: true
+                                spacing: 2
+                                Text {
+                                    Layout.topMargin: 12
+                                    text: groupColumn.modelData.name
+                                    color: Theme.textMuted
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    font.capitalization: Font.AllUppercase
+                                }
+                                Repeater {
+                                    model: groupColumn.modelData.items
+                                    delegate: Rectangle {
+                                        id: keyRow
+                                        required property var modelData
+                                        readonly property bool listening: shortcutCard.capturing === modelData.id
+                                        Layout.fillWidth: true
+                                        implicitHeight: 46
+                                        radius: 10
+                                        color: keyHover.hovered ? "#1b1b21" : "transparent"
+                                        HoverHandler { id: keyHover }
+                                        RowLayout {
+                                            anchors.fill: parent
+                                            anchors.leftMargin: 10
+                                            anchors.rightMargin: 6
+                                            spacing: 10
+                                            Text {
+                                                Layout.fillWidth: true
+                                                text: keyRow.modelData.name
+                                                color: Theme.textSoft
+                                                font.pixelSize: 14
+                                                elide: Text.ElideRight
+                                            }
+                                            Text {
+                                                visible: keyRow.modelData.controller.length > 0
+                                                text: keyRow.modelData.controller
+                                                color: Theme.textFaint
+                                                font.pixelSize: 12
+                                            }
+                                            // The keys: click to change.
+                                            Rectangle {
+                                                id: keyBox
+                                                implicitWidth: Math.max(130, keyText.implicitWidth + 24)
+                                                implicitHeight: 32
+                                                radius: 8
+                                                color: keyRow.listening ? Theme.accentSoft : Theme.ground
+                                                border.color: keyRow.listening ? Theme.accent : Theme.lineStrong
+                                                focus: keyRow.listening
+                                                Text {
+                                                    id: keyText
+                                                    anchors.centerIn: parent
+                                                    text: keyRow.listening ? qsTr("Press the keys...")
+                                                          : (keyRow.modelData.keys.length > 0 ? keyRow.modelData.keys : qsTr("None"))
+                                                    color: keyRow.listening ? Theme.accentText
+                                                         : (keyRow.modelData.keys.length > 0 ? Theme.text : Theme.textFaint)
+                                                    font.pixelSize: 13
+                                                    font.weight: Font.DemiBold
+                                                }
+                                                TapHandler {
+                                                    onTapped: {
+                                                        shortcutCard.capturing = keyRow.modelData.id
+                                                        keyBox.forceActiveFocus()
+                                                    }
+                                                }
+                                                // The window's own shortcuts wait while a new one is typed.
+                                                Keys.onShortcutOverride: (event) => {
+                                                    if (keyRow.listening)
+                                                        event.accepted = true
+                                                }
+                                                Keys.onPressed: (event) => {
+                                                    if (!keyRow.listening)
+                                                        return
+                                                    event.accepted = true
+                                                    if (event.key === Qt.Key_Escape) {
+                                                        shortcutCard.capturing = -1
+                                                    } else if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) {
+                                                        shortcutCard.capturing = -1
+                                                        settings.clearShortcut(keyRow.modelData.id)
+                                                    } else if (event.key !== Qt.Key_Control && event.key !== Qt.Key_Shift
+                                                               && event.key !== Qt.Key_Alt && event.key !== Qt.Key_Meta) {
+                                                        const id = keyRow.modelData.id
+                                                        shortcutCard.capturing = -1
+                                                        settings.setShortcut(id, event.key, event.modifiers)
+                                                    }
+                                                }
+                                            }
+                                            GhostButton {
+                                                text: qsTr("Default")
+                                                onClicked: settings.resetShortcut(keyRow.modelData.id)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -549,7 +889,7 @@ Rectangle {
                     }
                 }
                 Text {
-                    visible: settings.rows.length === 0 && !settings.classic
+                    visible: settings.rows.length === 0 && Object.keys(settings.extra).length === 0
                     text: qsTr("No setting matches.")
                     color: Theme.textFaint
                     font.pixelSize: 14

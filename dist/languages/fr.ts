@@ -3450,19 +3450,19 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+443" />
+            <location line="+463" />
             <location line="+8" />
             <source>Audio</source>
             <translation>Son</translation>
         </message>
         <message>
-            <location line="-450" />
-            <location line="+448" />
+            <location line="-470" />
+            <location line="+468" />
             <source>CPU</source>
             <translation>CPU</translation>
         </message>
         <message>
-            <location line="-447" />
+            <location line="-467" />
             <source>Debug</source>
             <translation>Débogage</translation>
         </message>
@@ -3473,20 +3473,20 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+436" />
+            <location line="+456" />
             <location line="+7" />
             <source>General</source>
             <translation>Général</translation>
         </message>
         <message>
-            <location line="-442" />
-            <location line="+436" />
+            <location line="-462" />
+            <location line="+456" />
             <location line="+9" />
             <source>Graphics</source>
             <translation>Vidéo</translation>
         </message>
         <message>
-            <location line="-444" />
+            <location line="-464" />
             <source>GraphicsAdvanced</source>
             <translation>Graphismes avancés</translation>
         </message>
@@ -3502,13 +3502,13 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+433" />
+            <location line="+453" />
             <location line="+10" />
             <source>Controls</source>
             <translation>Contrôles</translation>
         </message>
         <message>
-            <location line="-442" />
+            <location line="-462" />
             <source>Profiles</source>
             <translation>Profils</translation>
         </message>
@@ -3519,13 +3519,13 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <location line="+432" />
+            <location line="+452" />
             <location line="+4" />
             <source>System</source>
             <translation>Système</translation>
         </message>
         <message>
-            <location line="-435" />
+            <location line="-455" />
             <source>Game List</source>
             <translation>Liste des jeux</translation>
         </message>
@@ -3536,12 +3536,12 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+32" />
-            <location line="+457" />
+            <location line="+477" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
         <message>
-            <location line="-456" />
+            <location line="-476" />
             <source>Some settings can't change while a game runs.</source>
             <translation>Certains paramètres ne peuvent pas changer pendant qu'un jeu tourne.</translation>
         </message>
@@ -3559,7 +3559,7 @@ Prend effet au lancement du jeu.</translation>
             <translation>Les utiliser aussi pour OoT</translation>
         </message>
         <message>
-            <location line="+353" />
+            <location line="+373" />
             <source>Advanced</source>
             <translation>Avancé</translation>
         </message>
@@ -8113,6 +8113,19 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
     </context>
     <context>
+        <name>EscapeHint</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/qml/EscapeHint.qml" line="+27" />
+            <source>Esc</source>
+            <translation>Échap</translation>
+        </message>
+        <message>
+            <location line="+8" />
+            <source>Menu: pause, screenshot, multiplayer, quit</source>
+            <translation>Menu : pause, capture, multijoueur, quitter</translation>
+        </message>
+    </context>
+    <context>
         <name>EscapeMenu</name>
         <message>
             <location filename="../../src/yuzu/fritchii/qml/EscapeMenu.qml" line="+161" />
@@ -8153,7 +8166,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="+482" />
+            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="+498" />
             <source>&amp;Game</source>
             <translation>&amp;Jeu</translation>
         </message>
@@ -8678,12 +8691,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi::Home</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/home.cpp" line="+653" />
+            <location filename="../../src/yuzu/fritchii/home.cpp" line="+671" />
             <source>Library</source>
             <translation>Bibliothèque</translation>
         </message>
         <message>
-            <location line="-295" />
+            <location line="-309" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
@@ -8693,41 +8706,36 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Accueil</translation>
         </message>
         <message>
-            <location line="+16" />
+            <location line="+17" />
             <source>Multiplayer</source>
             <translation>Multijoueur</translation>
         </message>
         <message>
-            <location line="+6" />
-            <source>Help</source>
-            <translation>Aide</translation>
-        </message>
-        <message>
-            <location line="+18" />
+            <location line="+13" />
             <source>Menu</source>
             <translation>Menu</translation>
         </message>
         <message>
-            <location line="+196" />
-            <location line="+302" />
-            <location line="+170" />
+            <location line="+220" />
+            <location line="+311" />
+            <location line="+193" />
             <source>Delete Shader Cache...</source>
             <translation>Supprimer le cache des shaders...</translation>
         </message>
         <message>
-            <location line="-515" />
+            <location line="-547" />
             <source>Saves</source>
             <translation>Sauvegardes</translation>
         </message>
         <message>
             <location line="+71" />
-            <location line="+267" />
-            <location line="+170" />
+            <location line="+276" />
+            <location line="+193" />
             <source>Play</source>
             <translation>Jouer</translation>
         </message>
         <message>
-            <location line="-517" />
+            <location line="-549" />
             <source>Search a game</source>
             <translation>Chercher un jeu</translation>
         </message>
@@ -8763,12 +8771,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
         <message>
             <location line="+27" />
-            <location line="+233" />
+            <location line="+249" />
             <source>Never played</source>
             <translation>Jamais lancé</translation>
         </message>
         <message>
-            <location line="-228" />
+            <location line="-244" />
             <source>%1 min</source>
             <translation>%1 min</translation>
         </message>
@@ -8832,19 +8840,19 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
         <message>
             <location line="+1" />
-            <location line="+193" />
+            <location line="+209" />
             <source>%1 played in all</source>
             <translation>%1 de jeu au total</translation>
         </message>
         <message>
-            <location line="-117" />
-            <location line="+94" />
+            <location line="-133" />
+            <location line="+110" />
             <source>Selected</source>
             <translation>Sélectionné</translation>
         </message>
         <message>
-            <location line="-94" />
-            <location line="+94" />
+            <location line="-110" />
+            <location line="+110" />
             <source>Continue</source>
             <translation>Reprendre</translation>
         </message>
@@ -8854,7 +8862,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Dernière partie %1</translation>
         </message>
         <message>
-            <location line="+90" />
+            <location line="+106" />
             <source>No favourites yet: right click a game in the detailed list to add it.</source>
             <translation>Pas encore de favoris : fais un clic droit sur un jeu dans la liste détaillée pour l'ajouter.</translation>
         </message>
@@ -8979,8 +8987,8 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Sans limite (accéléré)</translation>
         </message>
         <message>
-            <location line="-286" />
-            <location line="+309" />
+            <location line="-318" />
+            <location line="+341" />
             <source>As in Settings</source>
             <translation>Comme les Paramètres</translation>
         </message>
@@ -9211,12 +9219,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Échap pour revenir au jeu</translation>
         </message>
         <message>
-            <location line="+189" />
+            <location line="+199" />
             <source>&lt;b&gt;Esc&lt;/b&gt;  menu: pause, screenshot, multiplayer, quit</source>
             <translation>&lt;b&gt;Échap&lt;/b&gt;  menu : pause, capture, multijoueur, quitter</translation>
         </message>
         <message>
-            <location line="-187" />
+            <location line="-197" />
             <source>%1 fullscreen</source>
             <translation>%1 plein écran</translation>
         </message>
@@ -9234,7 +9242,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi::QuickMenuPopup</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/quick_popup.cpp" line="+203" />
+            <location filename="../../src/yuzu/fritchii/quick_popup.cpp" line="+238" />
             <source>Nothing here yet</source>
             <translation>Rien ici pour l'instant</translation>
         </message>
@@ -9242,7 +9250,283 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi::QuickSettingsBridge</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/quick_settings_page.cpp" line="+146" />
+            <location filename="../../src/yuzu/fritchii/quick_settings_page.cpp" line="+130" />
+            <source>Vibration</source>
+            <translation>Vibrations</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The controllers vibrate when the game asks for it.</source>
+            <translation>Les manettes vibrent quand le jeu le demande.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Motion controls</source>
+            <translation>Détection de mouvement</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The game reads the controllers' gyroscope (aiming, steering).</source>
+            <translation>Le jeu lit le gyroscope des manettes (visée, direction).</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Navigate Cervin with a controller</source>
+            <translation>Naviguer dans Cervin à la manette</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The controller moves through Cervin's menus when no game runs.</source>
+            <translation>La manette permet de parcourir les menus de Cervin quand aucun jeu ne tourne.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Joy-Con driver</source>
+            <translation>Pilote Joy-Con</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Cervin talks to Joy-Con itself: motion, vibration and battery work better.</source>
+            <translation>Cervin gère lui-même les Joy-Con : mouvement, vibrations et batterie fonctionnent mieux.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Pro Controller driver</source>
+            <translation>Pilote Manette Pro</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Cervin talks to the Pro Controller itself. Turn it off if yours misbehaves.</source>
+            <translation>Cervin gère lui-même la Manette Pro. Désactive-le si la tienne se comporte mal.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Raw input for Xbox controllers</source>
+            <translation>Entrée brute pour manettes Xbox</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>For old Xbox 360 controllers and some arcade sticks. Leave it off otherwise.</source>
+            <translation>Pour les vieilles manettes Xbox 360 et certains sticks arcade. Laisse-le désactivé sinon.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Emulated keyboard</source>
+            <translation>Clavier émulé</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Games that accept a keyboard get your PC keyboard.</source>
+            <translation>Les jeux qui acceptent un clavier reçoivent celui de ton PC.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Emulated mouse</source>
+            <translation>Souris émulée</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Games that accept a mouse get your PC mouse.</source>
+            <translation>Les jeux qui acceptent une souris reçoivent celle de ton PC.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Analog sticks from the keyboard</source>
+            <translation>Sticks analogiques au clavier</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Keys mapped to a stick move it gradually instead of all at once.</source>
+            <translation>Les touches assignées à un stick le déplacent progressivement au lieu d'un coup.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Motion from a phone (UDP)</source>
+            <translation>Mouvement depuis un téléphone (UDP)</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Motion from an app on your phone (cemuhook protocol).</source>
+            <translation>Le mouvement vient d'une appli sur ton téléphone (protocole cemuhook).</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Ring-Con</source>
+            <translation>Ring-Con</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>For Ring Fit Adventure, with a Joy-Con in the Ring-Con.</source>
+            <translation>Pour Ring Fit Adventure, avec un Joy-Con dans le Ring-Con.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Infrared camera</source>
+            <translation>Caméra infrarouge</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The right Joy-Con's camera, for the few games that use it.</source>
+            <translation>La caméra du Joy-Con droit, pour les rares jeux qui l'utilisent.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Random amiibo ID</source>
+            <translation>Identifiant amiibo aléatoire</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Each amiibo scan looks like a new amiibo (for games that limit scans per day).</source>
+            <translation>Chaque lecture d'amiibo ressemble à un nouvel amiibo (pour les jeux qui limitent les lectures par jour).</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Debug controller</source>
+            <translation>Manette de débogage</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>A developer's controller. Only for testing.</source>
+            <translation>Une manette de développeur. Seulement pour les tests.</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Airplane mode</source>
+            <translation>Mode avion</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The emulated console has no network at all.</source>
+            <translation>La console émulée n'a aucun accès réseau.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Network interface</source>
+            <translation>Interface réseau</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The network card the emulated console uses for local wireless play.</source>
+            <translation>La carte réseau qu'utilise la console émulée pour le jeu sans fil local.</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Remember the game list</source>
+            <translation>Mémoriser la liste des jeux</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The library shows at once at start-up, then checks the folders.</source>
+            <translation>La bibliothèque s'affiche tout de suite au démarrage, puis les dossiers sont vérifiés.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Game card inserted</source>
+            <translation>Carte de jeu insérée</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The emulated console sees a game card in its slot.</source>
+            <translation>La console émulée voit une carte de jeu dans sa fente.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The running game as the game card</source>
+            <translation>Le jeu lancé comme carte de jeu</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The inserted game card is the game you start.</source>
+            <translation>La carte de jeu insérée est le jeu que tu lances.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Dump the ExeFS</source>
+            <translation>Extraire l'ExeFS</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Copies the game's code files to the dump folder when it starts. For modders.</source>
+            <translation>Copie les fichiers de code du jeu dans le dossier d'extraction à son lancement. Pour les moddeurs.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Dump the NSO files</source>
+            <translation>Extraire les fichiers NSO</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Copies the game's decrypted modules to the dump folder. For modders.</source>
+            <translation>Copie les modules déchiffrés du jeu dans le dossier d'extraction. Pour les moddeurs.</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Language</source>
+            <translation>Langue</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Cervin's language. Applied at once.</source>
+            <translation>La langue de Cervin. Appliquée tout de suite.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Show play time</source>
+            <translation>Afficher le temps de jeu</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The time played under each game.</source>
+            <translation>Le temps joué sous chaque jeu.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Show updates and DLC</source>
+            <translation>Afficher les mises à jour et DLC</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>The detailed list shows the updates and DLC each game has.</source>
+            <translation>La liste détaillée montre les mises à jour et DLC de chaque jeu.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Show file sizes</source>
+            <translation>Afficher la taille des fichiers</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <location line="+1" />
+            <source>In the detailed list.</source>
+            <translation>Dans la liste détaillée.</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Show file types</source>
+            <translation>Afficher le type des fichiers</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Ask where to save screenshots</source>
+            <translation>Demander où enregistrer les captures</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Each screenshot asks for a name and a folder; otherwise it goes to the screenshots folder.</source>
+            <translation>Chaque capture demande un nom et un dossier ; sinon elle va dans le dossier des captures.</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Screenshot height</source>
+            <translation>Hauteur des captures</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>In pixels; 0 keeps the size the game is drawn at.</source>
+            <translation>En pixels ; 0 garde la taille à laquelle le jeu est affiché.</translation>
+        </message>
+        <message>
+            <location line="+23" />
             <source>Graphics</source>
             <translation>Graphismes</translation>
         </message>
@@ -9317,7 +9601,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Désactivé</translation>
         </message>
         <message>
-            <location line="+135" />
+            <location line="+148" />
             <source>Recommended settings for Mario Kart World</source>
             <translation>Réglages recommandés pour Mario Kart World</translation>
         </message>
@@ -9391,6 +9675,96 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <location line="+4" />
             <source>Faster on AMD Radeon cards</source>
             <translation>Plus rapide sur les cartes AMD Radeon</translation>
+        </message>
+        <message>
+            <location filename="../../src/yuzu/fritchii/quick_settings_more.cpp" line="+39" />
+            <source>Console memory (NAND)</source>
+            <translation>Mémoire de la console (NAND)</translation>
+        </message>
+        <message>
+            <location line="+3" />
+            <source>SD card</source>
+            <translation>Carte SD</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Mods and cheats</source>
+            <translation>Mods et codes de triche</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Dumps</source>
+            <translation>Extractions</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Screenshots</source>
+            <translation>Captures d'écran</translation>
+        </message>
+        <message>
+            <location line="+9" />
+            <source>Pro Controller</source>
+            <translation>Manette Pro</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Two Joy-Con</source>
+            <translation>Deux Joy-Con</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Left Joy-Con</source>
+            <translation>Joy-Con gauche</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Right Joy-Con</source>
+            <translation>Joy-Con droit</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Handheld</source>
+            <translation>Mode portable</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>GameCube controller</source>
+            <translation>Manette GameCube</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Other controller</source>
+            <translation>Autre manette</translation>
+        </message>
+        <message>
+            <location line="+13" />
+            <source>Keyboard</source>
+            <translation>Clavier</translation>
+        </message>
+        <message>
+            <location line="+3" />
+            <source>Controller</source>
+            <translation>Manette</translation>
+        </message>
+        <message>
+            <location line="+3" />
+            <source>Not set</source>
+            <translation>Non assigné</translation>
+        </message>
+        <message>
+            <location line="+29" />
+            <source>System language</source>
+            <translation>Langue du système</translation>
+        </message>
+        <message>
+            <location line="+32" />
+            <source>Player %1</source>
+            <translation>Joueur %1</translation>
+        </message>
+        <message>
+            <location line="+130" />
+            <source>%1 is already used by "%2".</source>
+            <translation>%1 est déjà utilisé par « %2 ».</translation>
         </message>
     </context>
     <context>
@@ -10285,6 +10659,7 @@ Message de débogage : </translation>
         </message>
         <message>
             <location filename="../../src/yuzu/configuration/configure_hotkeys.cpp" line="-399" />
+            <location filename="../../src/yuzu/fritchii/quick_settings_more.cpp" line="-185" />
             <source>Exit Cervin</source>
             <translation>Quitter Cervin</translation>
         </message>
@@ -10434,7 +10809,7 @@ ou clique pour parcourir</translation>
             <translation>Temps Estimé 5m 4s</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/loading_screen.cpp" line="+86" />
+            <location filename="../../src/yuzu/loading_screen.cpp" line="+90" />
             <source>Loading...</source>
             <translation>Chargement...</translation>
         </message>
@@ -10464,7 +10839,7 @@ ou clique pour parcourir</translation>
             <translation>Presque prêt...</translation>
         </message>
         <message>
-            <location line="+84" />
+            <location line="+112" />
             <source>Estimated Time %1</source>
             <translation>Temps Estimé %1</translation>
         </message>
@@ -10687,7 +11062,7 @@ ou clique pour parcourir</translation>
         </message>
         <message>
             <location line="+8" />
-            <location filename="../../src/yuzu/main_window.cpp" line="+2298" />
+            <location filename="../../src/yuzu/main_window.cpp" line="+2303" />
             <source>&amp;Pause</source>
             <translation>&amp;Pause</translation>
         </message>
@@ -10843,7 +11218,7 @@ ou clique pour parcourir</translation>
         </message>
         <message>
             <location line="+11" />
-            <location filename="../../src/yuzu/main_window.cpp" line="+3555" />
+            <location filename="../../src/yuzu/main_window.cpp" line="+3570" />
             <source>&amp;Start</source>
             <translation>&amp;Démarrer</translation>
         </message>
@@ -10945,7 +11320,7 @@ ou clique pour parcourir</translation>
         </message>
         <message>
             <location line="+5" />
-            <location filename="../../src/yuzu/main_window.cpp" line="-5393" />
+            <location filename="../../src/yuzu/main_window.cpp" line="-5413" />
             <location filename="../../src/qt_common/config/shared_translation.h" line="+30" />
             <source>None</source>
             <translation>Aucun</translation>
@@ -11086,12 +11461,12 @@ Change à tout moment avec le bouton 60 FPS / 30 FPS en bas de la fenêtre.</tra
         </message>
         <message>
             <location line="+3" />
-            <location line="+4949" />
+            <location line="+4969" />
             <source>60 FPS</source>
             <translation>60 FPS</translation>
         </message>
         <message>
-            <location line="-4948" />
+            <location line="-4968" />
             <source>30 FPS (lower-end PCs)</source>
             <translation>30 FPS (PC modestes)</translation>
         </message>
@@ -11181,7 +11556,7 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
             <translation>&amp;Effacer les fichiers récents</translation>
         </message>
         <message>
-            <location line="+297" />
+            <location line="+302" />
             <source>Prepare &amp;Shaders Now</source>
             <translation>Préparer les &amp;shaders maintenant</translation>
         </message>
@@ -11235,25 +11610,25 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
         </message>
         <message>
             <location line="+278" />
-            <location line="+2995" />
+            <location line="+3010" />
             <source>(64-bit)</source>
             <translation>(64-bit)</translation>
         </message>
         <message>
-            <location line="-2995" />
-            <location line="+2995" />
+            <location line="-3010" />
+            <location line="+3010" />
             <source>(32-bit)</source>
             <translation>(32-bit)</translation>
         </message>
         <message>
-            <location line="-2994" />
-            <location line="+2996" />
+            <location line="-3009" />
+            <location line="+3011" />
             <source>%1 %2</source>
             <comment>%1 is the title name. %2 indicates if the title is 64-bit or 32-bit</comment>
             <translation>%1 %2</translation>
         </message>
         <message>
-            <location line="-2887" />
+            <location line="-2900" />
             <source>Closing software...</source>
             <translation>Fermeture du logiciel...</translation>
         </message>
@@ -11442,19 +11817,19 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
             <translation>Le dossier sélectionné ne contient pas de fichier « main ».</translation>
         </message>
         <message>
-            <location line="-1178" />
+            <location line="-1180" />
             <source>This is usually caused by outdated GPU drivers. Please see the log for more details.</source>
             <translation>C'est généralement dû à des pilotes GPU obsolètes. Consulte le journal pour plus de détails.</translation>
         </message>
         <message>
             <location line="+53" />
-            <location line="+2461" />
+            <location line="+2476" />
             <location line="+26" />
             <source>NX Archive</source>
             <translation>Archive NX</translation>
         </message>
         <message>
-            <location line="-2486" />
+            <location line="-2501" />
             <source>Wait for the NX metadata edit to finish before starting a game.</source>
             <translation>Attends la fin de la modification des métadonnées NX avant de lancer un jeu.</translation>
         </message>
@@ -11494,7 +11869,7 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
             <translation>La préparation du jeu a échoué. Consulte le journal pour plus de détails.</translation>
         </message>
         <message>
-            <location line="+992" />
+            <location line="+994" />
             <source>Installable Switch File (*.nca *.nsp *.nsz *.xci *.xcz);;Nintendo Content Archive (*.nca);;Nintendo Submission Package (*.nsp *.nsz);;NX Cartridge Image (*.xci *.xcz)</source>
             <translation>Fichier Switch installable (*.nca *.nsp *.nsz *.xci *.xcz);;Nintendo Content Archive (*.nca);;Nintendo Submission Package (*.nsp *.nsz);;NX Cartridge Image (*.xci *.xcz)</translation>
         </message>
@@ -11665,7 +12040,7 @@ N'utilise cette fonction que pour installer des mises à jour et des DLC.</trans
             <translation>Impossible d'ouvrir l'URL « %1 ».</translation>
         </message>
         <message>
-            <location line="+337" />
+            <location line="+350" />
             <source>Restore Settings</source>
             <translation>Restaurer les paramètres</translation>
         </message>
@@ -12202,12 +12577,13 @@ Pour en créer, ferme le jeu, fais un clic droit dessus dans la liste des jeux e
             <translation>Vitesse : %1%</translation>
         </message>
         <message>
-            <location line="+3" />
+            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+321" />
+            <location filename="../../src/yuzu/main_window.cpp" line="+3" />
             <source>Game: %1 FPS</source>
             <translation>Jeu : %1 FPS</translation>
         </message>
         <message>
-            <location line="+6" />
+            <location filename="../../src/yuzu/main_window.cpp" line="+6" />
             <source>Frame: %1 ms</source>
             <translation>Image : %1 ms</translation>
         </message>
@@ -12609,7 +12985,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <translation>Null</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+53" />
+            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="-263" />
             <source>Delete Shader Cache</source>
             <translation>Supprimer le cache des shaders</translation>
         </message>
@@ -12639,7 +13015,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <translation>Supprimer</translation>
         </message>
         <message>
-            <location line="+161" />
+            <location line="+179" />
             <source>the game</source>
             <translation>le jeu</translation>
         </message>
@@ -12650,11 +13026,6 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <location filename="../../src/yuzu/fritchii/qml/MenuPopup.qml" line="+78" />
             <source>Menu</source>
             <translation>Menu</translation>
-        </message>
-        <message>
-            <location line="+92" />
-            <source>Help</source>
-            <translation>Aide</translation>
         </message>
     </context>
     <context>
@@ -14817,7 +15188,7 @@ Ferme tout émulateur ou programme qui l'utilise, puis relance Cervin.</translat
             <translation>Vidage des caches de shaders...</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="-332" />
+            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="-330" />
             <location line="+36" />
             <location line="+26" />
             <source>Back</source>
@@ -14829,7 +15200,7 @@ Ferme tout émulateur ou programme qui l'utilise, puis relance Cervin.</translat
             <translation>Retour au jeu</translation>
         </message>
         <message>
-            <location line="+274" />
+            <location line="+272" />
             <source>GRAPHICS</source>
             <translation>GRAPHISMES</translation>
         </message>
@@ -18004,17 +18375,92 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
             <translation>Paramètres pour</translation>
         </message>
         <message>
+            <location line="+21" />
+            <source>Players</source>
+            <translation>Joueurs</translation>
+        </message>
+        <message>
+            <location line="+41" />
+            <source>Not connected</source>
+            <translation>Non connecté</translation>
+        </message>
+        <message>
+            <location line="+16" />
+            <source>Configure</source>
+            <translation>Configurer</translation>
+        </message>
+        <message>
+            <location line="+11" />
+            <source>Configure opens the controls of that player: connect it, choose its controller and map its buttons.</source>
+            <translation>Configurer ouvre les commandes de ce joueur : le connecter, choisir sa manette et assigner ses boutons.</translation>
+        </message>
+        <message>
+            <location line="+6" />
+            <source>Options</source>
+            <translation>Options</translation>
+        </message>
+        <message>
+            <location line="+27" />
+            <source>Game folders</source>
+            <translation>Dossiers de jeux</translation>
+        </message>
+        <message>
+            <location line="+6" />
+            <source>Where Cervin looks for your games. Subfolders: it looks inside them too.</source>
+            <translation>Là où Cervin cherche tes jeux. Sous-dossiers : il regarde aussi à l'intérieur.</translation>
+        </message>
+        <message>
+            <location line="+6" />
+            <source>Add a folder</source>
+            <translation>Ajouter un dossier</translation>
+        </message>
+        <message>
+            <location line="+33" />
+            <source>Subfolders</source>
+            <translation>Sous-dossiers</translation>
+        </message>
+        <message>
+            <location line="+9" />
+            <source>Remove</source>
+            <translation>Retirer</translation>
+        </message>
+        <message>
+            <location line="+8" />
+            <source>No folder yet: add the one your games are in.</source>
+            <translation>Aucun dossier pour l'instant : ajoute celui où sont tes jeux.</translation>
+        </message>
+        <message>
+            <location line="+22" />
+            <source>Data folders</source>
+            <translation>Dossiers de données</translation>
+        </message>
+        <message>
             <location line="+30" />
-            <source>This page has tools of its own (lists, buttons to press, folders): it opens in the classic Settings window for now.</source>
-            <translation>Cette page a ses propres outils (listes, boutons, dossiers) : elle s'ouvre pour l'instant dans la fenêtre classique des Paramètres.</translation>
+            <source>Change</source>
+            <translation>Changer</translation>
         </message>
         <message>
-            <location line="+5" />
-            <source>Open</source>
-            <translation>Ouvrir</translation>
+            <location line="+29" />
+            <source>Click a shortcut, then press the new keys. Backspace removes it, Escape cancels.</source>
+            <translation>Clique sur un raccourci, puis appuie sur les nouvelles touches. Retour arrière le supprime, Échap annule.</translation>
         </message>
         <message>
-            <location line="+117" />
+            <location line="+66" />
+            <source>Press the keys...</source>
+            <translation>Appuie sur les touches…</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>None</source>
+            <translation>Aucun</translation>
+        </message>
+        <message>
+            <location line="+35" />
+            <source>Default</source>
+            <translation>Par défaut</translation>
+        </message>
+        <message>
+            <location line="+124" />
             <source>Tested by Cervin. Keep the ones you want: untick the others.</source>
             <translation>Testés par Cervin. Garde ceux que tu veux : décoche les autres.</translation>
         </message>

@@ -32,6 +32,7 @@
 #include "yuzu/fritchii/quick_menu.h"
 #include "yuzu/fritchii/quick_popup.h"
 #include "yuzu/fritchii/quick_status.h"
+#include "yuzu/fritchii/quick_settings_page.h"
 #include "yuzu/loading_screen.h"
 #include "video_core/rasterizer_interface.h"
 #include <QLabel>
@@ -164,6 +165,20 @@ void MainWindow::SetUpFritchiiUi() {
         // Cervin: the home page's quick settings read and write the game's own settings, as
         // OpenPerGameConfiguration does, while no game runs.
         .save_settings = [this] { OnSaveConfig(); },
+        .games_changed =
+            [this] {
+                game_list->PopulateAsync(UISettings::values.game_dirs);
+                OnSaveConfig();
+            },
+        .open_controls = [this](int player) { OnConfigureControls(player); },
+        .hotkeys_changed =
+            [this] {
+                hotkey_registry.SaveHotkeys();
+                InitializeHotkeys();
+                OnSaveConfig();
+            },
+        .language_changed = [this](const QString& locale) { OnLanguageChanged(locale); },
+        .hotkeys = &hotkey_registry,
         .with_game_settings =
             [this](u64 program_id, const std::function<bool()>& change) {
                 if (emulation_running || QtCommon::system->IsPoweredOn() || program_id == 0) {
@@ -371,6 +386,29 @@ void MainWindow::SetUpFritchiiUi() {
             } else {
                 close();
             }
+        });
+    }
+    // Cervin test hook: CERVIN_TEST_SETTINGS_PAGES=<prefix>: the Qt Quick Settings pages Controls
+    // to Shortcuts, each saved as <prefix>-<page>.png, then quits.
+    if (const char* shot = std::getenv("CERVIN_TEST_SETTINGS_PAGES"); shot && shot[0] != 0) {
+        const QString prefix = QString::fromLocal8Bit(shot);
+        QTimer::singleShot(7000, this, [this, prefix] {
+            resize(1440, 1400);
+            fritchii_home->OpenSettingsPage();
+            auto* const bridge = findChild<FritchiiUi::QuickSettingsBridge*>();
+            if (bridge == nullptr) {
+                close();
+                return;
+            }
+            for (int page = 4; page <= 8; ++page) {
+                QTimer::singleShot((page - 3) * 1200, this, [this, bridge, prefix, page] {
+                    bridge->SetCategory(page);
+                    QTimer::singleShot(700, this, [this, prefix, page] {
+                        grab().save(prefix + QStringLiteral("-%1.png").arg(page));
+                    });
+                });
+            }
+            QTimer::singleShot(7500, this, &QWidget::close);
         });
     }
     // Cervin test hook: CERVIN_TEST_QUICK_SETTINGS=<file.png>: the Qt Quick Settings (global, then

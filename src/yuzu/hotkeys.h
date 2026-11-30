@@ -54,9 +54,14 @@ private:
     Core::HID::EmulatedController* emulated_controller = nullptr;
 };
 
+namespace FritchiiUi {
+class QuickSettingsBridge;
+}
+
 class HotkeyRegistry final {
 public:
     friend class ConfigureHotkeys;
+    friend class FritchiiUi::QuickSettingsBridge; // Cervin: Settings > Shortcuts in Qt Quick
 
     explicit HotkeyRegistry();
     ~HotkeyRegistry();

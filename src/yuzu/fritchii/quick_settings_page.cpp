@@ -46,7 +46,12 @@ QuickSettingsBridge::QuickSettingsBridge(QObject* parent, Hooks hooks_)
     auto& ui = UISettings::values;
     const auto add = [this](Settings::BasicSetting& setting, int category_, int level_,
                             bool global_only = false) {
-        entries.push_back({&setting, category_, level_, global_only});
+        entries.push_back({&setting, category_, level_, global_only, {}, {}});
+    };
+    // Settings without a translation of their own: named here.
+    const auto named = [this](Settings::BasicSetting& setting, int category_, const QString& label,
+                              const QString& description) {
+        entries.push_back({&setting, category_, Essential, true, label, description});
     };
     // Graphics, essentials: what changes the game the most.
     add(v.resolution_setup, Graphics, Essential);
@@ -121,6 +126,64 @@ QuickSettingsBridge::QuickSettingsBridge(QObject* parent, Hooks hooks_)
     add(ui.hide_mouse, General, Essential, true);
     add(ui.select_user_on_boot, General, Essential, true);
     add(ui.check_for_updates, General, Essential, true);
+    // Controls (2026-11-30): the options under the players.
+    named(v.vibration_enabled, Controls, tr("Vibration"),
+          tr("The controllers vibrate when the game asks for it."));
+    named(v.motion_enabled, Controls, tr("Motion controls"),
+          tr("The game reads the controllers' gyroscope (aiming, steering)."));
+    named(v.controller_navigation, Controls, tr("Navigate Cervin with a controller"),
+          tr("The controller moves through Cervin's menus when no game runs."));
+    named(v.enable_joycon_driver, Controls, tr("Joy-Con driver"),
+          tr("Cervin talks to Joy-Con itself: motion, vibration and battery work better."));
+    named(v.enable_procon_driver, Controls, tr("Pro Controller driver"),
+          tr("Cervin talks to the Pro Controller itself. Turn it off if yours misbehaves."));
+    named(v.enable_raw_input, Controls, tr("Raw input for Xbox controllers"),
+          tr("For old Xbox 360 controllers and some arcade sticks. Leave it off otherwise."));
+    named(v.keyboard_enabled, Controls, tr("Emulated keyboard"),
+          tr("Games that accept a keyboard get your PC keyboard."));
+    named(v.mouse_enabled, Controls, tr("Emulated mouse"),
+          tr("Games that accept a mouse get your PC mouse."));
+    named(v.emulate_analog_keyboard, Controls, tr("Analog sticks from the keyboard"),
+          tr("Keys mapped to a stick move it gradually instead of all at once."));
+    named(v.enable_udp_controller, Controls, tr("Motion from a phone (UDP)"),
+          tr("Motion from an app on your phone (cemuhook protocol)."));
+    named(v.enable_ring_controller, Controls, tr("Ring-Con"),
+          tr("For Ring Fit Adventure, with a Joy-Con in the Ring-Con."));
+    named(v.enable_ir_sensor, Controls, tr("Infrared camera"),
+          tr("The right Joy-Con's camera, for the few games that use it."));
+    named(v.random_amiibo_id, Controls, tr("Random amiibo ID"),
+          tr("Each amiibo scan looks like a new amiibo (for games that limit scans per day)."));
+    named(v.debug_pad_enabled, Controls, tr("Debug controller"),
+          tr("A developer's controller. Only for testing."));
+    // Network.
+    named(v.airplane_mode, Network, tr("Airplane mode"),
+          tr("The emulated console has no network at all."));
+    named(v.network_interface, Network, tr("Network interface"),
+          tr("The network card the emulated console uses for local wireless play."));
+    // Folders and games.
+    named(ui.cache_game_list, Folders, tr("Remember the game list"),
+          tr("The library shows at once at start-up, then checks the folders."));
+    named(v.gamecard_inserted, Folders, tr("Game card inserted"),
+          tr("The emulated console sees a game card in its slot."));
+    named(v.gamecard_current_game, Folders, tr("The running game as the game card"),
+          tr("The inserted game card is the game you start."));
+    named(v.dump_exefs, Folders, tr("Dump the ExeFS"),
+          tr("Copies the game's code files to the dump folder when it starts. For modders."));
+    named(v.dump_nso, Folders, tr("Dump the NSO files"),
+          tr("Copies the game's decrypted modules to the dump folder. For modders."));
+    // Interface.
+    named(ui.language, Interface, tr("Language"), tr("Cervin's language. Applied at once."));
+    named(ui.show_play_time, Interface, tr("Show play time"),
+          tr("The time played under each game."));
+    named(ui.show_add_ons, Interface, tr("Show updates and DLC"),
+          tr("The detailed list shows the updates and DLC each game has."));
+    named(ui.show_size, Interface, tr("Show file sizes"), tr("In the detailed list."));
+    named(ui.show_types, Interface, tr("Show file types"), tr("In the detailed list."));
+    named(ui.enable_screenshot_save_as, Interface, tr("Ask where to save screenshots"),
+          tr("Each screenshot asks for a name and a folder; otherwise it goes to the screenshots "
+             "folder."));
+    named(ui.screenshot_height, Interface, tr("Screenshot height"),
+          tr("In pixels; 0 keeps the size the game is drawn at."));
     Rebuild();
 }
 
@@ -175,7 +238,7 @@ bool QuickSettingsBridge::Running() const {
 }
 
 bool QuickSettingsBridge::Classic() const {
-    return category >= Controls;
+    return false; // every page in Qt Quick since 2026-11-30
 }
 
 u64 QuickSettingsBridge::ScopeGame() const {
@@ -276,6 +339,7 @@ void QuickSettingsBridge::Rebuild() {
 
     rows.clear();
     shown.clear();
+    row_values.clear();
     for (size_t i = 0; i < entries.size(); ++i) {
         const Entry& entry = entries[i];
         Settings::BasicSetting* const setting = entry.setting;
@@ -289,11 +353,13 @@ void QuickSettingsBridge::Rebuild() {
             continue;
         }
         const auto translation = translations->find(setting->Id());
-        const QString label = translation != translations->end()
+        const QString label = !entry.label.isEmpty() ? entry.label
+                              : translation != translations->end()
                                   ? Label(translation->second.first)
                                   : QString::fromStdString(setting->GetLabel());
-        const QString description =
-            translation != translations->end() ? translation->second.second : QString{};
+        const QString description = !entry.description.isEmpty() ? entry.description
+                                    : translation != translations->end() ? translation->second.second
+                                                                         : QString{};
         if (label.isEmpty()) {
             continue;
         }
@@ -320,7 +386,15 @@ void QuickSettingsBridge::Rebuild() {
         row[QStringLiteral("perGame")] = game != 0;
         row[QStringLiteral("enabled")] =
             (!running || setting->RuntimeModifiable()) && (game == 0 || !running);
-        if (setting->IsEnum()) {
+        QStringList choice_values;
+        if (const auto [values, texts] = Choices(setting); !values.isEmpty()) {
+            // A text setting with a list of its own (network interface, language).
+            choice_values = values;
+            row[QStringLiteral("kind")] = QStringLiteral("enum");
+            row[QStringLiteral("options")] = texts;
+            row[QStringLiteral("current")] =
+                (std::max)(0, static_cast<int>(values.indexOf(QString::fromStdString(value))));
+        } else if (setting->IsEnum()) {
             QStringList options;
             int current = 0;
             if (const auto it = enumerations->find(setting->EnumIndex());
@@ -357,6 +431,7 @@ void QuickSettingsBridge::Rebuild() {
         }
         rows.append(row);
         shown.push_back(static_cast<int>(i));
+        row_values.push_back(choice_values);
     }
 
     // The preset the global values match (graphics essentials).
@@ -372,6 +447,7 @@ void QuickSettingsBridge::Rebuild() {
                        AntiAliasing::None)                                                      ? 2
                                                                                                 : 3;
     BuildRecommendations();
+    BuildExtra();
     emit changed();
 }
 
@@ -487,7 +563,14 @@ void QuickSettingsBridge::setValue(int row, const QVariant& value) {
     }
     Settings::BasicSetting* const setting = entries[static_cast<size_t>(shown[row])].setting;
     std::string text;
-    if (setting->IsEnum()) {
+    const QStringList& choices = row_values[static_cast<size_t>(row)];
+    if (!choices.isEmpty()) {
+        const int index = value.toInt();
+        if (index < 0 || index >= choices.size()) {
+            return;
+        }
+        text = choices[index].toStdString();
+    } else if (setting->IsEnum()) {
         const auto it = enumerations->find(setting->EnumIndex());
         const int index = value.toInt();
         if (it == enumerations->end() || index < 0 ||
@@ -503,6 +586,9 @@ void QuickSettingsBridge::setValue(int row, const QVariant& value) {
     LOG_INFO(Frontend, "Settings: {} = {}{}", setting->GetLabel(), text,
              ScopeGame() != 0 ? " (this game)" : "");
     Write(setting, text, false);
+    if (setting == &UISettings::values.language && hooks.language_changed) {
+        hooks.language_changed(QString::fromStdString(text));
+    }
     Rebuild();
 }
 

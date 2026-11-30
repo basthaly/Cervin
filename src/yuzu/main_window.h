@@ -482,6 +482,8 @@ private slots:
     void OnCheckGraphicsBackend();
 #endif
     void OnLanguageChanged(const QString& locale);
+    /// Cervin: the classic Settings on the Controls page, `player` shown (from the Qt Quick page).
+    void OnConfigureControls(int player);
     void OnMouseActivity();
     bool OnShutdownBegin();
     void OnShutdownBeginDialog();

@@ -62,6 +62,8 @@ public:
     ~ConfigureDialog() override;
 
     void ApplyConfiguration();
+    /// Cervin: opens on the Controls page with `player` shown (from the Qt Quick Settings).
+    void ShowControls(int player);
     /// Test aid (CERVIN_TEST_SETTINGS_SHOT): every page as a picture in `folder`.
     void SaveScreenshots(const QString& folder);
 

@@ -506,6 +506,12 @@ QWidget* Home::MakePage() {
                           .with_game_settings = hooks.with_game_settings,
                           .open_classic = [this] { hooks.open_settings(); },
                           .back = [this] { ShowHomeView(); },
+                          .add_folder = hooks.add_folder,
+                          .games_changed = hooks.games_changed,
+                          .open_controls = hooks.open_controls,
+                          .hotkeys_changed = hooks.hotkeys_changed,
+                          .language_changed = hooks.language_changed,
+                          .hotkeys = hooks.hotkeys,
                       });
             if (QQuickWidget* const view_settings = quick_settings->MakeView(page)) {
                 settings_view = view_settings;

@@ -14,6 +14,7 @@
 #include "common/common_types.h"
 #include "qt_common/config/shared_translation.h"
 
+class HotkeyRegistry;
 class QQuickWidget;
 class QWidget;
 
@@ -26,8 +27,9 @@ namespace FritchiiUi {
 /// Cervin (owner 2026-11-30): Settings in Qt Quick (qml/SettingsView.qml). Built from Cervin's own
 /// setting registry, its translations and the owner's sorting (Cervin-classement-reglages.md):
 /// global or for one game, and in Graphics three levels (Essentials, Advanced, Expert). Changes
-/// apply at once. The pages with their own tools (controls, network, folders, interface,
-/// shortcuts) still open the classic Settings dialog.
+/// apply at once. Since 2026-11-30 the other pages too: controls (the players, and their options;
+/// mapping the buttons opens the classic page on that player), network, folders (game folders and
+/// where Cervin keeps its data), interface and shortcuts.
 class QuickSettingsBridge : public QObject {
     Q_OBJECT
     Q_PROPERTY(QStringList categories READ Categories CONSTANT)
@@ -43,6 +45,8 @@ class QuickSettingsBridge : public QObject {
     Q_PROPERTY(int preset READ Preset NOTIFY changed)
     Q_PROPERTY(QString recoTitle READ RecoTitle NOTIFY changed)
     Q_PROPERTY(QVariantList reco READ Reco NOTIFY changed)
+    /// The page's own block: players (controls), folders, shortcuts.
+    Q_PROPERTY(QVariantMap extra READ Extra NOTIFY changed)
 
 public:
     struct Hooks {
@@ -51,6 +55,12 @@ public:
         std::function<void(u64 program_id, const std::function<bool()>& change)> with_game_settings;
         std::function<void()> open_classic;         ///< the classic Settings dialog
         std::function<void()> back;
+        std::function<void()> add_folder;           ///< asks for a game folder and adds it
+        std::function<void()> games_changed;        ///< the game folders changed: scan again
+        std::function<void(int player)> open_controls; ///< the classic Controls page
+        std::function<void()> hotkeys_changed;      ///< save and apply the shortcuts
+        std::function<void(const QString& locale)> language_changed;
+        HotkeyRegistry* hotkeys = nullptr;
     };
 
     QuickSettingsBridge(QObject* parent, Hooks hooks);
@@ -78,6 +88,7 @@ public:
     [[nodiscard]] int Preset() const { return preset; }
     [[nodiscard]] QString RecoTitle() const { return reco_title; }
     [[nodiscard]] QVariantList Reco() const { return reco; }
+    [[nodiscard]] QVariantMap Extra() const { return extra; }
 
     void SetCategory(int value);
     void SetLevel(int value);
@@ -92,6 +103,14 @@ public:
     Q_INVOKABLE void applyRecommended();
     Q_INVOKABLE void openClassic();
     Q_INVOKABLE void goBack();
+    Q_INVOKABLE void configurePlayer(int player);
+    Q_INVOKABLE void addFolder();
+    Q_INVOKABLE void removeFolder(int index);
+    Q_INVOKABLE void setDeepScan(int index, bool deep);
+    Q_INVOKABLE void browsePath(int id);
+    Q_INVOKABLE void setShortcut(int id, int key, int modifiers);
+    Q_INVOKABLE void clearShortcut(int id);
+    Q_INVOKABLE void resetShortcut(int id);
 
 signals:
     void changed();
@@ -102,6 +121,8 @@ private:
         int category;
         int level;        ///< graphics: 0 essentials, 1 advanced, 2 expert
         bool global_only; ///< not shown for a game
+        QString label;       ///< for settings without a translation of their own
+        QString description;
     };
     struct Recommendation {
         Settings::BasicSetting* setting;
@@ -111,6 +132,9 @@ private:
     };
 
     void Rebuild();
+    void BuildExtra();
+    /// The choices of a text setting (network interface, language), as {values, texts}.
+    [[nodiscard]] std::pair<QStringList, QStringList> Choices(const Settings::BasicSetting* setting) const;
     void BuildRecommendations();
     [[nodiscard]] u64 ScopeGame() const;
     [[nodiscard]] QString ValueText(const Settings::BasicSetting* setting,
@@ -132,6 +156,10 @@ private:
     QString reco_title;
     QVariantList reco;
     std::vector<Recommendation> recommendations;
+    QVariantMap extra;
+    std::vector<QStringList> row_values;   ///< a text setting's choices, by row
+    std::vector<std::pair<std::string, std::string>> shortcut_ids; ///< {group, action}, by id
+    QString shortcut_conflict;
 };
 
 } // namespace FritchiiUi
