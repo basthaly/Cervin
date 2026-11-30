@@ -7,15 +7,13 @@
 #include <utility>
 
 #include <QPixmap>
+#include <QVariant>
 #include <QWidget>
 
 class MainWindow;
 class QAction;
-class QFrame;
-class QLabel;
-class QPushButton;
+class QQuickWidget;
 class QTimer;
-class QVBoxLayout;
 
 namespace Core {
 struct PerfStatsResults;
@@ -42,10 +40,21 @@ struct QuickMenuHooks {
 /// fullscreen, the performance overlay, Restart and Quit, with the frame rate and frame time beside
 /// it. It never pauses the game by itself (owner 2026-11-30: an online race goes on); Escape again
 /// closes it.
-/// A frameless window over the game: the game draws into a native window that covers plain
-/// widgets.
+/// A frameless window over the game (the game draws into a native window that covers plain
+/// widgets), its content in Qt Quick since 2026-11-30 (qml/EscapeMenu.qml).
 class QuickMenu : public QWidget {
     Q_OBJECT
+    Q_PROPERTY(QString gameName READ GameName NOTIFY changed)
+    Q_PROPERTY(QString gameIcon READ GameIcon NOTIFY changed)
+    Q_PROPERTY(bool running READ Running NOTIFY changed)
+    Q_PROPERTY(QVariantList entries READ Entries NOTIFY changed)
+    Q_PROPERTY(QString keys READ Keys NOTIFY changed)
+    Q_PROPERTY(bool hasPerf READ HasPerf NOTIFY perfChanged)
+    Q_PROPERTY(int fps READ Fps NOTIFY perfChanged)
+    Q_PROPERTY(bool steady READ Steady NOTIFY perfChanged)
+    Q_PROPERTY(QString frameTime READ FrameTime NOTIFY perfChanged)
+    Q_PROPERTY(QString speed READ Speed NOTIFY perfChanged)
+    Q_PROPERTY(QVariantList samples READ Samples NOTIFY perfChanged)
 
 public:
     QuickMenu(MainWindow* main_window, QuickMenuHooks hooks);
@@ -62,35 +71,48 @@ public:
     /// Test hook (CERVIN_TEST_QUICK_MENU): the menu over `area` without a game, saved as `file`.
     void SavePreview(const QRect& area, const QString& file);
 
+    [[nodiscard]] QString GameName() const { return game_name; }
+    [[nodiscard]] QString GameIcon() const { return game_icon; }
+    [[nodiscard]] bool Running() const { return running; }
+    [[nodiscard]] QVariantList Entries() const { return entries; }
+    [[nodiscard]] QString Keys() const { return keys; }
+    [[nodiscard]] bool HasPerf() const { return !samples.empty(); }
+    [[nodiscard]] int Fps() const;
+    [[nodiscard]] bool Steady() const;
+    [[nodiscard]] QString FrameTime() const;
+    [[nodiscard]] QString Speed() const;
+    [[nodiscard]] QVariantList Samples() const;
+
+    /// An entry of the menu, by its id ("back", "pause", "screenshot", ...).
+    Q_INVOKABLE void activate(const QString& id);
+    /// Back to the game (Escape, or a click beside the menu).
+    Q_INVOKABLE void resume();
+
+signals:
+    void changed();
+    void perfChanged();
+
 protected:
-    void paintEvent(QPaintEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
 
 private:
+    bool Load();
     void Rebuild();
     void Follow();
     void OnStats(const Core::PerfStatsResults& results);
-    void UpdatePerf();
-    QPushButton* Item(const QString& icon, const QString& text, const QString& hint);
 
     MainWindow* main_window;
     QuickMenuHooks hooks;
-    bool resume_on_close = false;
-
-    QFrame* panel = nullptr;
-    QVBoxLayout* items = nullptr;
-    QLabel* game_icon = nullptr;
-    QLabel* game_name = nullptr;
-    QLabel* game_state = nullptr;
-    QFrame* perf = nullptr;
-    QLabel* fps_label = nullptr;
-    QLabel* fps_state = nullptr;
-    QLabel* frame_label = nullptr;
-    QLabel* speed_label = nullptr;
-    QWidget* bars = nullptr;
-    QLabel* keys = nullptr;
+    QQuickWidget* view = nullptr;
+    bool load_failed = false;
     QTimer* follow_timer = nullptr;
     QWidget* hint = nullptr;
+
+    QString game_name;
+    QString game_icon; ///< a data URL
+    bool running = false;
+    QVariantList entries;
+    QString keys;
 
     std::deque<double> samples;   ///< frame rates while the game ran, newest last
     double last_fps = 0;

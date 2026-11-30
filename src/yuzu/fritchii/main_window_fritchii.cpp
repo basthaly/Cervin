@@ -30,6 +30,7 @@
 #include <QQuickWidget>
 #include <tuple>
 #include "yuzu/fritchii/quick_menu.h"
+#include "yuzu/fritchii/quick_popup.h"
 #include "yuzu/fritchii/home.h"
 #include "yuzu/fritchii/precompile_gate.h"
 #include "yuzu/fritchii/nvidia_cache.h"
@@ -149,9 +150,9 @@ void MainWindow::SetUpFritchiiUi() {
         .model = game_list->GetModel(),
         .help_menu = ui->menu_Help,
         .network_menu = ui->menu_Multiplayer,
-        // Cervin: Multiplayer at the top, not three levels down under Tools > Advanced.
+        // Cervin (owner 2026-11-30): no Multiplayer here, it has its own rail button.
         .classic_menus = {ui->menu_File, ui->menu_Emulation, ui->menu_View, ui->menu_Tools,
-                          ui->menu_Multiplayer, ui->menu_Help},
+                          ui->menu_Help},
         // Cervin: the home page's quick settings read and write the game's own settings, as
         // OpenPerGameConfiguration does, while no game runs.
         .save_settings = [this] { OnSaveConfig(); },
@@ -282,6 +283,20 @@ void MainWindow::SetUpFritchiiUi() {
                 fritchii_quick_menu->SavePreview(geometry(), file);
                 QTimer::singleShot(2000, this, &QWidget::close);
             });
+        });
+    }
+    // Cervin test hook: CERVIN_TEST_MENU_POPUP=<file.png>: the rail's Menu panel (menu
+    // CERVIN_TEST_MENU_SECTION, submenu CERVIN_TEST_MENU_SUBMENU opened), saved, then quits.
+    if (const char* shot = std::getenv("CERVIN_TEST_MENU_POPUP"); shot && shot[0] != 0) {
+        const QString file = QString::fromLocal8Bit(shot);
+        QTimer::singleShot(7000, this, [this, file] {
+            const int section = qEnvironmentVariableIntValue("CERVIN_TEST_MENU_SECTION");
+            const QString submenu = qEnvironmentVariable("CERVIN_TEST_MENU_SUBMENU");
+            if (auto* const popup =
+                    findChild<FritchiiUi::QuickMenuPopup*>(QStringLiteral("CervinMenuPopup"))) {
+                popup->SavePreview(section, submenu, file);
+            }
+            QTimer::singleShot(2500, this, &QWidget::close);
         });
     }
     // Cervin test hook: CERVIN_TEST_ROOM_VIEW=<file.png>: the room's Qt Quick view with sample

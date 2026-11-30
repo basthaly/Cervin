@@ -150,6 +150,25 @@ private:
     std::function<void()> follow;
 };
 
+/// A lit rail button (Home, or Settings) goes dark while `dialog` covers its page, and lights
+/// again when the page ends, unless another button lit meanwhile (Home clicked to leave it).
+void DarkenWhileShown(QDialog* dialog, QToolButton* button, QWidget* rail) {
+    button->setChecked(false);
+    const QString own = dialog->property("cervinOwnRailItem").toString();
+    QObject::connect(
+        dialog, &QDialog::finished, button,
+        [button, rail, own] {
+            for (QToolButton* const other : rail->findChildren<QToolButton*>()) {
+                if (other != button && other->isChecked() &&
+                    (own.isEmpty() || other->property("cervinRailItem").toString() != own)) {
+                    return;
+                }
+            }
+            button->setChecked(true);
+        },
+        Qt::SingleShotConnection);
+}
+
 /// A page right of the rail over the whole central area: in it, or over it on screen when the
 /// page is a window of its own (ShowAsPage over a game).
 void PlacePage(QWidget* page, QWidget* area) {
@@ -195,13 +214,19 @@ bool EmbedInMainWindow(QDialog* dialog, const char* rail_item) {
     if (rail != nullptr) {
         // Library, Help, Menu (and Settings again): back to the library, as Cancel.
         for (QToolButton* const button : rail->findChildren<QToolButton*>()) {
-            QObject::connect(button, &QToolButton::clicked, dialog, &QDialog::reject);
+            // Not the page's own button (owner 2026-11-30): Multiplayer clicked again showed its
+            // page, and this closed it at once, so the page never came back after the first time.
+            QObject::connect(button, &QToolButton::clicked, dialog, [dialog, button] {
+                const QString own = dialog->property("cervinOwnRailItem").toString();
+                if (own.isEmpty() || button->property("cervinRailItem").toString() != own) {
+                    dialog->reject();
+                }
+            });
             const QString item = button->property("cervinRailItem").toString();
-            if (item == QStringLiteral("library") && button->isChecked()) {
-                // The page covers the library: its button goes dark until the page ends.
-                button->setChecked(false);
-                QObject::connect(dialog, &QDialog::finished, button,
-                                 [button] { button->setChecked(true); });
+            if (button->isChecked() &&
+                (rail_item == nullptr || item != QLatin1String(rail_item))) {
+                // The page covers Home (or Settings): its button goes dark until the page ends.
+                DarkenWhileShown(dialog, button, rail);
             } else if (rail_item != nullptr && item == QLatin1String(rail_item)) {
                 const bool was_checkable = button->isCheckable();
                 button->setCheckable(true);
@@ -219,6 +244,9 @@ bool EmbedInMainWindow(QDialog* dialog, const char* rail_item) {
 bool ShowAsPage(QDialog* dialog, const char* rail_item) {
     if (!Enabled() || dialog == nullptr) {
         return false;
+    }
+    if (rail_item != nullptr) {
+        dialog->setProperty("cervinOwnRailItem", QString::fromLatin1(rail_item));
     }
     if (!dialog->property("cervinPage").toBool()) {
         auto* const main = dialog->parentWidget() != nullptr
@@ -320,11 +348,9 @@ bool ShowAsPage(QDialog* dialog, const char* rail_item) {
     if (rail != nullptr && !dialog->isVisible()) {
         for (QToolButton* const button : rail->findChildren<QToolButton*>()) {
             const QString item = button->property("cervinRailItem").toString();
-            if (item == QStringLiteral("library") && button->isChecked()) {
-                button->setChecked(false);
-                QObject::connect(
-                    dialog, &QDialog::finished, button, [button] { button->setChecked(true); },
-                    Qt::SingleShotConnection);
+            if (button->isChecked() &&
+                (rail_item == nullptr || item != QLatin1String(rail_item))) {
+                DarkenWhileShown(dialog, button, rail);
             } else if (rail_item != nullptr && item == QLatin1String(rail_item)) {
                 const bool was_checkable = button->isCheckable();
                 button->setCheckable(true);

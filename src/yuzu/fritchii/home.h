@@ -105,6 +105,7 @@ private:
     /// The game's own page (Cervin 2026-11-29); ShowHomeView goes back to the covers.
     void OpenGame(const QString& path);
     void ShowHomeView();
+    void SyncRail();
     /// Settings in Qt Quick (Cervin 2026-11-30), global or for `program_id`.
     void ShowSettingsView(u64 program_id = 0);
     [[nodiscard]] QString GameMeta(const HomeGame& game) const;
@@ -135,6 +136,7 @@ private:
     class QuickSettingsBridge* quick_settings = nullptr;
     QWidget* settings_view = nullptr;
     QToolButton* library_button = nullptr;
+    QToolButton* settings_button = nullptr;
     QWidget* grid_box = nullptr;      ///< The game cards
     QGridLayout* grid = nullptr;
     QFrame* panel = nullptr;          ///< The selected game's quick settings

@@ -58,6 +58,7 @@
 #include "yuzu/fritchii/quick_game.h"
 #include <QCoreApplication>
 #include "yuzu/fritchii/quick_home.h"
+#include "yuzu/fritchii/quick_popup.h"
 #include "yuzu/fritchii/quick_settings_page.h"
 #include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/fritchii/quick_settings.h"
@@ -354,14 +355,15 @@ QWidget* Home::MakeRail() {
     library_button->setProperty("cervinRailItem", QStringLiteral("library"));
     connect(library_button, &QToolButton::clicked, this, &Home::ShowHome);
 
-    QToolButton* settings = RailButton(QStringLiteral("sliders"), tr("Settings"));
-    settings->setProperty("cervinRailItem", QStringLiteral("settings"));
-    connect(settings, &QToolButton::clicked, this, [this] {
+    settings_button = RailButton(QStringLiteral("sliders"), tr("Settings"));
+    settings_button->setProperty("cervinRailItem", QStringLiteral("settings"));
+    connect(settings_button, &QToolButton::clicked, this, [this] {
         if (quick_settings != nullptr && !hooks.emulation_running()) {
             ShowSettingsView();
         } else {
             hooks.open_settings();
         }
+        SyncRail();
     });
 
     // Cervin: the multiplayer rooms one click away; they open as pages (FritchiiUi::ShowAsPage).
@@ -369,36 +371,35 @@ QWidget* Home::MakeRail() {
     network->setProperty("cervinRailItem", QStringLiteral("network"));
     connect(network, &QToolButton::clicked, this, [network] { OpenMultiplayer(network); });
 
-    QToolButton* help = RailButton(QStringLiteral("help"), tr("Help"));
-    connect(help, &QToolButton::clicked, this, [this, help] {
-        if (hooks.help_menu) {
-            hooks.help_menu->exec(help->mapToGlobal(QPoint(help->width() + 8, 0)));
-        }
-    });
-
+    // Cervin (owner 2026-11-30): the classic menus open as a Qt Quick panel (QuickMenuPopup over
+    // the same menus; the drop-down menu stays if it can't load). Help is one of them: no button
+    // of its own any more.
     auto* classic = new QMenu(rail);
     for (QMenu* menu : hooks.classic_menus) {
         classic->addMenu(menu);
     }
+    auto* classic_popup = new QuickMenuPopup(rail, hooks.classic_menus);
+    classic_popup->setObjectName(QStringLiteral("CervinMenuPopup"));
     QToolButton* menu_button = RailButton(QStringLiteral("menu"), tr("Menu"));
-    connect(menu_button, &QToolButton::clicked, this, [classic, menu_button] {
+    connect(menu_button, &QToolButton::clicked, this, [classic, classic_popup, menu_button] {
+        if (classic_popup->Popup(menu_button, true)) {
+            return;
+        }
         const QSize size = classic->sizeHint();
         classic->exec(menu_button->mapToGlobal(
             QPoint(menu_button->width() + 8, menu_button->height() - size.height())));
     });
 
     // Discord and Donate are on the home page itself (MakePage), with their names.
-    // Cervin (2026-11-29, the mockup's order): Home, Multiplayer, Settings; Help and the classic
-    // menus at the bottom.
+    // Cervin (2026-11-29, the mockup's order): Home, Multiplayer, Settings; the menus at the bottom.
     layout->addWidget(library_button);
     if (hooks.network_menu) {
         layout->addWidget(network);
     } else {
         network->hide();
     }
-    layout->addWidget(settings);
+    layout->addWidget(settings_button);
     layout->addStretch(1);
-    layout->addWidget(help);
     layout->addWidget(menu_button);
     return rail;
 }
@@ -410,6 +411,7 @@ QWidget* Home::MakePage() {
     page = new QWidget;
     page->setObjectName(QStringLiteral("CervinPages"));
     page_stack = new QStackedLayout(page);
+    connect(page_stack, &QStackedLayout::currentChanged, this, [this] { SyncRail(); });
     page_stack->setContentsMargins(0, 0, 0, 0);
     // Cervin (owner 2026-11-30): the home screen in Qt Quick (qml/HomeView.qml); the widget one
     // below stays for CERVIN_WIDGET_HOME=1 and in case the view can't load.
@@ -957,6 +959,15 @@ void Home::ShowSettingsView(u64 program_id) {
     }
     library_button->setChecked(false);
     page_stack->setCurrentWidget(settings_view);
+}
+
+void Home::SyncRail() {
+    // Cervin (owner 2026-11-30): the rail lights the page shown, Settings included.
+    const bool on_settings = settings_view != nullptr && page_stack != nullptr &&
+                             page_stack->currentWidget() == settings_view && !list_mode;
+    settings_button->setCheckable(on_settings);
+    settings_button->setChecked(on_settings);
+    library_button->setChecked(!list_mode && !on_settings);
 }
 
 void Home::ShowHomeView() {

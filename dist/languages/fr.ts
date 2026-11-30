@@ -8113,9 +8113,47 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
     </context>
     <context>
+        <name>EscapeMenu</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/qml/EscapeMenu.qml" line="+161" />
+            <source>Running</source>
+            <translation>En cours</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Paused</source>
+            <translation>En pause</translation>
+        </message>
+        <message>
+            <location line="+63" />
+            <source>frames/s</source>
+            <translation>images/s</translation>
+        </message>
+        <message>
+            <location line="+13" />
+            <source>Steady</source>
+            <translation>Stable</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Uneven</source>
+            <translation>Irrégulier</translation>
+        </message>
+        <message>
+            <location line="+36" />
+            <source>Frame</source>
+            <translation>Image</translation>
+        </message>
+        <message>
+            <location line="+6" />
+            <source>Speed</source>
+            <translation>Vitesse</translation>
+        </message>
+    </context>
+    <context>
         <name>FritchiiUi</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="+472" />
+            <location filename="../../src/yuzu/fritchii/fritchii_ui.cpp" line="+482" />
             <source>&amp;Game</source>
             <translation>&amp;Jeu</translation>
         </message>
@@ -8640,12 +8678,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi::Home</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/home.cpp" line="+640" />
+            <location filename="../../src/yuzu/fritchii/home.cpp" line="+653" />
             <source>Library</source>
             <translation>Bibliothèque</translation>
         </message>
         <message>
-            <location line="-283" />
+            <location line="-295" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
@@ -8660,17 +8698,17 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Multijoueur</translation>
         </message>
         <message>
-            <location line="+4" />
+            <location line="+6" />
             <source>Help</source>
             <translation>Aide</translation>
         </message>
         <message>
-            <location line="+11" />
+            <location line="+18" />
             <source>Menu</source>
             <translation>Menu</translation>
         </message>
         <message>
-            <location line="+193" />
+            <location line="+196" />
             <location line="+302" />
             <location line="+170" />
             <source>Delete Shader Cache...</source>
@@ -9090,42 +9128,22 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi::QuickMenu</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/quick_menu.cpp" line="+142" />
-            <source>frames/s</source>
-            <translation>images/s</translation>
-        </message>
-        <message>
-            <location line="+24" />
-            <source>Frame</source>
-            <translation>Image</translation>
-        </message>
-        <message>
-            <location line="+1" />
-            <source>Speed</source>
-            <translation>Vitesse</translation>
-        </message>
-        <message>
-            <location line="+57" />
+            <location filename="../../src/yuzu/fritchii/quick_menu.cpp" line="+123" />
             <source>The game</source>
             <translation>Le jeu</translation>
         </message>
         <message>
-            <location line="+2" />
-            <source>Paused</source>
-            <translation>En pause</translation>
-        </message>
-        <message>
-            <location line="+13" />
+            <location line="+6" />
             <source>Esc</source>
             <translation>Échap</translation>
         </message>
         <message>
-            <location line="+16" />
+            <location line="+11" />
             <source>Screenshot</source>
             <translation>Capture d'écran</translation>
         </message>
         <message>
-            <location line="+4" />
+            <location line="+2" />
             <source>Multiplayer</source>
             <translation>Multijoueur</translation>
         </message>
@@ -9138,17 +9156,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             </translation>
         </message>
         <message>
-            <location line="-36" />
-            <source>Running</source>
-            <translation>En cours</translation>
-        </message>
-        <message>
-            <location line="+13" />
+            <location line="-17" />
             <source>Back to the game</source>
             <translation>Retour au jeu</translation>
         </message>
         <message>
-            <location line="+6" />
+            <location line="+7" />
             <source>Pause the game</source>
             <translation>Mettre le jeu en pause</translation>
         </message>
@@ -9158,12 +9171,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Reprendre le jeu</translation>
         </message>
         <message>
-            <location line="+28" />
+            <location line="+17" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
         <message>
-            <location line="+7" />
+            <location line="+6" />
             <source>Leave fullscreen</source>
             <translation>Quitter le plein écran</translation>
         </message>
@@ -9173,59 +9186,57 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Plein écran</translation>
         </message>
         <message>
-            <location line="+12" />
+            <location line="+6" />
             <source>Hide the performance overlay</source>
             <translation>Masquer les performances</translation>
         </message>
         <message>
-            <location line="+0" />
+            <location line="+1" />
             <source>Show the performance overlay</source>
             <translation>Afficher les performances</translation>
         </message>
         <message>
-            <location line="+5" />
+            <location line="+4" />
             <source>Restart the game</source>
             <translation>Redémarrer le jeu</translation>
         </message>
         <message>
-            <location line="+5" />
+            <location line="+3" />
             <source>Quit the game</source>
             <translation>Quitter le jeu</translation>
         </message>
         <message>
-            <location line="+5" />
+            <location line="+4" />
             <source>Esc to go back to the game</source>
             <translation>Échap pour revenir au jeu</translation>
         </message>
         <message>
-            <location line="+142" />
+            <location line="+189" />
             <source>&lt;b&gt;Esc&lt;/b&gt;  menu: pause, screenshot, multiplayer, quit</source>
             <translation>&lt;b&gt;Échap&lt;/b&gt;  menu : pause, capture, multijoueur, quitter</translation>
         </message>
         <message>
-            <location line="-139" />
+            <location line="-187" />
             <source>%1 fullscreen</source>
             <translation>%1 plein écran</translation>
         </message>
         <message>
-            <location line="+116" />
-            <source>Steady</source>
-            <translation>Stable</translation>
-        </message>
-        <message>
-            <location line="+0" />
-            <source>Uneven</source>
-            <translation>Irrégulier</translation>
-        </message>
-        <message>
-            <location line="+4" />
+            <location line="+158" />
             <source>%1 ms</source>
             <translation>%1 ms</translation>
         </message>
         <message>
-            <location line="+1" />
+            <location line="+4" />
             <source>%1 %</source>
             <translation>%1 %</translation>
+        </message>
+    </context>
+    <context>
+        <name>FritchiiUi::QuickMenuPopup</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/quick_popup.cpp" line="+203" />
+            <source>Nothing here yet</source>
+            <translation>Rien ici pour l'instant</translation>
         </message>
     </context>
     <context>
@@ -12598,7 +12609,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <translation>Null</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+49" />
+            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+53" />
             <source>Delete Shader Cache</source>
             <translation>Supprimer le cache des shaders</translation>
         </message>
@@ -12631,6 +12642,19 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <location line="+161" />
             <source>the game</source>
             <translation>le jeu</translation>
+        </message>
+    </context>
+    <context>
+        <name>MenuPopup</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/qml/MenuPopup.qml" line="+78" />
+            <source>Menu</source>
+            <translation>Menu</translation>
+        </message>
+        <message>
+            <location line="+92" />
+            <source>Help</source>
+            <translation>Aide</translation>
         </message>
     </context>
     <context>
