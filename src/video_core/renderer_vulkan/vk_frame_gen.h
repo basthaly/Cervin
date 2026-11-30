@@ -25,8 +25,7 @@ public:
     FrameGen(const Device& device, MemoryAllocator& allocator, const vk::CommandPool& command_pool);
     ~FrameGen();
 
-    /// Whether frames should be generated now: the setting, a game slower than half the
-    /// display's refresh rate (60 fps on 120 Hz, 30 fps on 60 Hz), and not paused or loading.
+    /// Whether frames may be generated now: the setting, and the game not paused or loading.
     /// measured_interval_ns: the time between the last game frames, used when the game's own
     /// frame period is unknown.
     [[nodiscard]] static bool Wanted(long long measured_interval_ns);

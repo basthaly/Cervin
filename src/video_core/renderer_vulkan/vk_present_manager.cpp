@@ -402,7 +402,7 @@ void PresentManager::PresentThread(std::stop_token token) {
             // Cervin (owner 2026-11-30): frame generation, all games (vk_frame_gen.h).
             const bool generation_on =
                 (Settings::values.frame_generation.GetValue() == Settings::FrameGeneration::Cervin) && blit_supported;
-            bool generate = false;
+            const bool queue_alone = present_queue.size() == 1;
             if (generation_on) {
                 Frame* const next = present_queue.front();
                 if (last_queued != std::chrono::steady_clock::time_point{} &&
@@ -414,10 +414,11 @@ void PresentManager::PresentThread(std::stop_token token) {
                         measured_interval_ns == 0 ? ns : (measured_interval_ns * 7 + ns) / 8;
                 }
                 last_queued = next->queued_at;
-                // Behind (more frames waiting): the game's frame, nothing made up.
-                generate = present_queue.size() == 1 && FrameGen::Wanted(measured_interval_ns);
             }
-            if (present_wait_enabled && !generate) {
+            // The pacer keeps timing the game's frames with frame generation on too (owner test
+            // 2026-11-30: without it, the made-up frames took refreshes Mario Kart World needed,
+            // and it fell from 60 to 40 or 30 fps on a 120 Hz display).
+            if (present_wait_enabled) {
                 // Only this thread pops the queue: the frame stays at its front, and WaitPresent
                 // keeps waiting while it is held.
                 Frame* const next = present_queue.front();
@@ -466,21 +467,35 @@ void PresentManager::PresentThread(std::stop_token token) {
                 measured_interval_ns = 0;
             }
             if (generation_on && frame_gen) {
-                // The made-up frame now, halfway between the last game frame (shown half a game
-                // frame ago) and this one, which follows half a game frame later.
-                const auto arrived = std::chrono::steady_clock::now();
+                // Only into a refresh the display would otherwise spend showing the last frame
+                // again: the pacer holds this frame until just before its refresh (the deferred
+                // hold); with a whole refresh to spare before that, the made-up frame (halfway
+                // between the last frame and this one) takes it. This frame keeps its time, so
+                // the game is never slowed down.
+                bool generate = false;
+                if (queue_alone && deferred_hold && FrameGen::Wanted(measured_interval_ns)) {
+                    const auto spare = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                        deferred_hold->target - std::chrono::steady_clock::now());
+                    generate = spare > pacer.RefreshPeriod() * 9 / 10 + std::chrono::microseconds{1500};
+                }
+                static u32 frames_seen = 0;
+                static u32 frames_made = 0;
+                ++frames_seen;
                 if (frame_gen->Submit(*frame, swapchain.GetImageFormat(), generate,
                                       scheduler.submit_mutex)) {
+                    ++frames_made;
+                    const std::optional<DeferredHold> hold = std::exchange(deferred_hold, std::nullopt);
                     CopyToSwapchain(&frame_gen->Output());
-                    long long interval = VideoCommon::Nx2Perf::g_guest_frame_interval_ns.load(
-                        std::memory_order_relaxed);
-                    if (interval <= 0) {
-                        interval = measured_interval_ns;
-                    }
-                    Common::Nx2Timeline::Span span{"present: frame generation hold"};
-                    HoldUntil(arrived + std::chrono::nanoseconds{interval / 2} -
-                                  std::chrono::microseconds{500},
-                              &token);
+                    deferred_hold = hold;
+                }
+                if (frames_seen >= 600) {
+                    LOG_INFO(Render_Vulkan,
+                             "Frame generation: {} of the last {} frames had a made-up frame before "
+                             "them (game frame {:.1f} ms, refresh {:.2f} ms)",
+                             frames_made, frames_seen, measured_interval_ns / 1e6,
+                             pacer.RefreshPeriod().count() / 1e6);
+                    frames_seen = 0;
+                    frames_made = 0;
                 }
             }
             CopyToSwapchain(frame);

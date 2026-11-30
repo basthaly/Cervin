@@ -245,16 +245,10 @@ bool FrameGen::Wanted(long long measured_interval_ns) {
     if (guest <= 0) {
         guest = measured_interval_ns;
     }
-    const long long display =
-        VideoCommon::Nx2Perf::g_display_refresh_ns.load(std::memory_order_relaxed);
-    // Paused, loading, or a slideshow: nothing to smooth. A display that cannot show two
-    // frames per game frame would only back the frames up (and slow the game down).
-    if (guest <= 0 || display <= 0 || guest > 70'000'000 || guest < 6'000'000) {
-        return false;
-    }
-    return guest * 10 >= display * 18;
+    // Paused, loading, or a slideshow: nothing to smooth. Whether the display has a refresh to
+    // spare for a made-up frame is the present thread's call (vk_present_manager.cpp).
+    return guest > 0 && guest <= 70'000'000;
 }
-
 void FrameGen::Resize(u32 width_, u32 height_, VkFormat image_format) {
     width = width_;
     height = height_;
