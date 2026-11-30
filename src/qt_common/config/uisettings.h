@@ -101,8 +101,9 @@ struct Values {
     Setting<bool> show_filter_bar{linkage, true, "showFilterBar", Category::Ui};
     Setting<bool> show_status_bar{linkage, true, "showStatusBar", Category::Ui};
 
+    // Cervin (owner 2026-11-30): no "are you sure?" when quitting a game or Cervin by default.
     SwitchableSetting<ConfirmStop> confirm_before_stopping{linkage,
-                                                           ConfirmStop::Ask_Always,
+                                                           ConfirmStop::Ask_Never,
                                                            "confirmStop",
                                                            Category::UiGeneral,
                                                            Settings::Specialization::Default,

@@ -2547,8 +2547,8 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="-8" />
-            <source>Always ask (Default)</source>
-            <translation>Toujours demander (par défaut)</translation>
+            <source>Always ask</source>
+            <translation>Toujours demander</translation>
         </message>
         <message>
             <location line="+1" />
@@ -2557,8 +2557,8 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <source>Never ask</source>
-            <translation>Jamais demander</translation>
+            <source>Never ask (Default)</source>
+            <translation>Ne jamais demander (par défaut)</translation>
         </message>
         <message>
             <location line="+10" />

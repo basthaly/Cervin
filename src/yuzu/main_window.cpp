@@ -1951,6 +1951,11 @@ void MainWindow::RestoreUIState() {
         showNormal();
     }
     restoreState(UISettings::values.state);
+    // Cervin (owner 2026-11-30): Cervin opens maximized, as with the window's maximize button;
+    // the restored size stays the one un-maximizing goes back to.
+    if (FritchiiUi::Enabled() && !isMaximized()) {
+        setWindowState(windowState() | Qt::WindowMaximized);
+    }
     render_window->setWindowFlags(render_window->windowFlags() & ~Qt::FramelessWindowHint);
     render_window->restoreGeometry(UISettings::values.renderwindow_geometry);
 
