@@ -2799,7 +2799,9 @@ void MainWindow::BootGame(const QString& filename, Service::AM::FrontendAppletPa
     emulation_running = true;
     if (ui->action_Fullscreen->isChecked()) {
         ShowFullscreen();
-    } else {
+    } else if (!isMaximized()) {
+        // Cervin (owner 2026-11-30): a maximized window stays so; resizing it to 1080p left it
+        // "maximized" but smaller than the screen.
         if (Settings::IsDockedMode()) {
             ResetWindowSize1080();
         } else {
