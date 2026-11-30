@@ -276,6 +276,12 @@ void QuickGameBridge::deleteShaderCache() {
 }
 
 void QuickGameBridge::openAllSettings() {
+    // The Qt Quick Settings for this game when there are (Home sets the hook), else the classic
+    // per-game dialog.
+    if (hooks.open_game_settings_page) {
+        hooks.open_game_settings_page(game.program_id);
+        return;
+    }
     hooks.game_settings(game.program_id, game.path.toStdString());
     Reload();
 }

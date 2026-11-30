@@ -58,6 +58,7 @@
 #include "yuzu/fritchii/quick_game.h"
 #include <QCoreApplication>
 #include "yuzu/fritchii/quick_home.h"
+#include "yuzu/fritchii/quick_settings_page.h"
 #include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/fritchii/quick_settings.h"
 #include "yuzu/fritchii/saves_window.h"
@@ -355,7 +356,13 @@ QWidget* Home::MakeRail() {
 
     QToolButton* settings = RailButton(QStringLiteral("sliders"), tr("Settings"));
     settings->setProperty("cervinRailItem", QStringLiteral("settings"));
-    connect(settings, &QToolButton::clicked, this, [this] { hooks.open_settings(); });
+    connect(settings, &QToolButton::clicked, this, [this] {
+        if (quick_settings != nullptr && !hooks.emulation_running()) {
+            ShowSettingsView();
+        } else {
+            hooks.open_settings();
+        }
+    });
 
     // Cervin: the multiplayer rooms one click away; they open as pages (FritchiiUi::ShowAsPage).
     QToolButton* network = RailButton(QStringLiteral("network"), tr("Multiplayer"));
@@ -447,13 +454,40 @@ QWidget* Home::MakePage() {
         if (QQuickWidget* const view = quick->MakeView(page)) {
             home_view = view;
             page_stack->addWidget(home_view);
-            quick_game = new QuickGameBridge(this, window, hooks, [this] { ShowHomeView(); });
+            HomeHooks game_hooks = hooks;
+            game_hooks.open_game_settings_page = [this](u64 program_id) {
+                if (quick_settings != nullptr) {
+                    ShowSettingsView(program_id);
+                } else {
+                    for (const Game& game : games) {
+                        if (game.program_id == program_id) {
+                            hooks.game_settings(program_id, game.path.toStdString());
+                        }
+                    }
+                }
+            };
+            quick_game = new QuickGameBridge(this, window, game_hooks, [this] { ShowHomeView(); });
             if (QQuickWidget* const game = quick_game->MakeView(page)) {
                 game_view = game;
                 page_stack->addWidget(game_view);
             } else {
                 delete quick_game;
                 quick_game = nullptr;
+            }
+            quick_settings = new QuickSettingsBridge(
+                this, {
+                          .save = hooks.save_settings,
+                          .emulation_running = hooks.emulation_running,
+                          .with_game_settings = hooks.with_game_settings,
+                          .open_classic = [this] { hooks.open_settings(); },
+                          .back = [this] { ShowHomeView(); },
+                      });
+            if (QQuickWidget* const view_settings = quick_settings->MakeView(page)) {
+                settings_view = view_settings;
+                page_stack->addWidget(settings_view);
+            } else {
+                delete quick_settings;
+                quick_settings = nullptr;
             }
             game_page = new GamePage(window, hooks, [this] { ShowHomeView(); });
             page_stack->addWidget(game_page);
@@ -902,6 +936,27 @@ void Home::OpenGame(const QString& path) {
             return;
         }
     }
+}
+
+void Home::ShowSettingsView(u64 program_id) {
+    if (quick_settings == nullptr) {
+        hooks.open_settings();
+        return;
+    }
+    std::vector<std::pair<QString, u64>> list;
+    for (const Game& game : games) {
+        if (game.program_id != 0) {
+            list.emplace_back(game.title, game.program_id);
+        }
+    }
+    quick_settings->SetGames(std::move(list));
+    if (program_id != 0) {
+        quick_settings->ShowGame(program_id);
+    } else {
+        quick_settings->Reload();
+    }
+    library_button->setChecked(false);
+    page_stack->setCurrentWidget(settings_view);
 }
 
 void Home::ShowHomeView() {

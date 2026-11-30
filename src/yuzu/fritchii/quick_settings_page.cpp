@@ -1,0 +1,591 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#include "yuzu/fritchii/quick_settings_page.h"
+
+#include <algorithm>
+#include <cstdlib>
+
+#include <QQmlContext>
+#include <QQuickWidget>
+#include <QUrl>
+
+#include "common/game_presets.h"
+#include "common/logging.h"
+#include "common/settings.h"
+#include "qt_common/config/uisettings.h"
+
+namespace FritchiiUi {
+namespace {
+
+constexpr u64 OcarinaOfTime = 0x0400486024DEC000ULL;
+
+enum CategoryId { Graphics, Audio, System, General, Controls, Network, Folders, Interface, Shortcuts };
+enum LevelId { Essential, Advanced, Expert };
+
+template <typename T>
+std::string Value(T value) {
+    return std::to_string(static_cast<u32>(value));
+}
+
+QString Label(QString text) {
+    text = text.trimmed();
+    while (text.endsWith(QLatin1Char(':'))) {
+        text.chop(1);
+    }
+    return text.trimmed();
+}
+
+} // namespace
+
+QuickSettingsBridge::QuickSettingsBridge(QObject* parent, Hooks hooks_)
+    : QObject(parent), hooks{std::move(hooks_)} {
+    translations = ConfigurationShared::InitializeTranslations(this);
+    enumerations = ConfigurationShared::ComboboxEnumeration(this);
+
+    auto& v = Settings::values;
+    auto& ui = UISettings::values;
+    const auto add = [this](Settings::BasicSetting& setting, int category_, int level_,
+                            bool global_only = false) {
+        entries.push_back({&setting, category_, level_, global_only});
+    };
+    // Graphics, essentials: what changes the game the most.
+    add(v.resolution_setup, Graphics, Essential);
+    add(v.nvidia_dlss, Graphics, Essential, true);
+    add(v.oot_anti_aliasing, Graphics, Essential);
+    add(v.nvidia_dlss_quality, Graphics, Essential);
+    add(v.use_docked_mode, Graphics, Essential);
+    add(v.vsync_mode, Graphics, Essential);
+    add(v.astc_recompression, Graphics, Essential);
+    add(v.vram_usage_mode, Graphics, Essential);
+    add(v.use_speed_limit, Graphics, Essential);
+    add(v.oot_30fps, Graphics, Essential);
+    add(v.mkw_30fps, Graphics, Essential);
+    add(v.renderer_backend, Graphics, Essential, true);
+    add(v.vulkan_device, Graphics, Essential, true);
+    add(v.fullscreen_mode, Graphics, Essential, true);
+    // Graphics, advanced.
+    add(v.nvidia_dlss_preset, Graphics, Advanced);
+    add(v.anti_aliasing, Graphics, Advanced);
+    add(v.scaling_filter, Graphics, Advanced);
+    add(v.fsr_sharpening_slider, Graphics, Advanced);
+    add(v.max_anisotropy, Graphics, Advanced);
+    add(v.gpu_accuracy, Graphics, Advanced);
+    add(v.accelerate_astc, Graphics, Advanced);
+    add(v.use_asynchronous_shaders, Graphics, Advanced);
+    add(v.use_asynchronous_gpu_emulation, Graphics, Advanced);
+    add(v.use_reactive_flushing, Graphics, Advanced);
+    add(v.nvdec_emulation, Graphics, Advanced);
+    add(v.aspect_ratio, Graphics, Advanced);
+    add(v.game_dlss_network, Graphics, Advanced);
+    add(v.oot_dlss_jitter, Graphics, Advanced);
+    add(v.oot_texture_sharpness, Graphics, Advanced);
+    add(v.oot_lod_bias_custom, Graphics, Advanced);
+    add(v.oot_movie_upscale, Graphics, Advanced);
+    add(v.occlusion_speedup, Graphics, Advanced);
+    add(v.oot_high_refresh_cap, Graphics, Advanced);
+    add(v.mkw_dynamic_fps, Graphics, Advanced);
+    add(v.post_shader_enabled, Graphics, Advanced);
+    add(v.memory_layout_mode, Graphics, Advanced);
+    add(v.cpu_accuracy, Graphics, Advanced);
+    add(v.use_disk_shader_cache, Graphics, Advanced, true);
+    add(v.use_vulkan_driver_pipeline_cache, Graphics, Advanced, true);
+    add(v.use_graphics_pipeline_library, Graphics, Advanced, true);
+    add(v.shader_warm_threads, Graphics, Advanced, true);
+    // Graphics, expert: next to nothing visible, or for troubleshooting.
+    for (Settings::BasicSetting* const setting : std::initializer_list<Settings::BasicSetting*>{
+             &v.dma_accuracy, &v.gpu_fence_behavior, &v.native_compute_write_mark,
+             &v.sync_memory_operations, &v.renderer_force_max_clock,
+             &v.skip_cpu_inner_invalidation, &v.async_presentation, &v.gpu_unswizzle_enabled,
+             &v.gpu_unswizzle_texture_size, &v.gpu_unswizzle_stream_size,
+             &v.gpu_unswizzle_chunk_size, &v.enable_compute_pipelines, &v.use_video_framerate,
+             &v.barrier_feedback_loops, &v.enable_buffer_history, &v.fix_bloom_effects,
+             &v.frame_pacing_mode, &v.dyna_state, &v.vertex_input_dynamic_state,
+             &v.mesh_shaders, &v.sample_shading, &v.cpu_clock, &v.gpu_clock, &v.cpu_ticks,
+             &v.sync_core_speed, &v.speed_limit, &v.turbo_speed_limit, &v.slow_speed_limit,
+             &v.use_multi_core, &v.cpu_backend, &v.cpuopt_unsafe_host_mmu,
+             &v.cpuopt_unsafe_unfuse_fma, &v.cpuopt_unsafe_reduce_fp_error,
+             &v.cpuopt_unsafe_ignore_standard_fpcr, &v.cpuopt_unsafe_inaccurate_nan,
+             &v.cpuopt_unsafe_fastmem_check, &v.cpuopt_unsafe_ignore_global_monitor}) {
+        add(*setting, Graphics, Expert);
+    }
+    // Audio, system, general: for every game.
+    add(v.volume, Audio, Essential, true);
+    add(v.audio_muted, Audio, Essential, true);
+    add(ui.mute_when_in_background, Audio, Essential, true);
+    add(v.sound_index, Audio, Essential, true);
+    add(v.language_index, System, Essential, true);
+    add(v.region_index, System, Essential, true);
+    add(v.time_zone_index, System, Essential, true);
+    add(ui.confirm_before_stopping, General, Essential, true);
+    add(ui.pause_when_in_background, General, Essential, true);
+    add(ui.hide_mouse, General, Essential, true);
+    add(ui.select_user_on_boot, General, Essential, true);
+    add(ui.check_for_updates, General, Essential, true);
+    Rebuild();
+}
+
+QuickSettingsBridge::~QuickSettingsBridge() = default;
+
+QQuickWidget* QuickSettingsBridge::MakeView(QWidget* parent) {
+    auto* view = new QQuickWidget(parent);
+    view->setResizeMode(QQuickWidget::SizeRootObjectToView);
+    view->setClearColor(QColor(0x0e, 0x0e, 0x10));
+    view->rootContext()->setContextProperty(QStringLiteral("settings"), this);
+    view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/Cervin/UI/SettingsView.qml")));
+    if (view->status() != QQuickWidget::Ready) {
+        for (const QQmlError& error : view->errors()) {
+            LOG_ERROR(Frontend, "Settings (Qt Quick): {}", error.toString().toStdString());
+        }
+        delete view;
+        return nullptr;
+    }
+    return view;
+}
+
+QStringList QuickSettingsBridge::Categories() const {
+    return {tr("Graphics"),   tr("Audio"),   tr("System and profiles"),
+            tr("General"),    tr("Controls"), tr("Network"),
+            tr("Folders and games"), tr("Interface"), tr("Shortcuts")};
+}
+
+QStringList QuickSettingsBridge::Scopes() const {
+    QStringList list{tr("Global · all games")};
+    for (const auto& [name, id] : games) {
+        list.append(name);
+    }
+    return list;
+}
+
+QVariantList QuickSettingsBridge::Levels() const {
+    if (category != Graphics) {
+        return {};
+    }
+    int counts[3] = {0, 0, 0};
+    for (const Entry& entry : entries) {
+        if (entry.category == Graphics && (scope == 0 || !entry.global_only)) {
+            ++counts[entry.level];
+        }
+    }
+    return {QVariantList{tr("Essentials"), counts[0]}, QVariantList{tr("Advanced"), counts[1]},
+            QVariantList{tr("Expert"), counts[2]}};
+}
+
+bool QuickSettingsBridge::Running() const {
+    return hooks.emulation_running && hooks.emulation_running();
+}
+
+bool QuickSettingsBridge::Classic() const {
+    return category >= Controls;
+}
+
+u64 QuickSettingsBridge::ScopeGame() const {
+    return scope > 0 && scope <= static_cast<int>(games.size())
+               ? games[static_cast<size_t>(scope - 1)].second
+               : 0;
+}
+
+void QuickSettingsBridge::SetGames(std::vector<std::pair<QString, u64>> games_) {
+    const u64 current = ScopeGame();
+    games = std::move(games_);
+    scope = 0;
+    for (size_t i = 0; i < games.size(); ++i) {
+        if (games[i].second == current && current != 0) {
+            scope = static_cast<int>(i) + 1;
+        }
+    }
+    Rebuild();
+}
+
+void QuickSettingsBridge::ShowGame(u64 program_id) {
+    scope = 0;
+    for (size_t i = 0; i < games.size(); ++i) {
+        if (games[i].second == program_id) {
+            scope = static_cast<int>(i) + 1;
+        }
+    }
+    category = Graphics;
+    level = Essential;
+    search.clear();
+    Rebuild();
+}
+
+void QuickSettingsBridge::Reload() {
+    Rebuild();
+}
+
+void QuickSettingsBridge::SetCategory(int value) {
+    category = std::clamp(value, 0, static_cast<int>(Shortcuts));
+    search.clear();
+    Rebuild();
+}
+
+void QuickSettingsBridge::SetLevel(int value) {
+    level = std::clamp(value, 0, 2);
+    Rebuild();
+}
+
+void QuickSettingsBridge::SetSearch(const QString& value) {
+    search = value;
+    Rebuild();
+}
+
+void QuickSettingsBridge::SetScope(int value) {
+    scope = std::clamp(value, 0, static_cast<int>(games.size()));
+    if (scope > 0 && category != Graphics) {
+        category = Graphics;
+    }
+    Rebuild();
+}
+
+QString QuickSettingsBridge::ValueText(const Settings::BasicSetting* setting,
+                                       const std::string& value) const {
+    if (setting->IsEnum()) {
+        if (const auto it = enumerations->find(setting->EnumIndex()); it != enumerations->end()) {
+            const u32 number = static_cast<u32>(std::strtoul(value.c_str(), nullptr, 10));
+            for (const auto& [item, text] : it->second) {
+                if (item == number) {
+                    return text;
+                }
+            }
+        }
+    }
+    if (setting->TypeId() == typeid(bool).name() || value == "true" || value == "false") {
+        return value == "true" ? tr("On") : tr("Off");
+    }
+    return QString::fromStdString(value);
+}
+
+void QuickSettingsBridge::Rebuild() {
+    const u64 game = ScopeGame();
+    const bool running = Running();
+    const QString query = search.trimmed();
+
+    // A game's own values: read with its settings loaded.
+    std::vector<std::pair<bool, std::string>> own(entries.size(), {false, {}});
+    if (game != 0 && hooks.with_game_settings && !running) {
+        hooks.with_game_settings(game, [&] {
+            for (size_t i = 0; i < entries.size(); ++i) {
+                Settings::BasicSetting* const setting = entries[i].setting;
+                if (setting->Switchable() && !setting->UsingGlobal()) {
+                    own[i] = {true, setting->ToString()};
+                }
+            }
+            return false;
+        });
+    }
+
+    rows.clear();
+    shown.clear();
+    for (size_t i = 0; i < entries.size(); ++i) {
+        const Entry& entry = entries[i];
+        Settings::BasicSetting* const setting = entry.setting;
+        if (game != 0 && (entry.global_only || !setting->Switchable())) {
+            continue;
+        }
+        // A game's own settings (oot_..., mkw_...) only on that game's page.
+        const std::string& key = setting->GetLabel();
+        if (game != 0 && ((key.starts_with("oot_") && game != OcarinaOfTime) ||
+                          (key.starts_with("mkw_") && game != Settings::MarioKartWorldProgramId))) {
+            continue;
+        }
+        const auto translation = translations->find(setting->Id());
+        const QString label = translation != translations->end()
+                                  ? Label(translation->second.first)
+                                  : QString::fromStdString(setting->GetLabel());
+        const QString description =
+            translation != translations->end() ? translation->second.second : QString{};
+        if (label.isEmpty()) {
+            continue;
+        }
+        if (!query.isEmpty()) {
+            if (!label.contains(query, Qt::CaseInsensitive) &&
+                !description.contains(query, Qt::CaseInsensitive)) {
+                continue;
+            }
+        } else if (entry.category != category || (category == Graphics && entry.level != level)) {
+            continue;
+        }
+
+        const std::string value = own[i].first ? own[i].second
+                                  : setting->Switchable() ? setting->ToStringGlobal()
+                                                          : setting->ToString();
+        QVariantMap row;
+        row[QStringLiteral("row")] = static_cast<int>(shown.size());
+        row[QStringLiteral("label")] = label;
+        // The first line under the name; all of it when the mouse rests on it.
+        const QString first = description.section(QChar(10), 0, 0).trimmed();
+        row[QStringLiteral("description")] = first;
+        row[QStringLiteral("details")] = description.trimmed() != first ? description.trimmed() : QString{};
+        row[QStringLiteral("overridden")] = own[i].first;
+        row[QStringLiteral("perGame")] = game != 0;
+        row[QStringLiteral("enabled")] =
+            (!running || setting->RuntimeModifiable()) && (game == 0 || !running);
+        if (setting->IsEnum()) {
+            QStringList options;
+            int current = 0;
+            if (const auto it = enumerations->find(setting->EnumIndex());
+                it != enumerations->end()) {
+                const u32 number = static_cast<u32>(std::strtoul(value.c_str(), nullptr, 10));
+                for (size_t j = 0; j < it->second.size(); ++j) {
+                    options.append(it->second[j].second);
+                    if (it->second[j].first == number) {
+                        current = static_cast<int>(j);
+                    }
+                }
+            }
+            if (options.isEmpty()) {
+                continue;
+            }
+            row[QStringLiteral("kind")] = QStringLiteral("enum");
+            row[QStringLiteral("options")] = options;
+            row[QStringLiteral("current")] = current;
+        } else if (value == "true" || value == "false") {
+            row[QStringLiteral("kind")] = QStringLiteral("bool");
+            row[QStringLiteral("current")] = value == "true";
+        } else if (setting->Ranged() && setting->IsIntegral()) {
+            row[QStringLiteral("kind")] = QStringLiteral("range");
+            row[QStringLiteral("current")] = std::atoi(value.c_str());
+            row[QStringLiteral("min")] = std::atoi(setting->MinVal().c_str());
+            row[QStringLiteral("max")] = std::atoi(setting->MaxVal().c_str());
+            row[QStringLiteral("percent")] =
+                (setting->Specialization() & Settings::Specialization::Percentage) != 0;
+        } else if (setting->IsIntegral()) {
+            row[QStringLiteral("kind")] = QStringLiteral("number");
+            row[QStringLiteral("current")] = std::atoi(value.c_str());
+        } else {
+            continue; // text and device lists stay in the classic dialog
+        }
+        rows.append(row);
+        shown.push_back(static_cast<int>(i));
+    }
+
+    // The preset the global values match (graphics essentials).
+    using namespace Settings;
+    const auto matches = [](ResolutionSetup r, NvidiaDlssQuality d, AntiAliasing a) {
+        return values.resolution_setup.GetValue(true) == r &&
+               values.nvidia_dlss_quality.GetValue(true) == d &&
+               values.anti_aliasing.GetValue(true) == a;
+    };
+    preset = matches(ResolutionSetup::Res2X, NvidiaDlssQuality::Quality, AntiAliasing::Smaa)  ? 0
+             : matches(ResolutionSetup::Res1X, NvidiaDlssQuality::Balanced, AntiAliasing::Fxaa) ? 1
+             : matches(ResolutionSetup::Res1X, NvidiaDlssQuality::Performance,
+                       AntiAliasing::None)                                                      ? 2
+                                                                                                : 3;
+    BuildRecommendations();
+    emit changed();
+}
+
+void QuickSettingsBridge::BuildRecommendations() {
+    const u64 game = ScopeGame();
+    std::vector<Recommendation> list;
+    auto& v = Settings::values;
+    using namespace Settings;
+    const QString card = QString::fromStdString(v.vulkan_device_name.GetValue(true));
+    const bool nvidia_rtx = card.contains(QStringLiteral("RTX"), Qt::CaseInsensitive);
+    const bool amd = card.contains(QStringLiteral("AMD"), Qt::CaseInsensitive) ||
+                     card.contains(QStringLiteral("Radeon"), Qt::CaseInsensitive);
+    if (game == MarioKartWorldProgramId) {
+        reco_title = tr("Recommended settings for Mario Kart World");
+        list = {
+            {&v.resolution_setup, Value(ResolutionSetup::Res1X), tr("The size the game is made for")},
+            {&v.gpu_accuracy, Value(GpuAccuracy::Low), tr("Faster, tested on this game")},
+            {&v.use_asynchronous_shaders, "true", tr("Fewer stutters the first time")},
+            {&v.astc_recompression, Value(AstcRecompression::Bc3), tr("The game fills video memory fast")},
+            {&v.vram_usage_mode, Value(VramUsageMode::Conservative), tr("Avoids running out of memory in a race")},
+            {&v.use_reactive_flushing, "false", tr("Less waiting for the processor")},
+            {&v.vsync_mode, Value(VSyncMode::FifoRelaxed), tr("No tearing, little delay")},
+            {&v.use_docked_mode, Value(ConsoleMode::Handheld), tr("Smaller picture, more FPS")},
+            {&v.scaling_filter, Value(ScalingFilter::ScaleForce), tr("More natural upscaling")},
+            {&v.anti_aliasing, Value(AntiAliasing::Fxaa), tr("Softer edges, cheap")},
+        };
+    } else if (game == OcarinaOfTime) {
+        // New (owner 2026-11-30): OoT had none.
+        reco_title = tr("Recommended settings for Ocarina of Time");
+        list.push_back({&v.use_asynchronous_shaders, "true", tr("Fewer stutters the first time")});
+        if (nvidia_rtx) {
+            list.push_back({&v.nvidia_dlss_quality, Value(NvidiaDlssQuality::Quality),
+                            tr("DLSS on your RTX card: sharp and fast")});
+        } else {
+            list.push_back({&v.oot_anti_aliasing, Value(OotAntiAliasing::Fsr3),
+                            tr("FSR 3.1 works on every card")});
+        }
+        if (amd) {
+            list.push_back({&v.occlusion_speedup, Value(OcclusionSpeedup::Full),
+                            tr("Faster on AMD Radeon cards")});
+        }
+    } else {
+        reco_title.clear();
+    }
+    // Keep the player's ticks while the list stays the same.
+    if (list.size() == recommendations.size()) {
+        for (size_t i = 0; i < list.size(); ++i) {
+            if (list[i].setting == recommendations[i].setting) {
+                list[i].picked = recommendations[i].picked;
+            }
+        }
+    }
+    recommendations = std::move(list);
+
+    // The values the game plays with now.
+    std::vector<std::string> current(recommendations.size());
+    if (game != 0 && hooks.with_game_settings && !Running()) {
+        hooks.with_game_settings(game, [&] {
+            for (size_t i = 0; i < recommendations.size(); ++i) {
+                current[i] = recommendations[i].setting->ToString();
+            }
+            return false;
+        });
+    }
+    reco.clear();
+    for (size_t i = 0; i < recommendations.size(); ++i) {
+        const Recommendation& item = recommendations[i];
+        const auto translation = translations->find(item.setting->Id());
+        QVariantMap row;
+        row[QStringLiteral("label")] =
+            translation != translations->end() ? Label(translation->second.first)
+                                               : QString::fromStdString(item.setting->GetLabel());
+        row[QStringLiteral("yours")] = ValueText(item.setting, current[i]);
+        row[QStringLiteral("recommended")] = ValueText(item.setting, item.value);
+        row[QStringLiteral("why")] = item.why;
+        row[QStringLiteral("picked")] = item.picked;
+        row[QStringLiteral("same")] = current[i] == item.value;
+        reco.append(row);
+    }
+}
+
+void QuickSettingsBridge::Write(Settings::BasicSetting* setting, const std::string& value,
+                                bool reset) {
+    const u64 game = ScopeGame();
+    if (game != 0) {
+        if (!hooks.with_game_settings || Running()) {
+            return;
+        }
+        hooks.with_game_settings(game, [&] {
+            if (reset) {
+                setting->SetGlobal(true);
+            } else {
+                setting->SetGlobal(false);
+                setting->LoadString(value);
+            }
+            return true;
+        });
+        return;
+    }
+    if (reset) {
+        return;
+    }
+    Settings::SetConfiguringGlobal(true);
+    setting->LoadString(value);
+    if (hooks.save) {
+        hooks.save();
+    }
+}
+
+void QuickSettingsBridge::setValue(int row, const QVariant& value) {
+    if (row < 0 || row >= static_cast<int>(shown.size())) {
+        return;
+    }
+    Settings::BasicSetting* const setting = entries[static_cast<size_t>(shown[row])].setting;
+    std::string text;
+    if (setting->IsEnum()) {
+        const auto it = enumerations->find(setting->EnumIndex());
+        const int index = value.toInt();
+        if (it == enumerations->end() || index < 0 ||
+            index >= static_cast<int>(it->second.size())) {
+            return;
+        }
+        text = std::to_string(it->second[static_cast<size_t>(index)].first);
+    } else if (value.typeId() == QMetaType::Bool) {
+        text = value.toBool() ? "true" : "false";
+    } else {
+        text = std::to_string(value.toInt());
+    }
+    LOG_INFO(Frontend, "Settings: {} = {}{}", setting->GetLabel(), text,
+             ScopeGame() != 0 ? " (this game)" : "");
+    Write(setting, text, false);
+    Rebuild();
+}
+
+void QuickSettingsBridge::resetToGlobal(int row) {
+    if (row < 0 || row >= static_cast<int>(shown.size())) {
+        return;
+    }
+    Write(entries[static_cast<size_t>(shown[row])].setting, {}, true);
+    Rebuild();
+}
+
+void QuickSettingsBridge::applyPreset(int index) {
+    if (index < 0 || index > 2 || ScopeGame() != 0 || Running()) {
+        return;
+    }
+    using namespace Settings;
+    static constexpr std::array<std::tuple<ResolutionSetup, NvidiaDlssQuality, AntiAliasing>, 3>
+        presets{{{ResolutionSetup::Res2X, NvidiaDlssQuality::Quality, AntiAliasing::Smaa},
+                 {ResolutionSetup::Res1X, NvidiaDlssQuality::Balanced, AntiAliasing::Fxaa},
+                 {ResolutionSetup::Res1X, NvidiaDlssQuality::Performance, AntiAliasing::None}}};
+    const auto& [resolution, dlss, aa] = presets[static_cast<size_t>(index)];
+    SetConfiguringGlobal(true);
+    values.resolution_setup.SetValue(resolution);
+    values.nvidia_dlss_quality.SetValue(dlss);
+    values.anti_aliasing.SetValue(aa);
+    LOG_INFO(Frontend, "Settings: graphics preset {} applied", index);
+    if (hooks.save) {
+        hooks.save();
+    }
+    Rebuild();
+}
+
+void QuickSettingsBridge::togglePick(int index) {
+    if (index >= 0 && index < static_cast<int>(recommendations.size())) {
+        recommendations[static_cast<size_t>(index)].picked =
+            !recommendations[static_cast<size_t>(index)].picked;
+        BuildRecommendations();
+        emit changed();
+    }
+}
+
+void QuickSettingsBridge::pickNone() {
+    for (Recommendation& item : recommendations) {
+        item.picked = false;
+    }
+    BuildRecommendations();
+    emit changed();
+}
+
+void QuickSettingsBridge::applyRecommended() {
+    const u64 game = ScopeGame();
+    if (game == 0 || !hooks.with_game_settings || Running()) {
+        return;
+    }
+    int applied = 0;
+    hooks.with_game_settings(game, [&] {
+        for (const Recommendation& item : recommendations) {
+            if (item.picked) {
+                item.setting->SetGlobal(false);
+                item.setting->LoadString(item.value);
+                ++applied;
+            }
+        }
+        if (game == Settings::MarioKartWorldProgramId) {
+            Settings::values.mkw_recommended.SetGlobal(false);
+            Settings::values.mkw_recommended.SetValue(true);
+        }
+        return true;
+    });
+    LOG_INFO(Frontend, "Settings: {} recommended settings applied to {:016X}", applied, game);
+    Rebuild();
+}
+
+void QuickSettingsBridge::openClassic() {
+    if (hooks.open_classic) {
+        hooks.open_classic();
+    }
+}
+
+void QuickSettingsBridge::goBack() {
+    if (hooks.back) {
+        hooks.back();
+    }
+}
+
+} // namespace FritchiiUi

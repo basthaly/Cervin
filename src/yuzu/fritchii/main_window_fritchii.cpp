@@ -15,6 +15,7 @@
 #include <QTimer>
 
 #include <fmt/format.h>
+#include "common/game_presets.h"
 #include "common/settings.h"
 #include "core/core.h"
 #include "qt_common/config/qt_config.h"
@@ -150,6 +151,7 @@ void MainWindow::SetUpFritchiiUi() {
                           ui->menu_Multiplayer, ui->menu_Help},
         // Cervin: the home page's quick settings read and write the game's own settings, as
         // OpenPerGameConfiguration does, while no game runs.
+        .save_settings = [this] { OnSaveConfig(); },
         .with_game_settings =
             [this](u64 program_id, const std::function<bool()>& change) {
                 if (emulation_running || QtCommon::system->IsPoweredOn() || program_id == 0) {
@@ -276,6 +278,24 @@ void MainWindow::SetUpFritchiiUi() {
             QTimer::singleShot(800, this, [this, file] {
                 fritchii_quick_menu->SavePreview(geometry(), file);
                 QTimer::singleShot(2000, this, &QWidget::close);
+            });
+        });
+    }
+    // Cervin test hook: CERVIN_TEST_QUICK_SETTINGS=<file.png>: the Qt Quick Settings (global, then
+    // for Mario Kart World as <file>-game.png) and quits.
+    if (const char* shot = std::getenv("CERVIN_TEST_QUICK_SETTINGS"); shot && shot[0] != 0) {
+        const QString file = QString::fromLocal8Bit(shot);
+        QTimer::singleShot(8000, this, [this, file] {
+            resize(1440, 900);
+            fritchii_home->OpenSettingsPage();
+            QTimer::singleShot(1500, this, [this, file] {
+                grab().save(file);
+                fritchii_home->OpenSettingsPage(Settings::MarioKartWorldProgramId);
+                QTimer::singleShot(1500, this, [this, file] {
+                    grab().save(QString(file).replace(QStringLiteral(".png"),
+                                                      QStringLiteral("-game.png")));
+                    close();
+                });
             });
         });
     }

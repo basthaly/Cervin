@@ -58,6 +58,10 @@ struct HomeHooks {
     /// Cervin: runs `change` with the game's own settings (its per-game config) loaded into
     /// Settings::values, and saves them when it returns true. Does nothing while a game runs.
     std::function<void(u64 program_id, const std::function<bool()>& change)> with_game_settings;
+    /// Cervin: writes the global settings to disk (and applies them), for the Qt Quick Settings.
+    std::function<void()> save_settings;
+    /// Set by Home itself: the Qt Quick Settings for a game (empty: the classic dialog).
+    std::function<void(u64 program_id)> open_game_settings_page;
 };
 
 /// The main screen: a left icon rail (Library, Settings, Help, and the classic menus behind a
@@ -75,6 +79,10 @@ public:
     void OnEmulationStarting();
     /// The library's game with that program ID (as last listed), for the in-game menu.
     [[nodiscard]] std::optional<HomeGame> FindGame(u64 program_id) const;
+    /// The Qt Quick Settings (global, or for that game); the classic dialog without them.
+    void OpenSettingsPage(u64 program_id = 0) {
+        ShowSettingsView(program_id);
+    }
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -97,6 +105,8 @@ private:
     /// The game's own page (Cervin 2026-11-29); ShowHomeView goes back to the covers.
     void OpenGame(const QString& path);
     void ShowHomeView();
+    /// Settings in Qt Quick (Cervin 2026-11-30), global or for `program_id`.
+    void ShowSettingsView(u64 program_id = 0);
     [[nodiscard]] QString GameMeta(const HomeGame& game) const;
     /// The game list's menu for a game (and Play, Delete Shader Cache), at `at`.
     void GameMenu(const QString& path, const QPoint& at);
@@ -122,6 +132,8 @@ private:
     class QuickHomeBridge* quick = nullptr; ///< the Qt Quick home screen, when it loaded
     class QuickGameBridge* quick_game = nullptr; ///< the Qt Quick game page, when it loaded
     QWidget* game_view = nullptr;
+    class QuickSettingsBridge* quick_settings = nullptr;
+    QWidget* settings_view = nullptr;
     QToolButton* library_button = nullptr;
     QWidget* grid_box = nullptr;      ///< The game cards
     QGridLayout* grid = nullptr;

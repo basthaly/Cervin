@@ -8640,12 +8640,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <context>
         <name>FritchiiUi::Home</name>
         <message>
-            <location filename="../../src/yuzu/fritchii/home.cpp" line="+606" />
+            <location filename="../../src/yuzu/fritchii/home.cpp" line="+640" />
             <source>Library</source>
             <translation>Bibliothèque</translation>
         </message>
         <message>
-            <location line="-250" />
+            <location line="-283" />
             <source>Settings</source>
             <translation>Paramètres</translation>
         </message>
@@ -8655,7 +8655,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Accueil</translation>
         </message>
         <message>
-            <location line="+10" />
+            <location line="+16" />
             <source>Multiplayer</source>
             <translation>Multijoueur</translation>
         </message>
@@ -8670,26 +8670,26 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Menu</translation>
         </message>
         <message>
-            <location line="+166" />
+            <location line="+193" />
             <location line="+302" />
-            <location line="+149" />
+            <location line="+170" />
             <source>Delete Shader Cache...</source>
             <translation>Supprimer le cache des shaders...</translation>
         </message>
         <message>
-            <location line="-494" />
+            <location line="-515" />
             <source>Saves</source>
             <translation>Sauvegardes</translation>
         </message>
         <message>
             <location line="+71" />
             <location line="+267" />
-            <location line="+149" />
+            <location line="+170" />
             <source>Play</source>
             <translation>Jouer</translation>
         </message>
         <message>
-            <location line="-496" />
+            <location line="-517" />
             <source>Search a game</source>
             <translation>Chercher un jeu</translation>
         </message>
@@ -8816,7 +8816,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Dernière partie %1</translation>
         </message>
         <message>
-            <location line="+69" />
+            <location line="+90" />
             <source>No favourites yet: right click a game in the detailed list to add it.</source>
             <translation>Pas encore de favoris : fais un clic droit sur un jeu dans la liste détaillée pour l'ajouter.</translation>
         </message>
@@ -8941,8 +8941,8 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <translation>Sans limite (accéléré)</translation>
         </message>
         <message>
-            <location line="-265" />
-            <location line="+288" />
+            <location line="-286" />
+            <location line="+309" />
             <source>As in Settings</source>
             <translation>Comme les Paramètres</translation>
         </message>
@@ -9226,6 +9226,160 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <location line="+1" />
             <source>%1 %</source>
             <translation>%1 %</translation>
+        </message>
+    </context>
+    <context>
+        <name>FritchiiUi::QuickSettingsBridge</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/quick_settings_page.cpp" line="+146" />
+            <source>Graphics</source>
+            <translation>Graphismes</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Audio</source>
+            <translation>Son</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>System and profiles</source>
+            <translation>Système et profils</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>General</source>
+            <translation>Général</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Controls</source>
+            <translation>Manettes</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Network</source>
+            <translation>Réseau</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Folders and games</source>
+            <translation>Dossiers et jeux</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Interface</source>
+            <translation>Interface</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Shortcuts</source>
+            <translation>Raccourcis</translation>
+        </message>
+        <message>
+            <location line="+4" />
+            <source>Global · all games</source>
+            <translation>Global · tous les jeux</translation>
+        </message>
+        <message>
+            <location line="+17" />
+            <source>Essentials</source>
+            <translation>Essentiels</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Advanced</source>
+            <translation>Avancé</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Expert</source>
+            <translation>Expert</translation>
+        </message>
+        <message>
+            <location line="+83" />
+            <source>On</source>
+            <translation>Activé</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Off</source>
+            <translation>Désactivé</translation>
+        </message>
+        <message>
+            <location line="+129" />
+            <source>Recommended settings for Mario Kart World</source>
+            <translation>Réglages recommandés pour Mario Kart World</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>The size the game is made for</source>
+            <translation>La taille prévue par le jeu</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Faster, tested on this game</source>
+            <translation>Plus rapide, testé sur ce jeu</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <location line="+12" />
+            <source>Fewer stutters the first time</source>
+            <translation>Moins de saccades la première fois</translation>
+        </message>
+        <message>
+            <location line="-11" />
+            <source>The game fills video memory fast</source>
+            <translation>Le jeu remplit vite la mémoire vidéo</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Avoids running out of memory in a race</source>
+            <translation>Évite les manques de mémoire en course</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Less waiting for the processor</source>
+            <translation>Moins d'attentes du processeur</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>No tearing, little delay</source>
+            <translation>Pas de déchirure, peu de délai</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Smaller picture, more FPS</source>
+            <translation>Image plus petite, plus de FPS</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>More natural upscaling</source>
+            <translation>Plus naturel pour agrandir</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Softer edges, cheap</source>
+            <translation>Bords plus doux, peu coûteux</translation>
+        </message>
+        <message>
+            <location line="+4" />
+            <source>Recommended settings for Ocarina of Time</source>
+            <translation>Réglages recommandés pour Ocarina of Time</translation>
+        </message>
+        <message>
+            <location line="+4" />
+            <source>DLSS on your RTX card: sharp and fast</source>
+            <translation>Le DLSS sur ta carte RTX : net et rapide</translation>
+        </message>
+        <message>
+            <location line="+3" />
+            <source>FSR 3.1 works on every card</source>
+            <translation>Le FSR 3.1 marche sur toutes les cartes</translation>
+        </message>
+        <message>
+            <location line="+4" />
+            <source>Faster on AMD Radeon cards</source>
+            <translation>Plus rapide sur les cartes AMD Radeon</translation>
         </message>
     </context>
     <context>
@@ -12444,7 +12598,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <translation>Null</translation>
         </message>
         <message>
-            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+48" />
+            <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+49" />
             <source>Delete Shader Cache</source>
             <translation>Supprimer le cache des shaders</translation>
         </message>
@@ -12474,7 +12628,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
             <translation>Supprimer</translation>
         </message>
         <message>
-            <location line="+160" />
+            <location line="+161" />
             <source>the game</source>
             <translation>le jeu</translation>
         </message>
@@ -17740,6 +17894,175 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
             <location line="+1" />
             <source>Can make some games look better and run more evenly.</source>
             <translation>Peut améliorer le rendu de certains jeux et les rendre plus réguliers.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingRow</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/qml/SettingRow.qml" line="+54" />
+            <source>Own to this game</source>
+            <translation>Propre à ce jeu</translation>
+        </message>
+        <message>
+            <location line="+15" />
+            <source>As global</source>
+            <translation>Comme Global</translation>
+        </message>
+    </context>
+    <context>
+        <name>SettingsView</name>
+        <message>
+            <location filename="../../src/yuzu/fritchii/qml/SettingsView.qml" line="+34" />
+            <source>Settings</source>
+            <translation>Paramètres</translation>
+        </message>
+        <message>
+            <location line="+11" />
+            <source>Search a setting</source>
+            <translation>Chercher un réglage</translation>
+        </message>
+        <message>
+            <location line="+66" />
+            <source>Classic window</source>
+            <translation>Fenêtre classique</translation>
+        </message>
+        <message>
+            <location line="+30" />
+            <source>Results</source>
+            <translation>Résultats</translation>
+        </message>
+        <message>
+            <location line="+8" />
+            <source>A game is running: some settings wait until it stops.</source>
+            <translation>Un jeu est en cours : certains réglages attendent qu'il s'arrête.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>For every game. Each game can change what it wants on its page. Changes apply right away.</source>
+            <translation>Pour tous les jeux. Chaque jeu peut changer ce qu'il veut sur sa fiche. Les changements s'appliquent tout de suite.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Only for %1. Everything else follows the global settings.</source>
+            <translation>Seulement pour %1. Le reste suit les réglages globaux.</translation>
+        </message>
+        <message>
+            <location line="+9" />
+            <source>Settings for</source>
+            <translation>Paramètres pour</translation>
+        </message>
+        <message>
+            <location line="+30" />
+            <source>This page has tools of its own (lists, buttons to press, folders): it opens in the classic Settings window for now.</source>
+            <translation>Cette page a ses propres outils (listes, boutons, dossiers) : elle s'ouvre pour l'instant dans la fenêtre classique des Paramètres.</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Open</source>
+            <translation>Ouvrir</translation>
+        </message>
+        <message>
+            <location line="+117" />
+            <source>Tested by Cervin. Keep the ones you want: untick the others.</source>
+            <translation>Testés par Cervin. Garde ceux que tu veux : décoche les autres.</translation>
+        </message>
+        <message>
+            <location line="+7" />
+            <source>Hide</source>
+            <translation>Masquer</translation>
+        </message>
+        <message numerus="yes">
+            <location line="+0" />
+            <source>See the %n setting(s)</source>
+            <translation>
+                <numerusform>Voir le réglage</numerusform>
+                <numerusform>Voir les %n réglages</numerusform>
+            </translation>
+        </message>
+        <message>
+            <location line="+13" />
+            <source>Setting</source>
+            <translation>Réglage</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Yours</source>
+            <translation>Le tien</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Recommended</source>
+            <translation>Recommandé</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Why</source>
+            <translation>Pourquoi</translation>
+        </message>
+        <message>
+            <location line="+35" />
+            <source>already set</source>
+            <translation>déjà réglé</translation>
+        </message>
+        <message>
+            <location line="+17" />
+            <source>Unticked settings stay as they are.</source>
+            <translation>Les réglages non cochés restent comme ils sont.</translation>
+        </message>
+        <message>
+            <location line="+5" />
+            <source>Untick all</source>
+            <translation>Tout décocher</translation>
+        </message>
+        <message>
+            <location line="+2" />
+            <source>Apply the selection (%1)</source>
+            <translation>Appliquer la sélection (%1)</translation>
+        </message>
+        <message>
+            <location line="+15" />
+            <source>Quality</source>
+            <translation>Qualité</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>The best picture, for big cards.</source>
+            <translation>La plus belle image, pour les grosses cartes.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Balanced</source>
+            <translation>Équilibré</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Like the console, smooth and sharp.</source>
+            <translation>Comme la console, fluide et net.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Performance</source>
+            <translation>Performance</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Frame rate first.</source>
+            <translation>Les images par seconde avant tout.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Custom</source>
+            <translation>Personnalisé</translation>
+        </message>
+        <message>
+            <location line="+0" />
+            <source>Your own settings, below.</source>
+            <translation>Tes propres réglages, ci-dessous.</translation>
+        </message>
+        <message>
+            <location line="+141" />
+            <source>No setting matches.</source>
+            <translation>Aucun réglage ne correspond.</translation>
         </message>
     </context>
     <context>
