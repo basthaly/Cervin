@@ -13,6 +13,7 @@
 #include <QBoxLayout>
 #include <QCheckBox>
 #include <QDialog>
+#include <QDialogButtonBox>
 #include <QFrame>
 #include <QItemSelectionModel>
 #include <QLabel>
@@ -33,6 +34,7 @@
 #include "core/core.h"
 #include "core/hle/service/acc/profile_manager.h"
 #include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/quick_form.h"
 #include "yuzu/fritchii/quick_room.h"
 #include "yuzu/fritchii/quick_rooms.h"
 
@@ -566,6 +568,33 @@ void StyleHostPage(QDialog* host) {
     if (auto* const label = host->findChild<QLabel*>(QStringLiteral("label_6"))) {
         label->setText(QObject::tr("Nickname"));
     }
+    // Cervin (owner 2026-11-30): the form in Qt Quick, over the classic widgets.
+    auto* const form = new QuickFormBridge(
+        host, QObject::tr("Your friends find a public room in the room list; an unlisted one, "
+                          "with your address and port."));
+    const auto widget = [host](const char* name) {
+        return host->findChild<QWidget*>(QString::fromLatin1(name));
+    };
+    form->AddField(QStringLiteral("room_name"), QObject::tr("Room name"), widget("room_name"));
+    form->AddField(QStringLiteral("username"), QObject::tr("Nickname"), widget("username"));
+    form->AddField(QStringLiteral("game_list"), QObject::tr("Game"), widget("game_list"));
+    form->AddField(QStringLiteral("host_type"), QObject::tr("Visibility"), widget("host_type"));
+    if (auto* const password = host->findChild<QLineEdit*>(QStringLiteral("password"))) {
+        password->setPlaceholderText({}); // said under the field instead
+    }
+    form->AddField(QStringLiteral("password"), QObject::tr("Password"), widget("password"),
+                   QObject::tr("Leave blank for a room open to everyone."));
+    form->AddField(QStringLiteral("port"), QObject::tr("Port"), widget("port"));
+    form->AddField(QStringLiteral("max_player"), QObject::tr("Players at most"),
+                   widget("max_player"));
+    form->AddField(QStringLiteral("room_description"), QObject::tr("Description"),
+                   widget("room_description"), {}, true);
+    form->AddField(QStringLiteral("load_ban_list"), {}, widget("load_ban_list"), {}, true);
+    form->AddAction(QStringLiteral("host"),
+                    host->findChild<QAbstractButton*>(QStringLiteral("host")), true);
+    if (!form->Install()) {
+        delete form;
+    }
 }
 
 void StyleDirectConnectPage(QDialog* page) {
@@ -573,6 +602,44 @@ void StyleDirectConnectPage(QDialog* page) {
     if (auto* const button = page->findChild<QPushButton*>(QStringLiteral("connect"))) {
         button->setProperty("cervinPrimary", true);
         button->setCursor(Qt::PointingHandCursor);
+    }
+    auto* const form = new QuickFormBridge(
+        page, QObject::tr("Join a room with the address and port its host gave you."));
+    const auto widget = [page](const char* name) {
+        return page->findChild<QWidget*>(QString::fromLatin1(name));
+    };
+    form->AddField(QStringLiteral("ip"), QObject::tr("Address"), widget("ip"));
+    form->AddField(QStringLiteral("port"), QObject::tr("Port"), widget("port"));
+    form->AddField(QStringLiteral("nickname"), QObject::tr("Nickname"), widget("nickname"));
+    form->AddField(QStringLiteral("password"), QObject::tr("Password"), widget("password"),
+                   QObject::tr("Only if the room has one."));
+    form->AddAction(QStringLiteral("connect"),
+                    page->findChild<QAbstractButton*>(QStringLiteral("connect")), true);
+    if (!form->Install()) {
+        delete form;
+    }
+}
+
+void StyleModerationPage(QDialog* page) {
+    SetPageHeading(page, QObject::tr("Moderation"));
+    auto* const form = new QuickFormBridge(
+        page, QObject::tr("The nicknames and addresses banned from your room. Pick one to let it "
+                          "back in."));
+    form->AddField(QStringLiteral("ban_list_view"), {},
+                   page->findChild<QWidget*>(QStringLiteral("ban_list_view")),
+                   QObject::tr("Nobody is banned."), true);
+    form->AddAction(QStringLiteral("refresh"),
+                    page->findChild<QAbstractButton*>(QStringLiteral("refresh")));
+    form->AddAction(QStringLiteral("unban"),
+                    page->findChild<QAbstractButton*>(QStringLiteral("unban")), true);
+    if (auto* const buttons = page->findChild<QDialogButtonBox*>(QStringLiteral("buttonBox"))) {
+        if (QPushButton* const done = buttons->button(QDialogButtonBox::Ok)) {
+            done->setText(QObject::tr("Done"));
+            form->AddAction(QStringLiteral("done"), done);
+        }
+    }
+    if (!form->Install()) {
+        delete form;
     }
 }
 

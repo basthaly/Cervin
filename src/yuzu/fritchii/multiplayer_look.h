@@ -36,6 +36,8 @@ void UpdateRoomPage(QDialog* room, const QString& name, const QString& game, int
 void StyleLobbyPage(QDialog* lobby);
 void StyleHostPage(QDialog* host);
 void StyleDirectConnectPage(QDialog* page);
+/// Cervin (owner 2026-11-30): the room's ban list as a page, in Qt Quick.
+void StyleModerationPage(QDialog* page);
 
 /// A chat line: the name in the player's colour, the time in grey, the message under them (a
 /// tinted line when it mentions the player). Plain text in, HTML out.

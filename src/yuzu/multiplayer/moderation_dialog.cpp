@@ -8,6 +8,8 @@
 #include "network/network.h"
 #include "network/room_member.h"
 #include "ui_moderation_dialog.h"
+#include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/multiplayer_look.h"
 #include "yuzu/multiplayer/moderation_dialog.h"
 
 namespace Column {
@@ -53,6 +55,10 @@ ModerationDialog::ModerationDialog(QWidget* parent)
         SendUnbanRequest(model->item(index.row(), 0)->text());
     });
     connect(ui->ban_list_view, &QTreeView::clicked, [this] { ui->unban->setEnabled(true); });
+
+    if (FritchiiUi::Enabled()) {
+        FritchiiUi::StyleModerationPage(this);
+    }
 }
 
 ModerationDialog::~ModerationDialog() {

@@ -49,7 +49,13 @@ ClientRoomWindow::ClientRoomWindow(QWidget* parent)
     ui->disconnect->setAutoDefault(false);
     connect(ui->moderation, &QPushButton::clicked, [this] {
         ModerationDialog dialog(this);
-        dialog.exec();
+        // Cervin: a page of the main window, not a small window of its own; over a game (this
+        // room page is then a window of its own, above the game's) a window still.
+        if (isWindow()) {
+            dialog.exec();
+        } else {
+            FritchiiUi::ExecInMainWindow(&dialog, "network");
+        }
     });
     ui->moderation->setDefault(false);
     ui->moderation->setAutoDefault(false);

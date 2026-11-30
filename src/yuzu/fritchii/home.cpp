@@ -434,7 +434,18 @@ QWidget* Home::MakePage() {
     page = new QWidget;
     page->setObjectName(QStringLiteral("CervinPages"));
     page_stack = new QStackedLayout(page);
-    connect(page_stack, &QStackedLayout::currentChanged, this, [this] { SyncRail(); });
+    connect(page_stack, &QStackedLayout::currentChanged, this, [this] {
+        SyncRail();
+        // Cervin: a player's controls page left for another page closes (unsaved), so its
+        // controller does not stay in configuration mode behind the library or a game.
+        if (settings_sub != nullptr && page_stack->currentWidget() != settings_sub) {
+            QTimer::singleShot(0, this, [this] {
+                if (settings_sub != nullptr && page_stack->currentWidget() != settings_sub) {
+                    CloseSettingsSubPage();
+                }
+            });
+        }
+    });
     page_stack->setContentsMargins(0, 0, 0, 0);
     // Cervin (owner 2026-11-30): the home screen in Qt Quick (qml/HomeView.qml); the widget one
     // below stays for CERVIN_WIDGET_HOME=1 and in case the view can't load.
@@ -508,7 +519,17 @@ QWidget* Home::MakePage() {
                           .back = [this] { ShowHomeView(); },
                           .add_folder = hooks.add_folder,
                           .games_changed = hooks.games_changed,
-                          .open_controls = hooks.open_controls,
+                          .open_controls =
+                              [this](int player) {
+                                  if (!hooks.controls_page) {
+                                      hooks.open_controls(player);
+                                      return;
+                                  }
+                                  if (QWidget* const sub = hooks.controls_page(
+                                          player, [this] { CloseSettingsSubPage(); })) {
+                                      ShowSettingsSubPage(sub);
+                                  }
+                              },
                           .hotkeys_changed = hooks.hotkeys_changed,
                           .language_changed = hooks.language_changed,
                           .hotkeys = hooks.hotkeys,
@@ -1006,10 +1027,36 @@ void Home::ShowSettingsView(u64 program_id) {
     page_stack->setCurrentWidget(settings_view);
 }
 
+void Home::ShowSettingsSubPage(QWidget* sub) {
+    CloseSettingsSubPage();
+    settings_sub = sub;
+    page_stack->addWidget(sub);
+    page_stack->setCurrentWidget(sub);
+    SyncRail();
+}
+
+void Home::CloseSettingsSubPage() {
+    if (settings_sub == nullptr) {
+        return;
+    }
+    QWidget* const sub = std::exchange(settings_sub, nullptr);
+    const bool shown = page_stack->currentWidget() == sub;
+    page_stack->removeWidget(sub);
+    sub->hide();
+    sub->deleteLater();
+    if (shown && settings_view != nullptr) {
+        page_stack->setCurrentWidget(settings_view);
+    }
+    SyncRail();
+}
+
 void Home::SyncRail() {
     // Cervin (owner 2026-11-30): the rail lights the page shown, Settings included.
     const bool on_settings = settings_view != nullptr && page_stack != nullptr &&
-                             page_stack->currentWidget() == settings_view && !list_mode;
+                             (page_stack->currentWidget() == settings_view ||
+                              (settings_sub != nullptr &&
+                               page_stack->currentWidget() == settings_sub)) &&
+                             !list_mode;
     // Checked before not checkable: a button made uncheckable drops "checked" without a signal,
     // and the Qt Quick rail follows the signal.
     if (on_settings) {
@@ -1287,6 +1334,8 @@ void Home::Restore() {
 
 void Home::OnEmulationStarting() {
     QTimer::singleShot(5000, this, &Home::RecordRunningGame);
+    CloseSettingsSubPage(); // a controller left in configuration mode would not play
+
     if (quick != nullptr && UISettings::values.show_status_bar.GetValue()) {
         window->statusBar()->show();
     }

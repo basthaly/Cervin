@@ -8382,6 +8382,41 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         </message>
     </context>
     <context>
+        <name>FritchiiUi::ControllerPage</name>
+        <message>
+            <source>Settings</source>
+            <translation>Paramètres</translation>
+        </message>
+        <message>
+            <source>Player %1</source>
+            <translation>Joueur %1</translation>
+        </message>
+        <message>
+            <source>Choose the controller, then click a button below and press the one you want.</source>
+            <translation>Choisis la manette, puis clique sur un bouton ci-dessous et appuie sur celui que tu veux.</translation>
+        </message>
+        <message>
+            <source>Connected</source>
+            <translation>Connectée</translation>
+        </message>
+        <message>
+            <source>Defaults</source>
+            <translation>Par défaut</translation>
+        </message>
+        <message>
+            <source>Clear all</source>
+            <translation>Tout effacer</translation>
+        </message>
+        <message>
+            <source>Cancel</source>
+            <translation>Annuler</translation>
+        </message>
+        <message>
+            <source>Save</source>
+            <translation>Enregistrer</translation>
+        </message>
+    </context>
+    <context>
         <name>FritchiiUi::GameControls</name>
         <message>
             <location filename="../../src/yuzu/fritchii/game_controls.cpp" line="+41" />
@@ -14464,6 +14499,66 @@ p, li { white-space: pre-wrap; }
     </context>
     <context>
         <name>QObject</name>
+        <message>
+            <source>Your friends find a public room in the room list; an unlisted one, with your address and port.</source>
+            <translation>Tes amis trouvent un salon public dans la liste des salons ; un salon non listé, avec ton adresse et ton port.</translation>
+        </message>
+        <message>
+            <source>Room name</source>
+            <translation>Nom du salon</translation>
+        </message>
+        <message>
+            <source>Visibility</source>
+            <translation>Visibilité</translation>
+        </message>
+        <message>
+            <source>Password</source>
+            <translation>Mot de passe</translation>
+        </message>
+        <message>
+            <source>Leave blank for a room open to everyone.</source>
+            <translation>Laisse vide pour un salon ouvert à tous.</translation>
+        </message>
+        <message>
+            <source>Port</source>
+            <translation>Port</translation>
+        </message>
+        <message>
+            <source>Players at most</source>
+            <translation>Joueurs au maximum</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>Description</translation>
+        </message>
+        <message>
+            <source>Join a room with the address and port its host gave you.</source>
+            <translation>Rejoins un salon avec l&apos;adresse et le port que son hôte t&apos;a donnés.</translation>
+        </message>
+        <message>
+            <source>Address</source>
+            <translation>Adresse</translation>
+        </message>
+        <message>
+            <source>Only if the room has one.</source>
+            <translation>Seulement si le salon en a un.</translation>
+        </message>
+        <message>
+            <source>Moderation</source>
+            <translation>Modération</translation>
+        </message>
+        <message>
+            <source>The nicknames and addresses banned from your room. Pick one to let it back in.</source>
+            <translation>Les pseudos et adresses bannis de ton salon. Choisis-en un pour le laisser revenir.</translation>
+        </message>
+        <message>
+            <source>Nobody is banned.</source>
+            <translation>Personne n&apos;est banni.</translation>
+        </message>
+        <message>
+            <source>Done</source>
+            <translation>Terminé</translation>
+        </message>
         <message>
             <location filename="../../src/yuzu/user_data_migration.cpp" line="+72" />
             <source>Recover unfinished import</source>

@@ -24,6 +24,8 @@
 #include "ui_main.h"
 #include "yuzu/fritchii/fritchii_ui.h"
 #include "yuzu/bootmanager.h"
+#include "yuzu/debugger/controller.h"
+#include "yuzu/fritchii/controller_page.h"
 #include "yuzu/fritchii/game_controls.h"
 #include "yuzu/fritchii/quick_home.h"
 #include "yuzu/fritchii/quick_room.h"
@@ -171,6 +173,20 @@ void MainWindow::SetUpFritchiiUi() {
                 OnSaveConfig();
             },
         .open_controls = [this](int player) { OnConfigureControls(player); },
+        // Cervin (owner 2026-11-30): a player's controls as a page inside Settings, not the
+        // classic Settings window.
+        .controls_page =
+            [this](int player, std::function<void()> close) -> QWidget* {
+                return new FritchiiUi::ControllerPage(
+                    nullptr, player, input_subsystem.get(), QtCommon::system->HIDCore(),
+                    QtCommon::system->IsPoweredOn(),
+                    [this] {
+                        config->SaveAllValues();
+                        controller_dialog->refreshConfiguration();
+                        UpdateStatusButtons();
+                    },
+                    std::move(close));
+            },
         .hotkeys_changed =
             [this] {
                 hotkey_registry.SaveHotkeys();
@@ -294,6 +310,23 @@ void MainWindow::SetUpFritchiiUi() {
                 delay += 3500;
             }
             QTimer::singleShot(delay + 500, this, &QWidget::close);
+        });
+    }
+    // Cervin test hook: CERVIN_TEST_CONTROLLER_PAGE=<file.png> saves player 1's controls page
+    // (as Settings shows it, closed unsaved) and quits.
+    if (const char* shot = std::getenv("CERVIN_TEST_CONTROLLER_PAGE"); shot && shot[0] != 0) {
+        const QString file = QString::fromLocal8Bit(shot);
+        QTimer::singleShot(5000, this, [this, file] {
+            auto* const page = new FritchiiUi::ControllerPage(
+                nullptr, 0, input_subsystem.get(), QtCommon::system->HIDCore(), false, {}, {});
+            page->setAttribute(Qt::WA_DontShowOnScreen);
+            page->resize(1280, 860);
+            page->show();
+            QTimer::singleShot(1500, this, [this, page, file] {
+                page->grab().save(file);
+                delete page;
+                close();
+            });
         });
     }
     // Cervin test hook: CERVIN_TEST_QUICK_MENU=<file.png> saves the in-game menu (no game) and

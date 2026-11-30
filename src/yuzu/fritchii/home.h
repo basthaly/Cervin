@@ -65,6 +65,9 @@ struct HomeHooks {
     /// Cervin (2026-11-30), for the Qt Quick Settings pages that were classic.
     std::function<void()> games_changed;            ///< the game folders changed: scan again
     std::function<void(int player)> open_controls;  ///< the classic Controls page, on a player
+    /// Cervin (owner 2026-11-30): one player's controls as a page inside Settings; close goes
+    /// back to Settings. Empty: open_controls.
+    std::function<QWidget*(int player, std::function<void()> close)> controls_page;
     std::function<void()> hotkeys_changed;          ///< save and apply the shortcuts
     std::function<void(const QString& locale)> language_changed;
     HotkeyRegistry* hotkeys = nullptr;
@@ -116,6 +119,9 @@ private:
     void SyncRail();
     /// Settings in Qt Quick (Cervin 2026-11-30), global or for `program_id`.
     void ShowSettingsView(u64 program_id = 0);
+    /// A page opened from Settings (a player's controls), in place of Settings until it closes.
+    void ShowSettingsSubPage(QWidget* sub);
+    void CloseSettingsSubPage();
     [[nodiscard]] QString GameMeta(const HomeGame& game) const;
     /// The game list's menu for a game (and Play, Delete Shader Cache), at `at`.
     void GameMenu(const QString& path, const QPoint& at);
@@ -143,6 +149,7 @@ private:
     QWidget* game_view = nullptr;
     class QuickSettingsBridge* quick_settings = nullptr;
     QWidget* settings_view = nullptr;
+    QWidget* settings_sub = nullptr; ///< ShowSettingsSubPage's page, while it shows
     QToolButton* library_button = nullptr;
     QToolButton* settings_button = nullptr;
     class QuickMenuPopup* game_popup = nullptr; ///< a cover's right-click menu
