@@ -481,8 +481,13 @@ void PresentManager::PresentThread(std::stop_token token) {
                 static u32 frames_seen = 0;
                 static u32 frames_made = 0;
                 ++frames_seen;
-                if (frame_gen->Submit(*frame, swapchain.GetImageFormat(), generate,
-                                      scheduler.submit_mutex)) {
+                // No hold: the game is behind (the GPU is the limit). No work of ours on the GPU
+                // then, not even the copy of this frame (owner test 2026-11-30: Cervin Off ran
+                // the race at 42 fps, this at 38 with a 6 fps stretch).
+                if (!deferred_hold) {
+                    frame_gen->Reset();
+                } else if (frame_gen->Submit(*frame, swapchain.GetImageFormat(), generate,
+                                             scheduler.submit_mutex)) {
                     ++frames_made;
                     const std::optional<DeferredHold> hold = std::exchange(deferred_hold, std::nullopt);
                     CopyToSwapchain(&frame_gen->Output());

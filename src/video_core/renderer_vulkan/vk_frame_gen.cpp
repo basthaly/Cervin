@@ -337,16 +337,21 @@ void FrameGen::UpdateSets(const Frame& frame) {
 }
 
 bool FrameGen::Submit(Frame& frame, VkFormat image_format, bool generate, std::mutex& submit_mutex) {
-    // The previous submission read the sets and wrote the images: done before they change.
-    done.Wait();
+    // Never wait on the GPU here (owner test 2026-11-30: waiting for our last work, which waits
+    // for the previous game frame, held the present thread whenever the GPU was behind, and
+    // Mario Kart World fell to 6 fps). Still busy: nothing this frame, and no previous frame.
+    if (done.GetStatus() != VK_SUCCESS ||
+        (generate && output.present_done.GetStatus() != VK_SUCCESS)) {
+        has_previous = false;
+        return false;
+    }
     done.Reset();
     if (frame.width != width || frame.height != height || image_format != format) {
         Resize(frame.width, frame.height, image_format);
     }
     generate = generate && has_previous;
     if (generate) {
-        // The last generated frame is copied to the screen before it is drawn again.
-        output.present_done.Wait();
+        // The last generated frame has been copied to the screen (checked above).
         output.present_done.Reset();
     }
     UpdateSets(frame);
