@@ -121,21 +121,8 @@ void MainWindow::SetUpFritchiiUi() {
         }
     }
     multiplayer_state->GetStatusText()->hide();
-    FritchiiUi::GraphicsHooks graphics{
-        .refresh =
-            [this] {
-                UpdateStatusButtons();
-#ifdef HAS_RESHADE
-                UpdatePostShaderText();
-#endif
-            },
-        .renderer_locked = [this] { return !renderer_status_button->isEnabled(); },
-        .open_settings = [this] { OnConfigure(); },
-#ifdef HAS_RESHADE
-        .open_effects = [this] { OnPostProcessingShaders(); },
-#endif
-    };
-    statusBar()->insertPermanentWidget(0, FritchiiUi::MakeGraphicsButton(this, graphics));
+    // Cervin (owner 2026-11-30): no GRAPHICS button in the status bar ("it's no use"): the
+    // same choices are in Settings > Graphics.
     // Cervin (owner 2026-11-30): the status bar drawn in Qt Quick over the classic widgets.
     if (!qEnvironmentVariableIsSet("CERVIN_WIDGET_HOME")) {
         FritchiiUi::QuickStatusBar::Install(statusBar());

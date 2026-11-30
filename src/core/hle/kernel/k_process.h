@@ -121,6 +121,8 @@ private:
 
     std::atomic<s64> m_cpu_time{};
     std::atomic_bool m_mkw_dynamic_fps_patch_applied{};
+    std::atomic<u64> m_mkw_fps_mode_address{};
+    std::atomic_bool m_mkw_30fps_applied{};
     std::atomic<u64> m_oot_high_refresh_scale_address{};
     std::atomic<u64> m_oot_main_code_address{};
     std::mutex m_oot_high_refresh_mutex;
@@ -193,6 +195,22 @@ public:
 
     void SetMkwDynamicFpsPatchApplied(bool applied) {
         m_mkw_dynamic_fps_patch_applied.store(applied, std::memory_order_relaxed);
+    }
+
+    /// Mario Kart World: the guest address of the word that picks its frame mode (0: not found,
+    /// or the dynamic mode owns it), and whether it holds the 30 FPS mode now.
+    u64 GetMkwFpsModeAddress() const {
+        return m_mkw_fps_mode_address.load(std::memory_order_relaxed);
+    }
+    bool IsMkw30FpsApplied() const {
+        return m_mkw_30fps_applied.load(std::memory_order_relaxed);
+    }
+    void SetMkwFpsMode(u64 address, bool fps30) {
+        m_mkw_fps_mode_address.store(address, std::memory_order_relaxed);
+        m_mkw_30fps_applied.store(fps30, std::memory_order_relaxed);
+    }
+    void SetMkw30FpsApplied(bool fps30) {
+        m_mkw_30fps_applied.store(fps30, std::memory_order_relaxed);
     }
 
     /// Ocarina of Time with its "High refresh rate" built-in patch: the guest address of the

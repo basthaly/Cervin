@@ -210,4 +210,11 @@ enum class OotHighRefreshSwitch {
 /// host thread that is not an emulated core (the UI thread). Leaves Settings::values alone.
 [[nodiscard]] OotHighRefreshSwitch SwitchOotHighRefreshLive(Core::System& system, bool on);
 
+/// Mario Kart World (Cervin, owner 2026-11-30): switches the running game between its 30 and 60
+/// FPS frame modes without a restart: rewrites the one word that picks the mode (found at load,
+/// Loader) with the application stalled and invalidates its translated code. Returns false when
+/// the game isn't running, the site wasn't found, or the dynamic mode owns it (that one still
+/// needs a restart). Call it from the UI thread. Leaves Settings::values alone.
+bool SwitchMkw30FpsLive(Core::System& system, bool fps30);
+
 } // namespace FileSys

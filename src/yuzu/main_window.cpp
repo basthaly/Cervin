@@ -3988,6 +3988,8 @@ void MainWindow::OnExit() {
 void MainWindow::OnSaveConfig() {
     QtCommon::system->ApplySettings();
     config->SaveAllValues();
+    // Cervin (owner 2026-11-30): Mario Kart World's 30 FPS mode switches the running game too.
+    (void)FileSys::SwitchMkw30FpsLive(*QtCommon::system, Settings::values.mkw_30fps.GetValue());
 }
 
 void MainWindow::ErrorDisplayDisplayError(QString error_code, QString error_text) {
@@ -4494,6 +4496,8 @@ void MainWindow::OnConfigure() {
         Settings::values.oot_high_refresh.GetValue() != Settings::OotHighRefreshPatched()) {
         SetOotHighRefresh(Settings::values.oot_high_refresh.GetValue());
     }
+    // Mario Kart World: its 30 FPS checkbox switches the running game too.
+    (void)FileSys::SwitchMkw30FpsLive(*QtCommon::system, Settings::values.mkw_30fps.GetValue());
 }
 
 void MainWindow::OnConfigureTas() {

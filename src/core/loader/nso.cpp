@@ -233,10 +233,14 @@ std::optional<VAddr> AppLoader_NSO::LoadModule(Kernel::KProcess& process, Core::
     // Mario Kart World selects a 1- or 2-vblank frame mode in its main loop. Force its native
     // 30 FPS mode, or let it choose dynamically using the whole frame time (CPU + GPU wait).
     // Match the instruction sequence instead of relying on a title-version-specific address.
+    // Cervin (owner 2026-11-30): the site is found even with both modes off, so the 30 FPS mode
+    // can be switched while the game runs (Core::SwitchMkw30FpsLive).
     const bool mkw_dynamic = Settings::values.mkw_dynamic_fps.GetValue();
+    const bool mkw_30fps = Settings::values.mkw_30fps.GetValue();
     bool mkw_dynamic_fps_patch_applied = false;
-    if ((mkw_dynamic || Settings::values.mkw_30fps.GetValue()) && name == "main" &&
-        process.GetProgramId() == Settings::MarioKartWorldProgramId) {
+    bool mkw_30fps_applied = false;
+    u64 mkw_mode_offset = 0; // the mode word, from the module start (0: not found)
+    if (name == "main" && process.GetProgramId() == Settings::MarioKartWorldProgramId) {
         constexpr u32 ModeLoadInsn = 0xB9421268; // ldr w8, [x19, #0x210]
         const u32 mode = mkw_dynamic ? 0U : 2U;
         const u32 mode_instruction = 0x52800008U | (mode << 5); // mov w8, #mode
@@ -276,7 +280,18 @@ std::optional<VAddr> AppLoader_NSO::LoadModule(Kernel::KProcess& process, Core::
             }
         }
 
-        if (mode_matches == 1 && (!mkw_dynamic || frame_time_matches == 1)) {
+        if (mode_matches == 1 && !mkw_dynamic) {
+            mkw_mode_offset = text.location + mode_site * sizeof(u32);
+        }
+        if (!mkw_dynamic && !mkw_30fps) {
+            if (mode_matches != 1) {
+                LOG_WARNING(Loader,
+                            "Mario Kart World: FPS mode site not found ({} matches), the 30 FPS "
+                            "mode can't be switched while the game runs",
+                            mode_matches);
+            }
+        } else if (mode_matches == 1 && (!mkw_dynamic || frame_time_matches == 1)) {
+            mkw_30fps_applied = !mkw_dynamic;
             std::memcpy(code + mode_site * sizeof(u32), &mode_instruction,
                         sizeof(mode_instruction));
             if (mkw_dynamic) {
@@ -382,6 +397,8 @@ std::optional<VAddr> AppLoader_NSO::LoadModule(Kernel::KProcess& process, Core::
     process.LoadModule(system.Kernel(), std::move(codeset), load_base);
     if (name == "main" && process.GetProgramId() == Settings::MarioKartWorldProgramId) {
         process.SetMkwDynamicFpsPatchApplied(mkw_dynamic_fps_patch_applied);
+        process.SetMkwFpsMode(mkw_mode_offset != 0 ? load_base + module_start + mkw_mode_offset : 0,
+                              mkw_30fps_applied);
     }
     if (oot_main) {
         const u64 scale_address =

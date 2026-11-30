@@ -1146,8 +1146,8 @@ Prend effet au lancement du jeu.</translation>
         </message>
         <message>
             <location line="+1" />
-            <source>Forces the game to use its native 30 FPS mode at normal game speed. Takes effect after restarting the game.</source>
-            <translation>Force le jeu à utiliser son mode 30 FPS natif à vitesse de jeu normale. Prend effet après le redémarrage du jeu.</translation>
+            <source>Forces the game to use its native 30 FPS mode at normal game speed. Takes effect at once, even while the game runs.</source>
+            <translation>Force le jeu à utiliser son mode 30 FPS natif à vitesse de jeu normale. Prend effet tout de suite, même en cours de partie.</translation>
         </message>
         <message>
             <location line="+2" />
@@ -18386,8 +18386,8 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         </message>
         <message>
             <location line="+1" />
-            <source>Steadier on modest PCs. Applies after restarting the game.</source>
-            <translation>Plus régulier sur les PC modestes. S'applique après avoir relancé le jeu.</translation>
+            <source>Steadier on modest PCs. Applies at once, even in a race.</source>
+            <translation>Plus régulier sur les PC modestes. S'applique tout de suite, même en pleine course.</translation>
         </message>
         <message>
             <location line="+8" />

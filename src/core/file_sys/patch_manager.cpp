@@ -17,6 +17,7 @@
 #include "common/assert.h"
 #include "common/hex_util.h"
 #include "common/logging.h"
+#include "common/game_presets.h"
 #include "common/settings.h"
 #ifndef _WIN32
 #include "common/string_util.h"
@@ -3279,6 +3280,46 @@ OotHighRefreshSwitch SwitchOotHighRefreshLive(Core::System& system, bool on) {
              : result == OotHighRefreshSwitch::Busy   ? "a thread stayed in the cave"
                                                       : "its code holds neither mode");
     return result;
+}
+
+bool SwitchMkw30FpsLive(Core::System& system, bool fps30) {
+    Kernel::KProcess* const process = system.ApplicationProcess();
+    if (!system.IsPoweredOn() || system.IsShuttingDown() || process == nullptr ||
+        process->GetProgramId() != Settings::MarioKartWorldProgramId ||
+        process->IsMkwDynamicFpsPatchApplied()) {
+        return false;
+    }
+    const u64 address = process->GetMkwFpsModeAddress();
+    if (address == 0) {
+        return false;
+    }
+    if (process->IsMkw30FpsApplied() == fps30) {
+        return true;
+    }
+    // ldr w8, [x19, #0x210] (the game's own mode), or mov w8, #2 (two vblanks a frame). One word:
+    // a thread stopped on it runs one form or the other, both whole.
+    constexpr u32 GameMode = 0xB9421268;
+    constexpr u32 TwoVblanks = 0x52800008U | (2U << 5);
+    auto& memory = process->GetMemory();
+    bool done = false;
+    {
+        auto stall = system.StallApplication();
+        u32 current = 0;
+        if (memory.ReadBlock(address, &current, sizeof(current)) &&
+            (current == GameMode || current == TwoVblanks)) {
+            const u32 target = fps30 ? TwoVblanks : GameMode;
+            if (current != target) {
+                memory.WriteBlock(address, &target, sizeof(target));
+                Core::InvalidateInstructionCacheRange(process, address, sizeof(target));
+            }
+            process->SetMkw30FpsApplied(fps30);
+            done = true;
+        }
+        system.UnstallApplication();
+    }
+    LOG_INFO(Loader, "Mario Kart World: {} FPS mode switched live: {}", fps30 ? 30 : 60,
+             done ? "done" : "the word holds neither mode");
+    return done;
 }
 
 } // namespace FileSys

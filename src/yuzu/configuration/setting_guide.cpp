@@ -399,7 +399,7 @@ bool FindGuide(std::string_view key, SettingGuide& guide) {
     }
     if (key == "mkw_30fps") {
         guide.what = QCoreApplication::translate("SettingGuide", "Runs Mario Kart World in its own 30 FPS mode.");
-        guide.effect = QCoreApplication::translate("SettingGuide", "Steadier on modest PCs. Applies after restarting the game.");
+        guide.effect = QCoreApplication::translate("SettingGuide", "Steadier on modest PCs. Applies at once, even in a race.");
         guide.chips = {
             {ChipKind::Info, QCoreApplication::translate("SettingGuide", "for modest PCs")},
         };
