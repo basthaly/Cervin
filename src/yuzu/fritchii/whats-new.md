@@ -34,7 +34,7 @@
 ### Mario Kart World
 
 - **La mémoire vidéo ne s'emballe plus** : les grandes textures de lumière sont gardées en
-  résolution réduite (environ 2 Go de moins après 10 minutes de Survie), et les cartes de 8 Go
-  restent stables.
+  résolution réduite (environ 2 Go de moins après 10 minutes de Survie). Les cartes de 8 Go
+  devraient en profiter aussi, mais ce n'est pas encore testé sur une vraie carte de 8 Go.
 - **Moins de mémoire perdue pendant les longues sessions** (gestion du cache de textures et des
   priorités mémoire de Vulkan), encore en rodage.
