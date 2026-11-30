@@ -9,6 +9,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <deque>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <vector>
@@ -27,6 +28,7 @@ class EmuWindow;
 namespace Vulkan {
 
 class Device;
+class FrameGen;
 class Scheduler;
 class Swapchain;
 
@@ -42,6 +44,8 @@ struct Frame {
     vk::Fence present_done;
     u64 render_tick{};                               ///< Scheduler tick that renders the frame
     std::chrono::steady_clock::time_point queued_at; ///< When it reached the present queue
+    /// Cervin: frame generation already waited on render_ready (a semaphore is waited once).
+    bool render_ready_consumed{};
 };
 
 class PresentManager {
@@ -150,6 +154,11 @@ private:
     std::condition_variable shown_cv;
     std::vector<ShownReport> shown_reports;
     std::jthread present_wait_thread;
+
+    // Cervin: frame generation, all games (vk_frame_gen.h); made when the setting is first on.
+    std::unique_ptr<FrameGen> frame_gen;
+    std::chrono::steady_clock::time_point last_queued{};
+    long long measured_interval_ns{};
 };
 
 } // namespace Vulkan

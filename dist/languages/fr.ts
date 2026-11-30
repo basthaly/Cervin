@@ -310,6 +310,18 @@ Cela bannirait à la fois son nom d'utilisateur du forum et son adresse IP.</tra
     <context>
         <name>ConfigurationShared</name>
         <message>
+            <source>Cervin (all games)</source>
+            <translation>Cervin (tous les jeux)</translation>
+        </message>
+        <message>
+            <source>Frame generation</source>
+            <translation>Génération d&apos;images</translation>
+        </message>
+        <message>
+            <source>Shows a made-up frame between two of the game&apos;s frames: 30 fps looks like 60 on a 60 Hz screen, 60 fps like 120 on a 120 Hz one. Adds a little delay; the HUD and fast motion can show small flaws. Works when the screen is at least twice as fast as the game.</source>
+            <translation>Affiche une image inventée entre deux images du jeu : 30 FPS ressemblent à 60 sur un écran 60 Hz, 60 FPS à 120 sur un écran 120 Hz. Ajoute un petit délai ; le HUD et les mouvements rapides peuvent montrer de petits défauts. Fonctionne quand l&apos;écran est au moins deux fois plus rapide que le jeu.</translation>
+        </message>
+        <message>
             <location filename="../../src/yuzu/configuration/shared_widget.cpp" line="+70" />
             <source>%</source>
             <translation>%</translation>
@@ -9284,6 +9296,10 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     </context>
     <context>
         <name>FritchiiUi::QuickSettingsBridge</name>
+        <message>
+            <source>Games</source>
+            <translation>Jeux</translation>
+        </message>
         <message>
             <location filename="../../src/yuzu/fritchii/quick_settings_page.cpp" line="+130" />
             <source>Vibration</source>

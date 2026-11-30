@@ -25,7 +25,9 @@
 namespace FritchiiUi {
 namespace {
 
-enum CategoryId { Graphics, Audio, System, General, Controls, Network, Folders, Interface, Shortcuts };
+enum CategoryId {
+    Graphics, Games, Audio, System, General, Controls, Network, Folders, Interface, Shortcuts
+};
 
 /// The data folders the Folders page lists, in its order.
 constexpr Common::FS::EdenPath DataPaths[] = {

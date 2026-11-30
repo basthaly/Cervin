@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#version 450
+
+// Frame generation ("all games" mode): the motion field without its outliers. Each block takes
+// the vector of its 3x3 neighbourhood closest to all the others (a vector median).
+
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(binding = 0) uniform sampler2D raw;
+layout(binding = 3, rg16f) uniform writeonly image2D field;
+
+void main() {
+    ivec2 block = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 size = imageSize(field);
+    if (any(greaterThanEqual(block, size))) {
+        return;
+    }
+    vec2 vectors[9];
+    for (int i = 0; i < 9; ++i) {
+        ivec2 at = clamp(block + ivec2(i % 3 - 1, i / 3 - 1), ivec2(0), size - 1);
+        vectors[i] = texelFetch(raw, at, 0).xy;
+    }
+    float best = 1e9;
+    vec2 chosen = vectors[4];
+    for (int i = 0; i < 9; ++i) {
+        float total = 0.0;
+        for (int j = 0; j < 9; ++j) {
+            total += distance(vectors[i], vectors[j]);
+        }
+        if (total < best) {
+            best = total;
+            chosen = vectors[i];
+        }
+    }
+    imageStore(field, block, vec4(chosen, 0.0, 0.0));
+}

@@ -17,6 +17,7 @@
 #include "core/frontend/emu_window.h"
 #include "video_core/nx2_debug_control.h"
 #include "video_core/nx2_perf.h"
+#include "video_core/renderer_vulkan/vk_frame_gen.h"
 #include "video_core/renderer_vulkan/vk_present_manager.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
 #include "video_core/renderer_vulkan/vk_swapchain.h"
@@ -269,6 +270,7 @@ Frame* PresentManager::GetRenderFrame() {
         device.ReportLoss();
     }
     frame->present_done.Reset();
+    frame->render_ready_consumed = false;
 
     return frame;
 }
@@ -397,7 +399,25 @@ void PresentManager::PresentThread(std::stop_token token) {
             // FRITCHII_SIBLING_CENSUS (dry): where this thread woke up to present.
             Common::NoteCensusCpu(Common::CensusThread::Present);
             bool held = false;
-            if (present_wait_enabled) {
+            // Cervin (owner 2026-11-30): frame generation, all games (vk_frame_gen.h).
+            const bool generation_on =
+                (Settings::values.frame_generation.GetValue() == Settings::FrameGeneration::Cervin) && blit_supported;
+            bool generate = false;
+            if (generation_on) {
+                Frame* const next = present_queue.front();
+                if (last_queued != std::chrono::steady_clock::time_point{} &&
+                    next->queued_at > last_queued) {
+                    const long long ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                             next->queued_at - last_queued)
+                                             .count();
+                    measured_interval_ns =
+                        measured_interval_ns == 0 ? ns : (measured_interval_ns * 7 + ns) / 8;
+                }
+                last_queued = next->queued_at;
+                // Behind (more frames waiting): the game's frame, nothing made up.
+                generate = present_queue.size() == 1 && FrameGen::Wanted(measured_interval_ns);
+            }
+            if (present_wait_enabled && !generate) {
                 // Only this thread pops the queue: the frame stays at its front, and WaitPresent
                 // keeps waiting while it is held.
                 Frame* const next = present_queue.front();
@@ -427,6 +447,40 @@ void PresentManager::PresentThread(std::stop_token token) {
                     LOG_INFO(Render_Vulkan, "Present (EXP71): simulated display stall of {} ms",
                              stall_ms);
                     std::this_thread::sleep_for(std::chrono::milliseconds{stall_ms});
+                }
+            }
+            if (generation_on && !frame_gen) {
+                static bool failed = false;
+                if (!failed) {
+                    try {
+                        frame_gen = std::make_unique<FrameGen>(device, memory_allocator, cmdpool);
+                    } catch (const vk::Exception& exception) {
+                        failed = true;
+                        LOG_ERROR(Render_Vulkan, "Frame generation unavailable: {}",
+                                  exception.what());
+                    }
+                }
+            } else if (!generation_on && frame_gen) {
+                frame_gen.reset();
+                last_queued = {};
+                measured_interval_ns = 0;
+            }
+            if (generation_on && frame_gen) {
+                // The made-up frame now, halfway between the last game frame (shown half a game
+                // frame ago) and this one, which follows half a game frame later.
+                const auto arrived = std::chrono::steady_clock::now();
+                if (frame_gen->Submit(*frame, swapchain.GetImageFormat(), generate,
+                                      scheduler.submit_mutex)) {
+                    CopyToSwapchain(&frame_gen->Output());
+                    long long interval = VideoCommon::Nx2Perf::g_guest_frame_interval_ns.load(
+                        std::memory_order_relaxed);
+                    if (interval <= 0) {
+                        interval = measured_interval_ns;
+                    }
+                    Common::Nx2Timeline::Span span{"present: frame generation hold"};
+                    HoldUntil(arrived + std::chrono::nanoseconds{interval / 2} -
+                                  std::chrono::microseconds{500},
+                              &token);
                 }
             }
             CopyToSwapchain(frame);
@@ -657,7 +711,7 @@ void PresentManager::DiscardFrame(Frame* frame) {
     const VkSubmitInfo submit_info{
         .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
         .pNext = nullptr,
-        .waitSemaphoreCount = 1U,
+        .waitSemaphoreCount = frame->render_ready_consumed ? 0U : 1U,
         .pWaitSemaphores = &render_ready,
         .pWaitDstStageMask = &wait_stage,
         .commandBufferCount = 0U,
@@ -849,7 +903,8 @@ void PresentManager::CopyToSwapchainImpl(Frame* frame) {
     const VkSubmitInfo submit_info{
         .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
         .pNext = nullptr,
-        .waitSemaphoreCount = 2U,
+        // Cervin: frame generation may have waited on render_ready already.
+        .waitSemaphoreCount = frame->render_ready_consumed ? 1U : 2U,
         .pWaitSemaphores = wait_semaphores.data(),
         .pWaitDstStageMask = wait_stage_masks.data(),
         .commandBufferCount = 1,

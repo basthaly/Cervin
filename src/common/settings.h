@@ -748,6 +748,11 @@ struct Values {
     // On everywhere: the host frame pacer runs on the present thread.
     SwitchableSetting<bool> async_presentation{linkage, true, "async_presentation",
                                                Category::RendererHacks};
+    // Cervin (owner 2026-11-30): a generated frame between two game frames, for every game
+    // (vk_frame_gen.h). Needs the present thread and a display at least twice the game's rate.
+    SwitchableSetting<FrameGeneration, true> frame_generation{linkage, FrameGeneration::Off,
+                                                              "frame_generation",
+                                                              Category::Renderer};
 
     SwitchableSetting<bool> fix_bloom_effects{linkage, false, "fix_bloom_effects",
                                                      Category::RendererHacks};

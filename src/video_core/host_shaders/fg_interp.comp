@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#version 450
+
+// Frame generation ("all games" mode): the frame halfway between the previous and the current
+// one. Each pixel takes the motion field's path (previous at x + d/2, current at x - d/2) or no
+// motion, whichever makes the two frames agree better there: the HUD and still parts stay sharp,
+// and a block that moved as a whole slides.
+
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(binding = 0) uniform sampler2D previous;
+layout(binding = 1) uniform sampler2D current;
+layout(binding = 2) uniform sampler2D field;
+layout(binding = 3, rgba8) uniform writeonly image2D result;
+
+float Difference(vec3 a, vec3 b) {
+    vec3 delta = abs(a - b);
+    return (delta.r + delta.g + delta.b) * (1.0 / 3.0);
+}
+
+void main() {
+    ivec2 pixel = ivec2(gl_GlobalInvocationID.xy);
+    ivec2 size = imageSize(result);
+    if (any(greaterThanEqual(pixel, size))) {
+        return;
+    }
+    vec2 uv = (vec2(pixel) + 0.5) / vec2(size);
+    vec2 d = textureLod(field, uv, 0.0).xy;
+
+    vec3 moved_previous = textureLod(previous, uv + 0.5 * d, 0.0).rgb;
+    vec3 moved_current = textureLod(current, uv - 0.5 * d, 0.0).rgb;
+    vec3 still_previous = texelFetch(previous, pixel, 0).rgb;
+    vec3 still_current = texelFetch(current, pixel, 0).rgb;
+
+    float moved_error = Difference(moved_previous, moved_current);
+    float still_error = Difference(still_previous, still_current);
+    vec3 moved = 0.5 * (moved_previous + moved_current);
+    vec3 still = 0.5 * (still_previous + still_current);
+    float still_weight = smoothstep(-0.03, 0.03, moved_error - still_error);
+    if (dot(d, d) == 0.0) {
+        still_weight = 1.0;
+    }
+    imageStore(result, pixel, vec4(mix(moved, still, still_weight), 1.0));
+}

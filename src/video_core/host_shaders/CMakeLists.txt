@@ -102,6 +102,10 @@ set(SHADER_FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/sgsr1_shader_mobile_edge_direction.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/dlss_network_probe.comp
     ${CMAKE_CURRENT_SOURCE_DIR}/ocarina_camera_motion.comp
+    ${CMAKE_CURRENT_SOURCE_DIR}/fg_luma.comp
+    ${CMAKE_CURRENT_SOURCE_DIR}/fg_search.comp
+    ${CMAKE_CURRENT_SOURCE_DIR}/fg_smooth.comp
+    ${CMAKE_CURRENT_SOURCE_DIR}/fg_interp.comp
     ${CMAKE_CURRENT_SOURCE_DIR}/ocarina_actor_motion.vert
     ${CMAKE_CURRENT_SOURCE_DIR}/ocarina_actor_motion.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/sim_gpu_burn.comp

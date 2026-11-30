@@ -173,6 +173,10 @@ ENUM(HybridCpuPlacement, Automatic, PinGpu);
 // Ocarina of Time's frame rate cap with its high refresh rate mode on (Settings oot_high_refresh).
 // New values go at the end: saved configs store the index.
 ENUM(OotRefreshCap, Display, Hz90, Hz120, Hz144, Hz165, Unlimited);
+
+// Cervin (owner 2026-11-30): frame generation, the player's choice. Cervin's own works with every
+// game (vk_frame_gen.h). New values go at the end: saved configs store the index.
+ENUM(FrameGeneration, Off, Cervin);
 // Occlusion tests without host queries in Ocarina of Time (Settings occlusion_speedup,
 // FRITCHII_OCCL_FLAG). New values go at the end: saved configs store the index.
 ENUM(OcclusionSpeedup, Off, Standard, Full);

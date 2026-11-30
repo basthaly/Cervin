@@ -268,6 +268,11 @@ std::unique_ptr<TranslationMap> InitializeTranslations(QObject* parent) {
            tr("Ensures data consistency between compute and memory operations.\nThis option fixes "
               "issues in games, but may degrade performance.\nUnreal Engine 4 games often see the "
               "most significant changes thereof."));
+    INSERT(Settings, frame_generation, tr("Frame generation"),
+           tr("Shows a made-up frame between two of the game's frames: 30 fps looks like 60 on a 60 Hz "
+              "screen, 60 fps like 120 on a 120 Hz one. Adds a little delay; the HUD and fast "
+              "motion can show small flaws. Works when the screen is at least twice as fast as the "
+              "game."));
     INSERT(Settings, async_presentation, tr("Enable asynchronous presentation (Vulkan only)"),
            tr("Slightly improves performance by moving presentation to a separate CPU thread."));
     INSERT(
@@ -510,6 +515,11 @@ std::unique_ptr<ComboboxTranslationMap> ComboboxEnumeration(QObject* parent) {
                               PAIR(FramePacingMode, Target_60, tr("60 FPS")),
                               PAIR(FramePacingMode, Target_90, tr("90 FPS")),
                               PAIR(FramePacingMode, Target_120, tr("120 FPS")),
+                          }});
+    translations->insert({Settings::EnumMetadata<Settings::FrameGeneration>::Index(),
+                          {
+                              PAIR(FrameGeneration, Off, tr("Off")),
+                              PAIR(FrameGeneration, Cervin, tr("Cervin (all games)")),
                           }});
     translations->insert({Settings::EnumMetadata<Settings::VramUsageMode>::Index(),
                           {

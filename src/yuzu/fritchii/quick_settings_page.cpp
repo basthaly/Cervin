@@ -20,7 +20,9 @@ namespace {
 
 constexpr u64 OcarinaOfTime = 0x0400486024DEC000ULL;
 
-enum CategoryId { Graphics, Audio, System, General, Controls, Network, Folders, Interface, Shortcuts };
+enum CategoryId {
+    Graphics, Games, Audio, System, General, Controls, Network, Folders, Interface, Shortcuts
+};
 enum LevelId { Essential, Advanced, Expert };
 
 template <typename T>
@@ -57,18 +59,24 @@ QuickSettingsBridge::QuickSettingsBridge(QObject* parent, Hooks hooks_)
     // Graphics, essentials: what changes the game the most.
     add(v.resolution_setup, Graphics, Essential);
     add(v.nvidia_dlss, Graphics, Essential, true);
-    add(v.oot_anti_aliasing, Graphics, Essential);
     add(v.nvidia_dlss_quality, Graphics, Essential);
     add(v.use_docked_mode, Graphics, Essential);
     add(v.vsync_mode, Graphics, Essential);
+    add(v.frame_generation, Graphics, Essential);
     add(v.astc_recompression, Graphics, Essential);
     add(v.vram_usage_mode, Graphics, Essential);
     add(v.use_speed_limit, Graphics, Essential);
-    add(v.oot_30fps, Graphics, Essential);
-    add(v.mkw_30fps, Graphics, Essential);
     add(v.renderer_backend, Graphics, Essential, true);
     add(v.vulkan_device, Graphics, Essential, true);
     add(v.fullscreen_mode, Graphics, Essential, true);
+    // Games (owner 2026-11-30: apart from the settings for every game): Ocarina of Time, then
+    // Mario Kart World. A game's page shows only its own.
+    for (Settings::BasicSetting* const setting : std::initializer_list<Settings::BasicSetting*>{
+             &v.oot_30fps, &v.oot_anti_aliasing, &v.oot_high_refresh_cap, &v.oot_dlss_jitter,
+             &v.oot_texture_sharpness, &v.oot_lod_bias_custom, &v.oot_movie_upscale,
+             &v.occlusion_speedup, &v.mkw_30fps, &v.mkw_dynamic_fps}) {
+        add(*setting, Games, Essential);
+    }
     // Graphics, advanced.
     add(v.nvidia_dlss_preset, Graphics, Advanced);
     add(v.anti_aliasing, Graphics, Advanced);
@@ -83,13 +91,6 @@ QuickSettingsBridge::QuickSettingsBridge(QObject* parent, Hooks hooks_)
     add(v.nvdec_emulation, Graphics, Advanced);
     add(v.aspect_ratio, Graphics, Advanced);
     add(v.game_dlss_network, Graphics, Advanced);
-    add(v.oot_dlss_jitter, Graphics, Advanced);
-    add(v.oot_texture_sharpness, Graphics, Advanced);
-    add(v.oot_lod_bias_custom, Graphics, Advanced);
-    add(v.oot_movie_upscale, Graphics, Advanced);
-    add(v.occlusion_speedup, Graphics, Advanced);
-    add(v.oot_high_refresh_cap, Graphics, Advanced);
-    add(v.mkw_dynamic_fps, Graphics, Advanced);
     add(v.post_shader_enabled, Graphics, Advanced);
     add(v.memory_layout_mode, Graphics, Advanced);
     add(v.cpu_accuracy, Graphics, Advanced);
@@ -207,7 +208,7 @@ QQuickWidget* QuickSettingsBridge::MakeView(QWidget* parent) {
 }
 
 QStringList QuickSettingsBridge::Categories() const {
-    return {tr("Graphics"),   tr("Audio"),   tr("System and profiles"),
+    return {tr("Graphics"),   tr("Games"),   tr("Audio"),   tr("System and profiles"),
             tr("General"),    tr("Controls"), tr("Network"),
             tr("Folders and games"), tr("Interface"), tr("Shortcuts")};
 }
@@ -295,7 +296,7 @@ void QuickSettingsBridge::SetSearch(const QString& value) {
 
 void QuickSettingsBridge::SetScope(int value) {
     scope = std::clamp(value, 0, static_cast<int>(games.size()));
-    if (scope > 0 && category != Graphics) {
+    if (scope > 0 && category != Graphics && category != Games) {
         category = Graphics;
     }
     Rebuild();
@@ -349,7 +350,8 @@ void QuickSettingsBridge::Rebuild() {
         }
         // A game's own settings (oot_..., mkw_...) only on that game's page.
         const std::string& key = setting->GetLabel();
-        if (game != 0 && ((key.starts_with("oot_") && game != OcarinaOfTime) ||
+        if (game != 0 && (((key.starts_with("oot_") || key == "occlusion_speedup") &&
+                           game != OcarinaOfTime) ||
                           (key.starts_with("mkw_") && game != Settings::MarioKartWorldProgramId))) {
             continue;
         }

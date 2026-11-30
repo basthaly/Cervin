@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#version 450
+
+// Frame generation ("all games" mode): block matching. For each 8x8 block of the current frame's
+// brightness image, the offset d (within `radius` pixels of the coarser level's guess) where the
+// previous frame matches best: previous(x + d) ~ current(x). Stored in frame UV units.
+
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(binding = 0) uniform sampler2D current;
+layout(binding = 1) uniform sampler2D previous;
+layout(binding = 2) uniform sampler2D guess; // the coarser level's field (UV), when use_guess
+layout(binding = 3, rg16f) uniform writeonly image2D field;
+
+layout(push_constant) uniform Parameters {
+    int radius;
+    int use_guess;
+} params;
+
+float Fetch(sampler2D image, ivec2 pixel, ivec2 size) {
+    return texelFetch(image, clamp(pixel, ivec2(0), size - 1), 0).r;
+}
+
+void main() {
+    ivec2 block = ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(block, imageSize(field)))) {
+        return;
+    }
+    ivec2 size = textureSize(current, 0);
+    ivec2 origin = block * 8;
+
+    float values[64];
+    float mean = 0.0;
+    for (int i = 0; i < 64; ++i) {
+        values[i] = Fetch(current, origin + ivec2(i & 7, i >> 3), size);
+        mean += values[i];
+    }
+    mean /= 64.0;
+    float contrast = 0.0;
+    for (int i = 0; i < 64; ++i) {
+        contrast += abs(values[i] - mean);
+    }
+
+    ivec2 center = ivec2(0);
+    if (params.use_guess != 0) {
+        vec2 uv = (vec2(origin) + 4.0) / vec2(size);
+        center = ivec2(round(textureLod(guess, uv, 0.0).xy * vec2(size)));
+    }
+
+    // A flat block (sky, a wall) matches anywhere: it keeps the guess, or no motion.
+    if (contrast < 0.5) {
+        imageStore(field, block, vec4(vec2(center) / vec2(size), 0.0, 0.0));
+        return;
+    }
+
+    float best = 1e9;
+    ivec2 best_offset = center;
+    for (int dy = -params.radius; dy <= params.radius; ++dy) {
+        for (int dx = -params.radius; dx <= params.radius; ++dx) {
+            ivec2 offset = center + ivec2(dx, dy);
+            float cost = 0.0;
+            for (int i = 0; i < 64; ++i) {
+                cost += abs(values[i] - Fetch(previous, origin + ivec2(i & 7, i >> 3) + offset, size));
+            }
+            // A little in favour of short offsets, for stable fields on repeated patterns.
+            cost += 0.02 * length(vec2(offset));
+            if (cost < best) {
+                best = cost;
+                best_offset = offset;
+            }
+        }
+    }
+    // No motion wins a near tie (the HUD, still scenes).
+    float still = 0.0;
+    for (int i = 0; i < 64; ++i) {
+        still += abs(values[i] - Fetch(previous, origin + ivec2(i & 7, i >> 3), size));
+    }
+    if (still <= best * 1.03 + 0.05) {
+        best_offset = ivec2(0);
+    }
+    imageStore(field, block, vec4(vec2(best_offset) / vec2(size), 0.0, 0.0));
+}

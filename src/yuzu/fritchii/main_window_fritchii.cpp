@@ -421,8 +421,8 @@ void MainWindow::SetUpFritchiiUi() {
             }
         });
     }
-    // Cervin test hook: CERVIN_TEST_SETTINGS_PAGES=<prefix>: the Qt Quick Settings pages Controls
-    // to Shortcuts, each saved as <prefix>-<page>.png, then quits.
+    // Cervin test hook: CERVIN_TEST_SETTINGS_PAGES=<prefix>: every Qt Quick Settings page
+    // (Graphics to Shortcuts), each saved as <prefix>-<page>.png, then quits.
     if (const char* shot = std::getenv("CERVIN_TEST_SETTINGS_PAGES"); shot && shot[0] != 0) {
         const QString prefix = QString::fromLocal8Bit(shot);
         QTimer::singleShot(7000, this, [this, prefix] {
@@ -433,15 +433,15 @@ void MainWindow::SetUpFritchiiUi() {
                 close();
                 return;
             }
-            for (int page = 4; page <= 8; ++page) {
-                QTimer::singleShot((page - 3) * 1200, this, [this, bridge, prefix, page] {
+            for (int page = 0; page <= 9; ++page) {
+                QTimer::singleShot((page + 1) * 1200, this, [this, bridge, prefix, page] {
                     bridge->SetCategory(page);
                     QTimer::singleShot(700, this, [this, prefix, page] {
                         grab().save(prefix + QStringLiteral("-%1.png").arg(page));
                     });
                 });
             }
-            QTimer::singleShot(7500, this, &QWidget::close);
+            QTimer::singleShot(13500, this, &QWidget::close);
         });
     }
     // Cervin test hook: CERVIN_TEST_QUICK_SETTINGS=<file.png>: the Qt Quick Settings (global, then
