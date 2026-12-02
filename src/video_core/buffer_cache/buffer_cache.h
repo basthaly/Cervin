@@ -30,6 +30,7 @@
 #include "common/range_sets.inc"
 #include "shader_recompiler/frontend/ir/opcodes.h"
 #include "video_core/buffer_cache/buffer_cache_base.h"
+#include "video_core/buffer_cache/download_coalesce.h"
 #include "video_core/buffer_cache/mem_read_log.h"
 #include "video_core/compute_skip_hook.h"
 #include "video_core/buffer_cache/multi_range_refresh.h"
@@ -812,9 +813,24 @@ void BufferCache<P>::DownloadMemory(DAddr device_addr, u64 size) {
         }
     }
     ForEachBufferInRange(device_addr, size, [&](BufferId, Buffer& buffer) {
+        const DAddr buffer_end = buffer.CpuAddr() + buffer.SizeBytes();
         const DAddr start = (std::max)(device_addr, buffer.CpuAddr());
-        const DAddr end = (std::min)(device_addr + size, buffer.CpuAddr() + buffer.SizeBytes());
+        DAddr end = (std::min)(device_addr + size, buffer_end);
         if (start < end) {
+            if constexpr (USE_MEMORY_MAPS) {
+                // Port of Eglantine e236285ae: a small read of GPU-written bytes takes the
+                // GPU-written pages right after it too (up to 256 KiB), so a guest reading a buffer
+                // page by page waits for the GPU once instead of once a page.
+                constexpr u64 SmallDownloadCoalesceTrigger = 64_KiB;
+                constexpr u64 MaxCoalescedDownloadBytes = 256_KiB;
+                if (size <= SmallDownloadCoalesceTrigger &&
+                    memory_tracker.IsRegionGpuModified(start, end - start)) {
+                    end = CoalesceContiguousDownloadEnd(start, end, buffer_end,
+                                                        Core::DEVICE_PAGESIZE,
+                                                        MaxCoalescedDownloadBytes,
+                                                        gpu_modified_ranges);
+                }
+            }
             DownloadBufferMemory(buffer, start, end - start);
         }
     });

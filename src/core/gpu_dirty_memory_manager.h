@@ -26,6 +26,21 @@ public:
     ~GPUDirtyMemoryManager() = default;
 
     void Collect(PAddr address, size_t size) {
+        // Cervin (port of Eglantine e236285ae): a transform covers one page. A write across a
+        // page edge made BuildTransform shift a u32 by 32 or more (undefined: its bits could be
+        // lost) and dropped what lay past the edge, so the GPU kept stale bytes there. Each page
+        // is collected on its own.
+        while (size != 0) {
+            const size_t in_page = (std::min)(size, page_size - (address & page_mask));
+            CollectInPage(address, in_page);
+            address += in_page;
+            size -= in_page;
+        }
+    }
+
+private:
+    /// [address, address + size) lies within one page and size > 0.
+    void CollectInPage(PAddr address, size_t size) {
         TransformAddress t = BuildTransform(address, size);
         TransformAddress tmp, original;
         do {
@@ -49,6 +64,7 @@ public:
                                                 std::memory_order_relaxed));
     }
 
+public:
     /// Calls `callback` for each write collected and not yet applied, without consuming them: those
     /// still collecting and those a Gather is handing out.
     void ForEachPending(const std::function<void(PAddr, size_t)>& callback) {

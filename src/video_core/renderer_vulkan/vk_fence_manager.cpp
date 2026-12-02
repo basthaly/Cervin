@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <cstdlib>
+
 #include <memory>
 
 #include "common/logging.h"
@@ -20,6 +22,17 @@ InnerFence::~InnerFence() = default;
 
 void InnerFence::Queue() {
     if (is_stubbed) {
+        return;
+    }
+    // Port of Eglantine e236285ae: nothing recorded since the last submission, so everything
+    // before this fence went out with the last tick: wait for that one instead of submitting an
+    // empty one. CERVIN_FENCE_EMPTY_SKIP=0 submits as before.
+    static const bool skip_empty = [] {
+        const char* const value = std::getenv("CERVIN_FENCE_EMPTY_SKIP");
+        return value == nullptr || value[0] != '0';
+    }();
+    if (skip_empty && !scheduler.RecordedSinceSubmit() && !scheduler.HasDeferredClear()) {
+        wait_tick = scheduler.CurrentTick() - 1;
         return;
     }
     // Get the current tick so we can wait for it

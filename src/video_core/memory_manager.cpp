@@ -1272,7 +1272,8 @@ void MemoryManager::UpdateContinuousRuns(GPUVAddr gpu_addr, size_t size) {
         add(tail->first, tail->second.end - tail->first, tail->second.device_addr);
     }
     for (const auto& run : rebuilt) {
-        continuous_runs.insert(continuous_runs.end(), run);
+        // Where the erased runs were (port of Eglantine e236285ae): end() was the wrong hint.
+        continuous_runs.insert(it, run);
     }
 }
 

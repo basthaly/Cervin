@@ -143,6 +143,12 @@ public:
         render_pass_has_stores = true;
     }
 
+    /// A draw in the open render pass wrote transform feedback: its end needs the XFB barrier
+    /// (port of Eglantine e236285ae; before, every pass end had it where the extension exists).
+    void NoteTransformFeedback() noexcept {
+        render_pass_used_xfb = true;
+    }
+
     bool RenderPassHasStores() const {
         return render_pass_has_stores;
     }
@@ -253,6 +259,11 @@ public:
         // Pending batched uploads are recorded work too: EXP61 must not
         // skip a flush that would send them.
         return uploads_pending || record_serial != submitted_serial;
+    }
+
+    /// A clear waits to be folded into the next render pass (it is not recorded yet).
+    [[nodiscard]] bool HasDeferredClear() const noexcept {
+        return deferred_clear.framebuffer != nullptr;
     }
 
     /// Whether the recording thread submitted `tick` within 20 ms.
@@ -527,6 +538,7 @@ private:
     std::unique_ptr<MasterSemaphore> master_semaphore;
     FragmentBarrierState fragment_barrier;
     bool render_pass_has_stores{};
+    bool render_pass_used_xfb{};
     bool compute_writes_pending{};
     bool graphics_pipeline_missing{};
     std::unique_ptr<CommandPool> command_pool;
