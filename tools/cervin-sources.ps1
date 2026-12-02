@@ -4,7 +4,8 @@
 #   tools\cervin-sources.cmd -Tout        affiche aussi les commits sans mot-clé
 #   tools\cervin-sources.cmd -MarquerVu   enregistre l'état actuel comme « vu »
 #
-# Sources suivies : Fritchii (nouvelles releases fritchii-v*), Trudy (main) et Eglantine (nx2).
+# Sources suivies : Fritchii (nouvelles releases fritchii-v*), Trudy (main) et Eglantine (nx2, et
+# nx2-experimental depuis 2026-12-02 : son travail se fait là, nx2 ne reçoit plus que la doc).
 # Les commits sont classés par mots-clés : [MKW], [RTX/Perf], [OoT]. Ceux que Cervin a déjà repris
 # (cherry-pick -x) sont marqués [déjà repris]. L'état « vu » est gardé dans .git/cervin-sources.json
 # (jamais commité).
@@ -30,10 +31,11 @@ $state = [ordered]@{
     fritchii_tag = 'fritchii-v6.5'
     trudy        = '76ffeff7a'
     eglantine    = '835019fec'
+    eglantine_exp = ''
 }
 if (Test-Path $stateFile) {
     $saved = Get-Content $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json
-    foreach ($key in @('fritchii_tag', 'trudy', 'eglantine')) {
+    foreach ($key in @('fritchii_tag', 'trudy', 'eglantine', 'eglantine_exp')) {
         if ($saved.$key) { $state[$key] = $saved.$key }
     }
 }
@@ -42,6 +44,13 @@ Write-Host 'Récupération des sources (Fritchii, Trudy, Eglantine)...' -Foregro
 & git -C $repo fetch --quiet fritchii --tags 2>$null
 & git -C $repo fetch --quiet trudy main 2>$null
 & git -C $repo fetch --quiet eglantine nx2 2>$null
+& git -C $repo fetch --quiet eglantine nx2-experimental:refs/remotes/eglantine/nx2-experimental 2>$null
+# Jamais marquée « vue » : à partir de l'état de la branche le jour où Cervin est né.
+if (-not $state.eglantine_exp) {
+    $start = Invoke-Git rev-list -1 --before=2026-11-23 eglantine/nx2-experimental
+    $first = [string]($start | Select-Object -First 1)
+    if ($first) { $state.eglantine_exp = $first.Substring(0, 9) }
+}
 
 # Commits que Cervin a déjà repris : « (cherry picked from commit <sha>) », ou cités par leur
 # numéro dans les messages des commits de Cervin (« From Eglantine 894f2c119 », adaptés à la main).
@@ -100,6 +109,9 @@ if ($newest -ne $state.fritchii_tag) {
 
 $total += Show-Commits 'Trudy (RTX/Ryzen)' "$($state.trudy)..trudy/main"
 $total += Show-Commits 'Eglantine (MKW)' "$($state.eglantine)..eglantine/nx2"
+if ($state.eglantine_exp) {
+    $total += Show-Commits 'Eglantine expérimental' "$($state.eglantine_exp)..eglantine/nx2-experimental"
+}
 
 Write-Host ''
 if ($MarquerVu) {
@@ -107,6 +119,7 @@ if ($MarquerVu) {
         fritchii_tag = $newest
         trudy        = (Invoke-Git rev-parse --short=9 trudy/main)[0]
         eglantine    = (Invoke-Git rev-parse --short=9 eglantine/nx2)[0]
+        eglantine_exp = (Invoke-Git rev-parse --short=9 eglantine/nx2-experimental)[0]
         checked      = (Get-Date -Format 'yyyy-MM-dd HH:mm')
     }
     $now | ConvertTo-Json | Set-Content -Path $stateFile -Encoding UTF8
