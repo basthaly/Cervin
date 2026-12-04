@@ -11602,6 +11602,18 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
             <translation>Fréquence d'images d'Ocarina of Time. Clique pour basculer entre 60 FPS et 30 FPS (PC modestes) ; l'effet est immédiat.</translation>
         </message>
         <message>
+            <source>Mario Kart World frame rate. Click to switch between 60 FPS and 30 FPS (lower-end PCs); it takes effect at once.</source>
+            <translation>Fréquence d'images de Mario Kart World. Clique pour basculer entre 60 FPS et 30 FPS (PC modestes) ; l'effet est immédiat.</translation>
+        </message>
+        <message>
+            <source>Mario Kart World: the dynamic FPS mode is on; restart the game to change it</source>
+            <translation>Mario Kart World : le mode FPS dynamique est activé ; relance le jeu pour changer</translation>
+        </message>
+        <message>
+            <source>Mario Kart World: takes effect the next time the game starts</source>
+            <translation>Mario Kart World : prendra effet au prochain lancement du jeu</translation>
+        </message>
+        <message>
             <location line="+68" />
             <source>&amp;Clear Recent Files</source>
             <translation>&amp;Effacer les fichiers récents</translation>

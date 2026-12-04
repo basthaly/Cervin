@@ -2797,6 +2797,7 @@ void MainWindow::BootGame(const QString& filename, Service::AM::FrontendAppletPa
     loading_screen->show();
 
     emulation_running = true;
+    UpdateOotFpsButton(); // the running game's frame rate (Mario Kart World or OoT)
     if (ui->action_Fullscreen->isChecked()) {
         ShowFullscreen();
     } else if (!isMaximized()) {
@@ -6044,13 +6045,44 @@ void MainWindow::UpdateGPUAccuracyButton() {
     gpu_accuracy_button->setChecked(gpu_accuracy != Settings::GpuAccuracy::Low);
 }
 
+// Cervin (owner 2026-12-04, "le bouton en bas ne marche pas"): with Mario Kart World running the
+// button is its 30 FPS mode (switched at once, FileSys::SwitchMkw30FpsLive); otherwise Ocarina of
+// Time's, as before. It only ever switched OoT's, so in Mario Kart it did nothing.
+static bool IsMkwRunningNow(bool emulation_running) {
+    return emulation_running && QtCommon::system != nullptr &&
+           !QtCommon::system->IsShuttingDown() &&
+           QtCommon::system->GetApplicationProcessProgramID() == Settings::MarioKartWorldProgramId;
+}
+
 void MainWindow::UpdateOotFpsButton() {
-    const bool fps30 = Settings::values.oot_30fps.GetValue();
+    const bool mkw = IsMkwRunningNow(emulation_running);
+    const bool fps30 =
+        mkw ? Settings::values.mkw_30fps.GetValue() : Settings::values.oot_30fps.GetValue();
     oot_fps_button->setChecked(fps30);
     oot_fps_button->setText(fps30 ? tr("30 FPS") : tr("60 FPS"));
+    oot_fps_button->setToolTip(
+        mkw ? tr("Mario Kart World frame rate. Click to switch between 60 FPS and 30 FPS "
+                 "(lower-end PCs); it takes effect at once.")
+            : tr("Ocarina of Time frame rate. Click to switch between 60 FPS and 30 FPS "
+                 "(lower-end PCs); it takes effect at once."));
 }
 
 void MainWindow::OnToggleOotFrameRate() {
+    if (IsMkwRunningNow(emulation_running)) {
+        const bool fps30 = !Settings::values.mkw_30fps.GetValue();
+        Settings::values.mkw_30fps.SetValue(fps30);
+        config->SaveAllValues();
+        const bool switched = FileSys::SwitchMkw30FpsLive(*QtCommon::system, fps30);
+        UpdateOotFpsButton();
+        if (!switched) {
+            statusBar()->showMessage(
+                Settings::values.mkw_dynamic_fps.GetValue()
+                    ? tr("Mario Kart World: the dynamic FPS mode is on; restart the game to change it")
+                    : tr("Mario Kart World: takes effect the next time the game starts"),
+                5000);
+        }
+        return;
+    }
     Settings::values.oot_30fps.SetValue(!Settings::values.oot_30fps.GetValue());
     Settings::values.oot_fps_asked.SetValue(true);
     UpdateOotFpsButton();
