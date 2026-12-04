@@ -823,7 +823,12 @@ void BufferCache<P>::DownloadMemory(DAddr device_addr, u64 size) {
                 // page by page waits for the GPU once instead of once a page.
                 constexpr u64 SmallDownloadCoalesceTrigger = 64_KiB;
                 constexpr u64 MaxCoalescedDownloadBytes = 256_KiB;
-                if (size <= SmallDownloadCoalesceTrigger &&
+                // CERVIN_DOWNLOAD_COALESCE=0: only the bytes asked for, as before.
+                static const bool coalesce = [] {
+                    const char* const value = std::getenv("CERVIN_DOWNLOAD_COALESCE");
+                    return value == nullptr || value[0] != '0';
+                }();
+                if (coalesce && size <= SmallDownloadCoalesceTrigger &&
                     memory_tracker.IsRegionGpuModified(start, end - start)) {
                     end = CoalesceContiguousDownloadEnd(start, end, buffer_end,
                                                         Core::DEVICE_PAGESIZE,

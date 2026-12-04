@@ -3,6 +3,7 @@
 #pragma once
 
 #include <array>
+#include <cstdlib>
 #include <span>
 
 #include "shader_recompiler/frontend/ampere/program_override.h"
@@ -17,7 +18,13 @@ namespace VideoCommon {
 /// own value. Only this exact program (size and fingerprint), so nothing else changes.
 inline bool ApplyMkwZeroDepthFallback(std::span<const Shader::Ampere::Instruction> source,
                                       Shader::Ampere::LoweredProgram& program) {
-    if (!program || source.size_bytes() != 0x3b0 ||
+    // CERVIN_MKW_WAVE_FIX=0 leaves the shader as the game made it (owner 2026-12-04: Lakitu kept
+    // putting the kart back in a loop in Survival with it on; to find out if this is why).
+    static const bool enabled = [] {
+        const char* const value = std::getenv("CERVIN_MKW_WAVE_FIX");
+        return value == nullptr || value[0] != '0';
+    }();
+    if (!enabled || !program || source.size_bytes() != 0x3b0 ||
         Shader::Ampere::NativeProgramKey(source) != 0x5a4f3726590efb17ULL ||
         program.source_instruction_offsets.size() != source.size()) {
         return false;
