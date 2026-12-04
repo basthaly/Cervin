@@ -1220,6 +1220,34 @@ auto TextureCache<P>::QueueLostWriteback(ImageId image_id, Image& image, u8 path
 }
 
 template <class P>
+int TextureCache<P>::PublishComputeCollisionImage(u32 index) {
+    const ImageViewId view_id = VisitImageView(index, true);
+    if (!view_id || !slot_image_views[view_id].image_id) {
+        return 1;
+    }
+    Image& image = slot_images[slot_image_views[view_id].image_id];
+    const ImageInfo& info = image.info;
+    // The game writes a CPU-readable 256x256 pitch-linear SNORM height map.
+    if (info.type != ImageType::Linear || info.format != PixelFormat::R16G16B16A16_SNORM ||
+        info.size.width != 256 || info.size.height != 256 || info.size.depth != 1 ||
+        info.pitch != 2048 || info.resources.layers != 1 || info.resources.levels != 1) {
+        return 2;
+    }
+    if (!IsDownloadable(image) || True(image.flags & ImageFlagBits::Sparse) ||
+        !gpu_memory->IsFullyMappedRange(image.gpu_addr, image.guest_size_bytes)) {
+        return 3;
+    }
+    const auto copies = FullDownloadCopies(info);
+    auto map = runtime.DownloadStagingBuffer(image.unswizzled_size_bytes);
+    image.DownloadMemory(map, copies);
+    runtime.Finish();
+    SwizzleImage(*gpu_memory, image.gpu_addr, info, copies, map.mapped_span, swizzle_data_buffer);
+    NoteWriteback(image); // FRITCHII_LOST_WRITEBACK's order check
+    image.flags &= ~ImageFlagBits::GpuModified;
+    return 0;
+}
+
+template <class P>
 void TextureCache<P>::NoteWriteback(const ImageBase& image) {
     recent_writebacks[recent_writeback_next] = RecentWriteback{
         .cpu_addr = image.cpu_addr,

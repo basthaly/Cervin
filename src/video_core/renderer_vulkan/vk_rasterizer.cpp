@@ -18,6 +18,7 @@
 #include <limits>
 #include <cstdio>
 #include <cstdlib>
+#include <unordered_map>
 #include <filesystem>
 #include <tuple>
 #include <set>
@@ -91,6 +92,7 @@
 #include "video_core/texture_cache/texture_cache_base.h"
 #include "video_core/texture_cache/image_info.h"
 #include "video_core/texture_cache/util.h"
+#include "video_core/textures/texture.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 #include "video_core/memory_manager.h"
@@ -5937,6 +5939,63 @@ void RasterizerVulkan::DispatchCompute() {
     } else {
         texture_lock.lock();
     }
+    // Mario Kart World's water surface collision height map (port of Eglantine 39a33c4a7, from
+    // Lichii #553; owner 2026-12-04: Lakitu kept putting the kart back in a loop on the
+    // airships in Survival). The game's CPU reads the map this compute program writes; it is
+    // written back to guest memory right after the dispatch, waiting for the GPU, so the CPU
+    // never reads an old or empty one. CERVIN_MKW_COLLISION_MAP=0 turns it off. The statics are
+    // used under the texture cache's lock only.
+    const auto publish_mkw_collision_map = [&] {
+        static const bool enabled = [] {
+            const char* const value = std::getenv("CERVIN_MKW_COLLISION_MAP");
+            return value == nullptr || value[0] != '0';
+        }();
+        static std::unordered_map<u64, bool> map_programs;
+        static std::array<u64, 4> results{};
+        static u64 played_skipped{};
+        if (!enabled) {
+            return;
+        }
+        const auto& launch = kepler_compute->launch_description;
+        if ((launch.const_buffer_enable_mask & 1) == 0 ||
+            launch.const_buffer_config[0].size < 0x3c) {
+            return;
+        }
+        const u64 hash = pipeline->ShaderHash();
+        auto it = map_programs.find(hash);
+        if (it == map_programs.end()) {
+            if (onef_play != nullptr) {
+                return; // a played dispatch's engine state is E's: not looked at
+            }
+            it = map_programs
+                     .emplace(hash, pipeline_cache.CurrentComputeNativeKey() == 0x6e0ae200ee9aa220ULL)
+                     .first;
+        }
+        if (!it->second) {
+            return;
+        }
+        if (onef_play != nullptr) {
+            if (played_skipped++ == 0) {
+                LOG_WARNING(Render_Vulkan, "Mario Kart World: collision map dispatch played by "
+                                           "the follower, not written back");
+            }
+            return;
+        }
+        // WaterSurfaceCollisionHeightMap holds its output handle in CB0 at 0x38.
+        const u32 handle = gpu_memory->Read<u32>(launch.const_buffer_config[0].Address() + 0x38);
+        const u32 index = Tegra::Texture::TexturePair(handle, launch.linked_tsc != 0).first;
+        const int result = texture_cache.PublishComputeCollisionImage(index);
+        const u64 count = ++results[static_cast<size_t>(result) & 3];
+        if (count == 1 || (result == 0 && count % 3600 == 0)) {
+            static constexpr std::array<const char*, 4> what{
+                "written back", "no image view", "not the map's shape",
+                "not downloadable or not mapped"};
+            LOG_INFO(Render_Vulkan,
+                     "Mario Kart World: water collision map {} (program {:016x}, {} written back "
+                     "so far)",
+                     what[static_cast<size_t>(result) & 3], hash, results[0]);
+        }
+    };
     // fable_memstage_compute_brief 3 (GPU profile 2): the dispatch by what its fill marks (the
     // cache's lock is held from here to the end), and what else it took.
     struct DispatchKinds {
@@ -6333,6 +6392,7 @@ void RasterizerVulkan::DispatchCompute() {
         dispatch_kinds.recorded = true;
         dispatch_kinds.indirect = true;
         note_write_streaks();
+        publish_mkw_collision_map();
         return;
     }
     const std::array<u32, 3> dim{qmd.grid_dim_x, qmd.grid_dim_y, qmd.grid_dim_z};
@@ -6473,6 +6533,7 @@ void RasterizerVulkan::DispatchCompute() {
     }
     dispatch_kinds.recorded = true;
     dispatch_kinds.replaced = replacement != nullptr;
+    publish_mkw_collision_map();
 
     if (!can_replace) {
         TryOcarinaUpscale(*pipeline, false);

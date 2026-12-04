@@ -334,6 +334,12 @@ public:
     /// Mark an image as modified from the GPU
     void MarkModification(ImageId id) noexcept;
 
+    /// Mario Kart World's water surface collision height map (port of Eglantine 39a33c4a7): the
+    /// compute image at descriptor `index`, written back to guest memory now, waiting for the
+    /// GPU. Only the map's exact shape. Caller holds the cache mutex. 0: written back, otherwise
+    /// why not (1 no view, 2 not the map's shape, 3 not downloadable or not mapped).
+    int PublishComputeCollisionImage(u32 index);
+
     /// Fill image_view_ids with the graphics/compute images in indices
     void FillImageViews(std::span<ImageViewInOut> views, bool compute, bool blacklist = true);
 

@@ -227,6 +227,10 @@ public:
 
     [[nodiscard]] ComputePipeline* CurrentComputePipeline();
 
+    /// The current compute program's native (Switch 2) fingerprint when its shader is known,
+    /// otherwise 0. Looks only (no translation, no hook).
+    [[nodiscard]] u64 CurrentComputeNativeKey() const;
+
     /// FRITCHII_ASYNC_COMPUTE_SKIP: waits for `pipeline` at most what is left of this frame's
     /// FRITCHII_PIPELINE_WAIT_BUDGET (shared with the draws; 0 = no wait). True when built by
     /// then. GPU thread.

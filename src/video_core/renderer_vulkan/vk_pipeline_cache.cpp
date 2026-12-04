@@ -5628,6 +5628,11 @@ void PipelineCache::NoteUnboundPointerSlots(const ComputePipelineCacheKey& key,
              compute_unbound_logged == MaxLines ? " (last such line this session)" : "");
 }
 
+u64 PipelineCache::CurrentComputeNativeKey() const {
+    const VideoCommon::ShaderInfo* const shader = KnownComputeShader();
+    return shader && shader->lowered_native ? shader->lowered_native->native_program_key : 0;
+}
+
 ComputePipeline* PipelineCache::CurrentComputePipeline() {
 
     const ShaderInfo* const shader{ComputeShader()};
