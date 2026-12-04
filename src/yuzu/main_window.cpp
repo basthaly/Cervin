@@ -6059,10 +6059,14 @@ void MainWindow::UpdateOotFpsButton() {
     const bool fps30 =
         mkw ? Settings::values.mkw_30fps.GetValue() : Settings::values.oot_30fps.GetValue();
     oot_fps_button->setChecked(fps30);
-    oot_fps_button->setText(fps30 ? tr("30 FPS") : tr("60 FPS"));
+    // Mario Kart World outside its 30 FPS mode picks 60 or 30 itself, frame by frame, by how fast
+    // its frames come (owner 2026-12-04: "60 FPS" on the button with "Game: 30 FPS" beside it
+    // looked like a button that did nothing). Its label says so.
+    oot_fps_button->setText(fps30 ? tr("30 FPS") : mkw ? tr("AUTO FPS") : tr("60 FPS"));
     oot_fps_button->setToolTip(
-        mkw ? tr("Mario Kart World frame rate. Click to switch between 60 FPS and 30 FPS "
-                 "(lower-end PCs); it takes effect at once.")
+        mkw ? tr("Mario Kart World frame rate: AUTO lets the game pick 60 or 30 FPS by itself "
+                 "(30 when the PC can't keep up), 30 FPS holds it at 30. Click to switch; it "
+                 "takes effect at once.")
             : tr("Ocarina of Time frame rate. Click to switch between 60 FPS and 30 FPS "
                  "(lower-end PCs); it takes effect at once."));
 }
