@@ -8,6 +8,18 @@
 #include <utility>
 
 #include <QApplication>
+#include <QClipboard>
+#include <QDialog>
+#include <QDrag>
+#include <QFileIconProvider>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QMimeData>
+#include <QMouseEvent>
+#include <QPushButton>
+#include <QSettings>
+#include <QVBoxLayout>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
@@ -402,22 +414,215 @@ void ShowInExplorer(const QString& path) {
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
 }
 
+// Cervin (owner 2026-12-05: sending many logs, the save dialog, the message box and the Explorer
+// window every time were a pain): the folder is chosen once and kept in export-log.ini next to
+// the config; each export goes straight there, and a small window shows the zip as a tile to
+// drag into Discord or any other program (or copy), without opening Explorer.
+QString FolderSettingsPath() {
+    return QDir(QString::fromStdString(Common::FS::PathToUTF8String(
+                    Common::FS::GetEdenPath(Common::FS::EdenPath::ConfigDir))))
+        .filePath(QStringLiteral("export-log.ini"));
+}
+
+QString SavedFolder() {
+    const QSettings settings(FolderSettingsPath(), QSettings::IniFormat);
+    const QString folder = settings.value(QStringLiteral("folder")).toString();
+    return !folder.isEmpty() && QDir(folder).exists() ? folder : QString{};
+}
+
+/// Asks for the logs' folder (starting at the saved one, else Downloads) and keeps it. Empty if
+/// the player cancelled.
+QString AskFolder(QWidget* parent) {
+    QString start = SavedFolder();
+    if (start.isEmpty()) {
+        start = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    }
+    const QString folder = QFileDialog::getExistingDirectory(
+        parent, QObject::tr("Choose the folder for your logs"), start);
+    if (folder.isEmpty()) {
+        return {};
+    }
+    QSettings settings(FolderSettingsPath(), QSettings::IniFormat);
+    settings.setValue(QStringLiteral("folder"), folder);
+    settings.sync();
+    return folder;
+}
+
+/// Cervin-log-<date>-<time>.zip in `folder`; with the seconds if that name is taken already.
+QString NewZipPath(const QString& folder) {
+    const QDateTime now = QDateTime::currentDateTime();
+    QString path = QDir(folder).filePath(
+        QStringLiteral("Cervin-log-%1.zip").arg(now.toString(QStringLiteral("yyyy-MM-dd-HHmm"))));
+    for (int n = 2; QFileInfo::exists(path); ++n) {
+        path = QDir(folder).filePath(
+            QStringLiteral("Cervin-log-%1%2.zip")
+                .arg(now.toString(QStringLiteral("yyyy-MM-dd-HHmmss")),
+                     n == 2 ? QString{} : QStringLiteral("-%1").arg(n)));
+    }
+    return path;
+}
+
+QMimeData* FileMime(const QString& path) {
+    auto* mime = new QMimeData;
+    mime->setUrls({QUrl::fromLocalFile(path)});
+    return mime;
+}
+
+/// The exported zip as a tile: drag it out of Cervin into Discord, a browser or Explorer.
+class FileTile : public QFrame {
+public:
+    explicit FileTile(QWidget* parent) : QFrame(parent) {
+        setObjectName(QStringLiteral("exportLogTile"));
+        setFrameShape(QFrame::StyledPanel);
+        setCursor(Qt::OpenHandCursor);
+        setToolTip(QObject::tr("Drag this file into Discord or any other program"));
+        auto* layout = new QHBoxLayout(this);
+        layout->setContentsMargins(12, 10, 12, 10);
+        layout->setSpacing(12);
+        icon_label = new QLabel(this);
+        layout->addWidget(icon_label);
+        auto* text = new QVBoxLayout;
+        text->setSpacing(2);
+        name_label = new QLabel(this);
+        QFont bold = name_label->font();
+        bold.setBold(true);
+        name_label->setFont(bold);
+        folder_label = new QLabel(this);
+        folder_label->setStyleSheet(QStringLiteral("color: palette(mid);"));
+        text->addWidget(name_label);
+        text->addWidget(folder_label);
+        layout->addLayout(text, 1);
+    }
+
+    void SetPath(const QString& new_path) {
+        path = new_path;
+        const QFileInfo info(path);
+        icon_label->setPixmap(QFileIconProvider().icon(info).pixmap(32, 32));
+        name_label->setText(info.fileName());
+        folder_label->setText(QDir::toNativeSeparators(info.absolutePath()));
+    }
+
+    const QString& Path() const {
+        return path;
+    }
+
+protected:
+    void mousePressEvent(QMouseEvent* event) override {
+        if (event->button() == Qt::LeftButton) {
+            press = event->position().toPoint();
+            pressed = true;
+        }
+        QFrame::mousePressEvent(event);
+    }
+
+    void mouseReleaseEvent(QMouseEvent* event) override {
+        pressed = false;
+        QFrame::mouseReleaseEvent(event);
+    }
+
+    void mouseMoveEvent(QMouseEvent* event) override {
+        if (!pressed || (event->position().toPoint() - press).manhattanLength() <
+                            QApplication::startDragDistance()) {
+            QFrame::mouseMoveEvent(event);
+            return;
+        }
+        pressed = false;
+        auto* drag = new QDrag(this);
+        drag->setMimeData(FileMime(path));
+        drag->setPixmap(QFileIconProvider().icon(QFileInfo(path)).pixmap(32, 32));
+        drag->exec(Qt::CopyAction);
+    }
+
+private:
+    QString path;
+    QLabel* icon_label{};
+    QLabel* name_label{};
+    QLabel* folder_label{};
+    QPoint press;
+    bool pressed{};
+};
+
+/// Moves `path` into `folder` (a copy and a delete across drives). The new path, or `path` if
+/// it could not move.
+QString MoveInto(const QString& path, const QString& folder) {
+    const QString target = NewZipPath(folder);
+    if (QFile::rename(path, target)) {
+        return target;
+    }
+    if (QFile::copy(path, target)) {
+        QFile::remove(path);
+        return target;
+    }
+    return path;
+}
+
+/// Not modal: the main window stays usable, and the window can stay open to drag from.
+void ShowExported(QWidget* parent, const QString& path) {
+    auto* dialog = new QDialog(parent);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(QObject::tr("Log Exported"));
+    dialog->setMinimumWidth(460);
+    auto* layout = new QVBoxLayout(dialog);
+    auto* hint = new QLabel(QObject::tr("Drag the file into your message, or copy it and paste "
+                                        "it there."),
+                            dialog);
+    hint->setWordWrap(true);
+    layout->addWidget(hint);
+    auto* tile = new FileTile(dialog);
+    tile->SetPath(path);
+    layout->addWidget(tile);
+    auto* note = new QLabel(QObject::tr("Your Windows user name and PC name are removed from it."),
+                            dialog);
+    note->setWordWrap(true);
+    note->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    layout->addWidget(note);
+
+    auto* buttons = new QHBoxLayout;
+    auto* copy = new QPushButton(QObject::tr("Copy"), dialog);
+    auto* open = new QPushButton(QObject::tr("Show in folder"), dialog);
+    auto* change = new QPushButton(QObject::tr("Change folder..."), dialog);
+    auto* close = new QPushButton(QObject::tr("Close"), dialog);
+    buttons->addWidget(copy);
+    buttons->addWidget(open);
+    buttons->addWidget(change);
+    buttons->addStretch(1);
+    buttons->addWidget(close);
+    layout->addLayout(buttons);
+
+    QObject::connect(copy, &QPushButton::clicked, dialog, [tile, copy] {
+        QApplication::clipboard()->setMimeData(FileMime(tile->Path()));
+        copy->setText(QObject::tr("Copied"));
+    });
+    QObject::connect(open, &QPushButton::clicked, dialog,
+                     [tile] { ShowInExplorer(tile->Path()); });
+    QObject::connect(change, &QPushButton::clicked, dialog, [dialog, tile, copy] {
+        const QString folder = AskFolder(dialog);
+        if (folder.isEmpty() ||
+            QDir(folder) == QDir(QFileInfo(tile->Path()).absolutePath())) {
+            return;
+        }
+        tile->SetPath(MoveInto(tile->Path(), folder));
+        copy->setText(QObject::tr("Copy"));
+    });
+    QObject::connect(close, &QPushButton::clicked, dialog, &QDialog::close);
+    close->setDefault(true);
+    dialog->show();
+    dialog->raise();
+    dialog->activateWindow();
+}
+
 } // namespace
 
 void Export(QWidget* parent, const std::vector<VkDeviceInfo::Record>& vk_device_records) {
-    const QString desktop = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
-    const QString default_name =
-        QStringLiteral("Cervin-log-%1.zip")
-            .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd-HHmm")));
-    QString path = QFileDialog::getSaveFileName(
-        parent, QObject::tr("Export Log"), QDir(desktop).filePath(default_name),
-        QObject::tr("Zip file (*.zip)"));
-    if (path.isEmpty()) {
-        return;
+    // The folder is asked only the first time (or when the saved one is gone).
+    QString folder = SavedFolder();
+    if (folder.isEmpty()) {
+        folder = AskFolder(parent);
+        if (folder.isEmpty()) {
+            return;
+        }
     }
-    if (!path.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive)) {
-        path += QStringLiteral(".zip");
-    }
+    const QString path = NewZipPath(folder);
 
     QApplication::setOverrideCursor(Qt::WaitCursor);
 
@@ -487,27 +692,12 @@ void Export(QWidget* parent, const std::vector<VkDeviceInfo::Record>& vk_device_
         QMessageBox::warning(parent, QObject::tr("Export Log"),
                              QObject::tr("Couldn't save the log to %1.\nTry another folder.")
                                  .arg(QDir::toNativeSeparators(path)));
+        // The next export asks for a folder again.
+        QSettings(FolderSettingsPath(), QSettings::IniFormat).remove(QStringLiteral("folder"));
         return;
     }
 
-    ShowInExplorer(path);
-
-    QMessageBox box(parent);
-    box.setIcon(QMessageBox::Information);
-    box.setWindowTitle(QObject::tr("Log Exported"));
-    box.setText(QObject::tr("<b>Saved %1</b>").arg(QFileInfo(path).fileName().toHtmlEscaped()));
-    box.setInformativeText(QObject::tr(
-        "Attach this file to your Cervin issue report."
-        "<br><br>What's inside:"
-        "<ul style='margin-left:-20px'>"
-        "<li>Your log from this session and the one before</li>"
-        "<li>Your Cervin version and the settings that matter for support</li>"
-        "<li>A short summary of your PC: Windows version, CPU, graphics card and driver, RAM "
-        "and screen</li>"
-        "</ul>"
-        "Your Windows user name and PC name are removed. Nothing else from your PC is in it."));
-    box.setStandardButtons(QMessageBox::Ok);
-    box.exec();
+    ShowExported(parent, path);
 }
 
 } // namespace ExportLog

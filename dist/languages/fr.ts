@@ -16091,6 +16091,41 @@ Essaie un autre dossier.</translation>
         </message>
         <message>
             <location line="+1" />
+            <source>Choose the folder for your logs</source>
+            <translation>Choisis le dossier de tes journaux</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Drag this file into Discord or any other program</source>
+            <translation>Fais glisser ce fichier dans Discord ou un autre logiciel</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Drag the file into your message, or copy it and paste it there.</source>
+            <translation>Fais glisser le fichier dans ton message, ou copie-le et colle-le dedans.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Your Windows user name and PC name are removed from it.</source>
+            <translation>Ton nom d'utilisateur Windows et le nom de ton PC en sont retirés.</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Show in folder</source>
+            <translation>Afficher dans le dossier</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Change folder...</source>
+            <translation>Changer de dossier...</translation>
+        </message>
+        <message>
+            <location line="+1" />
+            <source>Copied</source>
+            <translation>Copié</translation>
+        </message>
+        <message>
+            <location line="+1" />
             <source>&lt;b&gt;Saved %1&lt;/b&gt;</source>
             <translation>&lt;b&gt;%1 enregistré&lt;/b&gt;</translation>
         </message>
