@@ -757,8 +757,17 @@ std::optional<VideoCore::RasterizerDownloadArea> BufferCache<P>::GetFlushArea(DA
         }
         return std::nullopt;
     }();
+    // Never Mario Kart World, whatever EDEN_NX2_PREFLUSH says (it is built in at 1 for Ocarina of
+    // Time): its CPU then read stale GPU-written words and Lakitu kept taking the player, and the
+    // computer racers, on Knockout's airships (owner 2026-12-05: loops with every setting, gone
+    // with EDEN_NX2_PREFLUSH=0 alone, never in Eglantine). CERVIN_MKW_PREFLUSH=1 lets it preflush.
+    static const bool mkw_preflush = [] {
+        const char* value = std::getenv("CERVIN_MKW_PREFLUSH");
+        return value != nullptr && value[0] == '1';
+    }();
     const bool preflush =
-        forced_preflush.value_or(!Tegra::g_nx2_ampere.load(std::memory_order_relaxed));
+        forced_preflush.value_or(!Tegra::g_nx2_ampere.load(std::memory_order_relaxed)) &&
+        (mkw_preflush || Settings::GetCurrentProgramID() != Settings::MarioKartWorldProgramId);
     if (!area->preemtive) {
         if (Nx2DownloadTrace::g_enabled) [[unlikely]] {
             Nx2DownloadTrace::Marked(device_addr_start_aligned,
