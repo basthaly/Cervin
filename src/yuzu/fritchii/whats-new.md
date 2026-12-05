@@ -1,40 +1,46 @@
-## Cervin v1.1 — Nouvelle interface, Paramètres repensés, Mario Kart World plus léger
-
-### Une interface toute neuve
-
-- **Tout est redessiné** : l'accueil avec ton jeu en grand et ses réglages rapides, la fiche de
-  chaque jeu, la barre de gauche, l'écran de chargement, la barre d'état en jeu, et le menu ≡ qui
-  regroupe Fichier, Jeu, Vue, Outils et Aide dans un seul panneau.
-- **Cervin s'ouvre en plein écran fenêtré**, et ne demande plus « Êtes-vous sûr ? » quand tu
-  quittes un jeu (le réglage existe toujours).
-
-### En jeu : la touche Échap
-
-- **Plus de bandeau en haut du jeu** : Échap ouvre un menu (pause, capture, multijoueur,
-  paramètres, plein écran, quitter) avec les FPS et le temps d'image.
-- **Le menu ne met pas le jeu en pause tout seul**, pour ne pas te faire perdre une course en
-  ligne : la pause est un bouton à part.
-
-### Paramètres repensés
-
-- **Global ou pour un jeu** : choisis en haut si tu règles tous les jeux ou un seul.
-- **Graphismes en trois niveaux** : Essentiels, Avancé, Expert. Simple au départ, tout reste
-  modifiable.
-- **Réglages recommandés pour Mario Kart World et Ocarina of Time**, à cocher un par un.
-- **Toutes les rubriques sont dans la nouvelle page** : Manettes (les 8 joueurs et leurs
-  options), Réseau, Dossiers et jeux, Interface, et Raccourcis (on clique puis on appuie sur les
-  touches). L'assignation des boutons d'une manette ouvre encore la page classique.
-
-### Multijoueur
-
-- **Les salons en cartes**, une page de salon avec la discussion et les joueurs, ton pseudo
-  dans les messages, et les fenêtres réseau intégrées à Cervin au lieu de passer devant tout.
-- **Un bouton Multijoueur** dans la barre de gauche.
+## Cervin v1.2 — Mario Kart World : fin de la boucle de Lakitu, 30/60 FPS en pleine partie
 
 ### Mario Kart World
 
-- **La mémoire vidéo ne s'emballe plus** : les grandes textures de lumière sont gardées en
-  résolution réduite (environ 2 Go de moins après 10 minutes de Survie). Les cartes de 8 Go
-  devraient en profiter aussi, mais ce n'est pas encore testé sur une vraie carte de 8 Go.
-- **Moins de mémoire perdue pendant les longues sessions** (gestion du cache de textures et des
-  priorités mémoire de Vulkan), encore en rodage.
+- **Lakitu ne te ramène plus en boucle** sur les bateaux volants de la Survie : il prenait ton
+  kart et ceux de l'ordinateur sans arrêt, comme s'ils étaient hors piste.
+- **Le bouton 60/30 FPS de la barre d'état change Mario Kart World en pleine partie**, sans
+  redémarrer. Hors du mode 30 FPS, il affiche AUTO : le jeu choisit lui-même entre 60 et 30.
+  Le mode dynamique demande toujours un redémarrage.
+- **Les réglages recommandés ne remplacent plus tes choix** : si tu changes l'un d'eux à la main,
+  les réglages recommandés se désactivent, au lieu de revenir à chaque lancement.
+- **Plus de vagues sur la terre sèche** par endroits (correction reprise d'Eglantine).
+- **Moins d'attentes entre le jeu et la carte graphique** (morceaux des optimisations
+  d'Eglantine).
+- **Son plus fiable** : les deux services audio Opus ne se mélangent plus leurs réponses
+  (correction reprise d'Eglantine).
+
+### Génération d'images (expérimental)
+
+- **Nouveau choix dans Graphismes : Génération d'images**, désactivée par défaut. Elle ajoute
+  une image calculée entre deux images du jeu quand ton écran va au moins 1,8 fois plus vite
+  que le jeu (par exemple 30 FPS sur un écran 60 Hz ou plus). Elle ne retarde jamais une vraie
+  image du jeu et ne coûte rien quand le jeu est déjà à la traîne.
+
+### Paramètres et multijoueur
+
+- **Les réglages de Mario Kart World et d'Ocarina of Time ont leur page Jeux**, à part des
+  réglages pour tous les jeux.
+- **Configurer une manette ouvre ses commandes dans la page Paramètres**, plus dans l'ancienne
+  fenêtre.
+- **Créer un salon, rejoindre par adresse et la modération** sont redessinés.
+- **Rejoindre ou créer un salon pendant une partie** ne pose plus de question cachée derrière
+  le jeu.
+- **Le bouton GRAPHISMES de la barre d'état disparaît** : ses choix sont dans
+  Paramètres > Graphismes.
+
+### Divers
+
+- **Exporter le journal** : le dossier n'est demandé qu'une fois, puis une petite fenêtre montre
+  le zip à glisser directement dans Discord.
+- **La mise à jour patiente davantage** quand un fichier est bloqué (anti-triche d'un autre jeu,
+  antivirus) et te dit quoi fermer.
+
+### Encore connu
+
+- Le son peut grésiller pendant la vidéo d'intro de Mario Kart World.
