@@ -38,6 +38,7 @@
 #include "video_core/guest_memory.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/memory_stage_link.h"
+#include "video_core/mkw_water_dump.h"
 #include "video_core/nx2_debug_control.h"
 #include "video_core/nx2_fastdraw_count.h"
 #include "video_core/small_card.h"
@@ -1241,6 +1242,7 @@ int TextureCache<P>::PublishComputeCollisionImage(u32 index) {
     auto map = runtime.DownloadStagingBuffer(image.unswizzled_size_bytes);
     image.DownloadMemory(map, copies);
     runtime.Finish();
+    MaybeDumpMkwWaterMap(map.mapped_span); // CERVIN_MKW_WATER_DUMP=1 (test)
     SwizzleImage(*gpu_memory, image.gpu_addr, info, copies, map.mapped_span, swizzle_data_buffer);
     NoteWriteback(image); // FRITCHII_LOST_WRITEBACK's order check
     image.flags &= ~ImageFlagBits::GpuModified;
