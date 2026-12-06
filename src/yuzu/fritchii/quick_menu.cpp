@@ -205,7 +205,7 @@ void QuickMenu::activate(const QString& id) {
             // The room (or the rooms when in none) beside the menu, in the space right of it
             // (owner 2026-12-06); the menu stays, and the page's Back comes back to it.
             slot_open = true;
-            SetPageSlot(this, Slot(), [this] {
+            SetPageSlot(Slot(), [this] {
                 QTimer::singleShot(150, this, [this] {
                     if (!isVisible() || PageInSlot()) {
                         return; // another page took its place (the room after the rooms)
@@ -275,7 +275,7 @@ QRect QuickMenu::Slot() const {
 void QuickMenu::CloseSlot() {
     if (slot_open) {
         slot_open = false;
-        SetPageSlot(nullptr, {});
+        SetPageSlot({});
     }
 }
 
@@ -325,8 +325,16 @@ void QuickMenu::Follow() {
     if (geometry() != area) {
         setGeometry(area);
         if (slot_open) {
-            SetPageSlot(this, Slot(), {});
+            SetPageSlot(Slot());
         }
+    }
+}
+
+void QuickMenu::changeEvent(QEvent* event) {
+    QWidget::changeEvent(event);
+    // A click on the menu brings its window to the front, over the room beside it.
+    if (event->type() == QEvent::ActivationChange && isActiveWindow() && slot_open) {
+        QTimer::singleShot(0, this, [] { RaiseSlotPages(); });
     }
 }
 

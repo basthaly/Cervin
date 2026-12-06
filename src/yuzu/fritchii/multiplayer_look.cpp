@@ -219,10 +219,18 @@ QPushButton* AddButton(QBoxLayout* layout, QWidget* parent, const QString& text,
 /// The main window's multiplayer action (View Lobby, Start Room...), for buttons on the pages.
 void TriggerMainAction(QWidget* page, const char* name) {
     QWidget* const main = page->isWindow() ? page->parentWidget() : page->window();
-    if (main == nullptr) {
-        return;
+    QAction* action = main != nullptr
+                          ? main->window()->findChild<QAction*>(QLatin1String(name))
+                          : nullptr;
+    // Wherever the page hangs (over a game it is a window of its own), the action lives in the
+    // main window: look there too (2026-12-06: Create a room did nothing beside the menu).
+    for (QWidget* const top : QApplication::topLevelWidgets()) {
+        if (action != nullptr) {
+            break;
+        }
+        action = top->findChild<QAction*>(QLatin1String(name));
     }
-    if (auto* const action = main->window()->findChild<QAction*>(QLatin1String(name))) {
+    if (action != nullptr) {
         action->trigger();
     }
 }
