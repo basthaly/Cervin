@@ -3,6 +3,7 @@
 #pragma once
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -47,14 +48,25 @@ class QuickSettingsBridge : public QObject {
     /// The page's own block: players (controls), folders, shortcuts.
     Q_PROPERTY(QVariantMap extra READ Extra NOTIFY changed)
     // A game's page, "This game's settings" (owner 2026-12-06: Settings only sets the global
-    // values; a game's own values are set on its page, which shows only what differs).
-    /// The settings the game plays with a value of its own, different from the global one.
-    Q_PROPERTY(QVariantList gameOverrides READ GameOverrides NOTIFY changed)
+    // values; a game's own values are set on its page). Three ways in (owner 2026-12-06: "rendre
+    // la chose intuitive pour n'importe qui, en gardant un côté full modulaire"): by problem, by
+    // theme, and every setting in a table.
+    /// Every setting the game can have a value of its own for, with the value it plays with:
+    /// rows as in `rows`, plus entry, theme, tier (0 essentials, 1 advanced, 2 expert), own,
+    /// duplicate and globalText.
+    Q_PROPERTY(QVariantList gameAll READ GameAll NOTIFY changed)
+    /// The themes gameAll's rows are sorted in (picture, smoothness, stability, processor).
+    Q_PROPERTY(QStringList gameThemes READ GameThemes NOTIFY changed)
+    /// What can go wrong in a game, each with the changes that help: {label, icon, fixes:
+    /// [{label, yours, proposed, gain, cost, done, undo}]}.
+    Q_PROPERTY(QVariantList gameSymptoms READ GameSymptoms NOTIFY changed)
+    /// How many settings the game has a value of its own for, different from the global one.
+    Q_PROPERTY(int gameOwnCount READ GameOwnCount NOTIFY changed)
     /// Its own values that are the same as the global one: they keep the game from following a
     /// later change of the global value, mostly by mistake.
     Q_PROPERTY(QVariantList gameDuplicates READ GameDuplicates NOTIFY changed)
-    /// The settings it could have a value of its own for.
-    Q_PROPERTY(QVariantList gameCandidates READ GameCandidates NOTIFY changed)
+    /// How far the page opens: 0 problems only, 1 and the themes, 2 and the table. Remembered.
+    Q_PROPERTY(int gameDoor READ GameDoor WRITE SetGameDoor NOTIFY changed)
     /// False while a game runs or when the game's settings could not be read.
     Q_PROPERTY(bool gameReady READ GameReady NOTIFY changed)
 
@@ -81,8 +93,8 @@ public:
     [[nodiscard]] QQuickWidget* MakeView(QWidget* parent);
     /// The games the scope list offers: {name, program id}.
     void SetGames(std::vector<std::pair<QString, u64>> games);
-    /// The game whose page is open: its settings for gameOverrides, gameDuplicates,
-    /// gameCandidates and the recommended settings.
+    /// The game whose page is open: its settings for gameAll, gameSymptoms, gameDuplicates and
+    /// the recommended settings.
     void SetPageGame(u64 program_id);
     /// Reads the values again (opened, or a game started or stopped).
     void Reload();
@@ -105,9 +117,13 @@ public:
     [[nodiscard]] QString RecoTitle() const { return reco_title; }
     [[nodiscard]] QVariantList Reco() const { return reco; }
     [[nodiscard]] QVariantMap Extra() const { return extra; }
-    [[nodiscard]] QVariantList GameOverrides() const { return game_overrides; }
+    [[nodiscard]] QVariantList GameAll() const { return game_all; }
+    [[nodiscard]] QStringList GameThemes() const;
+    [[nodiscard]] QVariantList GameSymptoms() const { return game_symptoms; }
+    [[nodiscard]] int GameOwnCount() const { return game_own_count; }
     [[nodiscard]] QVariantList GameDuplicates() const { return game_duplicates; }
-    [[nodiscard]] QVariantList GameCandidates() const { return game_candidates; }
+    [[nodiscard]] int GameDoor() const;
+    void SetGameDoor(int value);
     [[nodiscard]] bool GameReady() const { return game_ready; }
 
     void SetCategory(int value);
@@ -130,14 +146,16 @@ public:
     Q_INVOKABLE void setShortcut(int id, int key, int modifiers);
     Q_INVOKABLE void clearShortcut(int id);
     Q_INVOKABLE void resetShortcut(int id);
-    /// The page game's own value of a setting (`entry`: a row's "entry").
+    /// The page game's own value of a setting (`entry`: a row's "entry"); the global value makes
+    /// it follow the global value again.
     Q_INVOKABLE void setGameValue(int entry, const QVariant& value);
     /// The page game follows the global value of that setting again.
     Q_INVOKABLE void resetGameValue(int entry);
     /// Every duplicate of the page game follows the global value again.
     Q_INVOKABLE void cleanDuplicates();
-    /// Gives the page game a value of its own for that setting, the global one to start with.
-    Q_INVOKABLE void addGameSetting(int entry);
+    /// Gives the page game a symptom's fix; undoFix puts back what it had before.
+    Q_INVOKABLE void tryFix(int symptom, int fix);
+    Q_INVOKABLE void undoFix(int symptom, int fix);
     /// Every game with a value of its own for that row's setting follows the global value again
     /// (owner 2026-12-06: "pousser l'option dans les jeux").
     Q_INVOKABLE void pushToGames(int row);
@@ -158,6 +176,17 @@ private:
         u64 game = 0;        ///< Games: the game the option belongs to
         QString group;       ///< Games: the part of that game's options (frame rate, picture...)
     };
+    struct Fix {
+        Settings::BasicSetting* setting;
+        std::string value;
+        QString gain;
+        QString cost;
+    };
+    struct Symptom {
+        QString label;
+        QString icon;
+        std::vector<Fix> fixes;
+    };
     struct Recommendation {
         Settings::BasicSetting* setting;
         std::string value;
@@ -169,8 +198,13 @@ private:
     /// Which games have a value of their own for which setting (the "different in N games"
     /// chips): reads the games' settings files, so only when Settings opens.
     void ScanOverrides();
-    /// gameOverrides, gameDuplicates and gameCandidates for page_game.
+    /// gameAll, gameSymptoms and gameDuplicates for page_game.
     void BuildGameSettings();
+    /// The symptoms and their fixes (gameSymptoms), in the current language.
+    [[nodiscard]] std::vector<Symptom> MakeSymptoms() const;
+    /// The theme of a setting on a game's page (see gameThemes).
+    [[nodiscard]] static int ThemeOf(const Settings::BasicSetting* setting);
+    [[nodiscard]] int EntryOf(const Settings::BasicSetting* setting) const;
     void BuildExtra();
     /// The choices of a text setting (network interface, language), as {values, texts}.
     [[nodiscard]] std::pair<QStringList, QStringList> Choices(const Settings::BasicSetting* setting) const;
@@ -207,10 +241,13 @@ private:
     int level = 0;
     u64 page_game = 0;
     bool game_ready = false;
-    QVariantList game_overrides;
+    QVariantList game_all;
+    QVariantList game_symptoms;
     QVariantList game_duplicates;
-    QVariantList game_candidates;
-    std::vector<int> game_added; ///< entries given a value of their own on this visit to the page
+    int game_own_count = 0;
+    std::vector<Symptom> symptoms;
+    /// The value the page game had before a fix was tried (none: it followed the global value).
+    std::map<const Settings::BasicSetting*, std::optional<std::string>> tried;
     /// Entry index -> the games with a value of their own for it.
     std::vector<std::vector<u64>> overridden_in;
     int preset = 3;

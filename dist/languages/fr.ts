@@ -9571,11 +9571,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     </message>
     <message>
         <location line="+1"/>
+        <location line="+217"/>
         <source>Picture</source>
         <translation>Image</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-210"/>
         <source>Videos</source>
         <translation>Vidéos</translation>
     </message>
@@ -9916,7 +9917,212 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Expert</translation>
     </message>
     <message>
-        <location line="+243"/>
+        <location line="+59"/>
+        <source>Smoothness</source>
+        <translation>Fluidité</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Stability and memory</source>
+        <translation>Stabilité et mémoire</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Processor</source>
+        <translation>Processeur</translation>
+    </message>
+    <message>
+        <location line="+64"/>
+        <source>Nothing you will notice</source>
+        <translation>Rien que tu remarqueras</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>It stutters</source>
+        <translation>Ça saccade</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Fewer jolts the first time an effect shows</source>
+        <translation>Moins d&apos;à-coups la première fois qu&apos;un effet apparaît</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>An effect can show a moment late the first time</source>
+        <translation>Un effet peut apparaître un instant en retard la première fois</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Fewer stutters from running out of video memory</source>
+        <translation>Moins de saccades par manque de mémoire vidéo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+23"/>
+        <source>Textures can load again a little more often</source>
+        <translation>Les textures peuvent se recharger un peu plus souvent</translation>
+    </message>
+    <message>
+        <location line="-22"/>
+        <source>Not enough FPS</source>
+        <translation>Pas assez de FPS</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The size the game is made for: much less work for the graphics card</source>
+        <translation>La taille prévue pour le jeu : beaucoup moins de travail pour la carte graphique</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Less sharp if you were above 1X</source>
+        <translation>Moins net si tu étais au-dessus de 1X</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>More frames per second</source>
+        <translation>Plus d&apos;images par seconde</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rare small glitches in a few games</source>
+        <translation>De rares petits défauts dans quelques jeux</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>DLSS starts from a smaller picture: more FPS (NVIDIA RTX card)</source>
+        <translation>DLSS part d&apos;une image plus petite : plus de FPS (carte NVIDIA RTX)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A slightly softer picture</source>
+        <translation>Une image un peu plus douce</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>It&apos;s blurry</source>
+        <translation>C&apos;est flou</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+27"/>
+        <source>A picture twice as fine</source>
+        <translation>Une image deux fois plus fine</translation>
+    </message>
+    <message>
+        <location line="-26"/>
+        <location line="+27"/>
+        <source>Much more work for the graphics card</source>
+        <translation>Beaucoup plus de travail pour la carte graphique</translation>
+    </message>
+    <message>
+        <location line="-25"/>
+        <source>Sharper edges when the picture is enlarged to your screen</source>
+        <translation>Des bords plus nets quand l&apos;image est agrandie à ton écran</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+27"/>
+        <source>Ground textures stay sharp in the distance</source>
+        <translation>Les textures du sol restent nettes au loin</translation>
+    </message>
+    <message>
+        <location line="-27"/>
+        <location line="+27"/>
+        <source>Very little</source>
+        <translation>Très peu</translation>
+    </message>
+    <message>
+        <location line="-26"/>
+        <source>The picture tears</source>
+        <translation>L&apos;image se déchire</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No more horizontal cut line</source>
+        <translation>Plus de ligne de coupure horizontale</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A little more delay between your button and the screen</source>
+        <translation>Un peu plus de délai entre ton bouton et l&apos;écran</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash or black screen</source>
+        <translation>Plantage ou écran noir</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Stays well under your card&apos;s video memory</source>
+        <translation>Reste bien sous la mémoire vidéo de ta carte</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Textures take up to four times less video memory</source>
+        <translation>Les textures prennent jusqu&apos;à quatre fois moins de mémoire vidéo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A very slight loss of detail</source>
+        <translation>Une très légère perte de détail</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cervin picks the safe way for each part of the game</source>
+        <translation>Cervin choisit la voie sûre pour chaque partie du jeu</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Graphical glitches</source>
+        <translation>Défauts graphiques</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Fewer wrong colours, shadows and effects</source>
+        <translation>Moins de couleurs, ombres et effets faux</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Fewer frames per second</source>
+        <translation>Moins d&apos;images par seconde</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Effects never show late or wrong the first time</source>
+        <translation>Les effets ne sont jamais en retard ni faux la première fois</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A jolt the first time an effect shows</source>
+        <translation>Un à-coup la première fois qu&apos;un effet apparaît</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The game runs too fast</source>
+        <translation>Le jeu va trop vite</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The game keeps its normal speed</source>
+        <translation>Le jeu garde sa vitesse normale</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>I want it prettier</source>
+        <translation>Je veux plus beau</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Smooth edges, no more jaggies</source>
+        <translation>Des bords lisses, plus d&apos;escaliers</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A few frames per second</source>
+        <translation>Quelques images par seconde</translation>
+    </message>
+    <message>
+        <location line="+267"/>
         <location line="+156"/>
         <source>On</source>
         <translation>Activé</translation>
@@ -10525,7 +10731,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
 <context>
     <name>GameView</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+91"/>
+        <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+143"/>
         <source>Home</source>
         <translation>Accueil</translation>
     </message>
@@ -10565,17 +10771,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Fichiers et outils</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+66"/>
         <source>A game is running: close it to change this game&apos;s settings.</source>
         <translation>Un jeu est en cours : ferme-le pour changer les réglages de ce jeu.</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>You are setting %1 only. Everything it does not change follows your Settings.</source>
-        <translation>Tu règles seulement %1. Tout ce qu&apos;il ne change pas suit tes Paramètres.</translation>
-    </message>
-    <message>
-        <location line="+12"/>
+        <location line="+120"/>
         <source>This game&apos;s options</source>
         <translation>Options de ce jeu</translation>
     </message>
@@ -10584,58 +10785,8 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <source>The same options as in Settings &gt; Games: a change here shows there too.</source>
         <translation>Les mêmes options que dans Paramètres &gt; Jeux : un changement ici s&apos;y retrouve aussi.</translation>
     </message>
-    <message>
-        <location line="+8"/>
-        <source>Different from your Settings (%1)</source>
-        <translation>Différent de tes Paramètres (%1)</translation>
-    </message>
-    <message>
-        <location line="+29"/>
-        <source>This game follows all your Settings.</source>
-        <translation>Ce jeu suit tous tes Paramètres.</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Close the list</source>
-        <translation>Fermer la liste</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Change a setting for this game</source>
-        <translation>Changer un réglage pour ce jeu</translation>
-    </message>
-    <message>
-        <location line="+19"/>
-        <source>Search a setting: VSync, resolution, DLSS...</source>
-        <translation>Chercher un réglage : VSync, résolution, DLSS...</translation>
-    </message>
-    <message>
-        <location line="+70"/>
-        <source>The game starts with your Settings&apos; value: change it in the list above.</source>
-        <translation>Le jeu part de la valeur de tes Paramètres : change-la dans la liste au-dessus.</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Duplicates (%1)</source>
-        <translation>Doublons (%1)</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>This game keeps its own value, the same as in your Settings: if you change your Settings later, it will not follow. Clean them up unless you want to freeze them.</source>
-        <translation>Ce jeu garde sa propre valeur, la même que dans tes Paramètres : si tu changes tes Paramètres plus tard, il ne suivra pas. Nettoie-les, sauf si tu veux les figer.</translation>
-    </message>
-    <message>
-        <location line="+24"/>
-        <source>Follow Settings</source>
-        <translation>Suivre les Paramètres</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Clean them all up</source>
-        <translation>Tout nettoyer</translation>
-    </message>
     <message numerus="yes">
-        <location line="+36"/>
+        <location line="+210"/>
         <source>Tested by Cervin. %n of them would change this game&apos;s settings: untick the ones you don&apos;t want. You can change any of them afterwards.</source>
         <translation>
             <numerusform>Testés par Cervin. %n changerait les réglages de ce jeu : décoche ceux que tu ne veux pas. Tu pourras changer chacun ensuite.</numerusform>
@@ -10653,7 +10804,8 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Appliquer (%1)</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="-197"/>
+        <location line="+272"/>
         <source>Your Settings</source>
         <translation>Tes Paramètres</translation>
     </message>
@@ -10672,8 +10824,140 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <source>Shaders</source>
         <translation>Shaders</translation>
     </message>
+    <message numerus="yes">
+        <location line="-337"/>
+        <source>%1 follows your Settings, except %n setting(s) of its own.</source>
+        <translation>
+            <numerusform>%1 suit tes Paramètres, sauf %n réglage qui lui est propre.</numerusform>
+            <numerusform>%1 suit tes Paramètres, sauf %n réglages qui lui sont propres.</numerusform>
+        </translation>
+    </message>
     <message>
         <location line="+1"/>
+        <source>%1 follows all your Settings.</source>
+        <translation>%1 suit tous tes Paramètres.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Simple</source>
+        <translation>Simple</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+154"/>
+        <source>By theme</source>
+        <translation>Par thème</translation>
+    </message>
+    <message>
+        <location line="-154"/>
+        <source>Expert</source>
+        <translation>Expert</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>A problem in this game?</source>
+        <translation>Un souci dans ce jeu ?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Say what you see: Cervin suggests what to change, for this game only.</source>
+        <translation>Dis ce que tu vois : Cervin propose quoi changer, pour ce jeu seulement.</translation>
+    </message>
+    <message>
+        <location line="+69"/>
+        <source>Try</source>
+        <translation>Essayer</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Undo</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Already set</source>
+        <translation>Déjà réglé</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Only this game changes. Undo puts back what it had before.</source>
+        <translation>Seul ce jeu change. Annuler remet ce qu&apos;il avait avant.</translation>
+    </message>
+    <message>
+        <location line="+53"/>
+        <source>The same settings as in Settings. A value changed here becomes this game&apos;s own; the arrow brings back your Settings&apos; value.</source>
+        <translation>Les mêmes réglages que dans Paramètres. Une valeur changée ici devient propre à ce jeu ; la flèche remet la valeur de tes Paramètres.</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Same as your Settings, but kept for this game</source>
+        <translation>Comme tes Paramètres, mais figé pour ce jeu</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Follows your Settings</source>
+        <translation>Suit tes Paramètres</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>The rarer settings are in Expert, at the top of the page.</source>
+        <translation>Les réglages plus rares sont dans Expert, en haut de la page.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Every setting</source>
+        <translation>Tous les réglages</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Search: VSync, ASTC, DLSS...</source>
+        <translation>Chercher : VSync, ASTC, DLSS…</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Only this game&apos;s own</source>
+        <translation>Seulement ceux propres au jeu</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+7"/>
+        <source>%n setting(s) keep a value of their own that is the same as your Settings: if you change your Settings later, they will not follow.</source>
+        <translation>
+            <numerusform>%n réglage garde une valeur propre identique à tes Paramètres : si tu changes tes Paramètres plus tard, il ne suivra pas.</numerusform>
+            <numerusform>%n réglages gardent une valeur propre identique à tes Paramètres : si tu changes tes Paramètres plus tard, ils ne suivront pas.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Let them follow your Settings</source>
+        <translation>Les faire suivre tes Paramètres</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Setting</source>
+        <translation>Réglage</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This game</source>
+        <translation>Ce jeu</translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>expert</source>
+        <translation>expert</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>advanced</source>
+        <translation>avancé</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>same as your Settings, kept</source>
+        <translation>comme tes Paramètres, figé</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Shaders this game has already used are kept, so effects don&apos;t stutter the next time. Clear them only if the picture looks wrong after an update.</source>
         <translation>Les shaders déjà utilisés par ce jeu sont gardés, pour que les effets ne saccadent plus la fois suivante. Ne les vide que si l&apos;image paraît fausse après une mise à jour.</translation>
     </message>
@@ -20213,7 +20497,7 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
 <context>
     <name>SettingRow</name>
     <message numerus="yes">
-        <location filename="../../src/yuzu/fritchii/qml/SettingRow.qml" line="+100"/>
+        <location filename="../../src/yuzu/fritchii/qml/SettingRow.qml" line="+104"/>
         <source>Different in %n game(s)</source>
         <translation>
             <numerusform>Différent dans %n jeu</numerusform>
@@ -20226,12 +20510,17 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Utiliser la valeur globale dans ces jeux</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+29"/>
+        <source>This game&apos;s own</source>
+        <translation>Propre au jeu</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Global: %1</source>
         <translation>Global : %1</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+28"/>
         <source>Hide details</source>
         <translation>Masquer les détails</translation>
     </message>

@@ -20,6 +20,10 @@ Rectangle {
     // A game's page: the global value, shown struck through, and the "Global" button.
     property string globalText: ""
     property bool showBack: false
+    // A game's page: the game has a value of its own (a badge by the name), or a line under the
+    // name instead of the global value ("Follows your Settings").
+    property bool ownBadge: false
+    property string note: ""
     // A game's page: name, global value and control only; the rest is in the details.
     property bool compact: false
     // what, effect, reco, chips [{kind, text}], choices [{label, text, current}]: see
@@ -176,6 +180,22 @@ Rectangle {
                         }
                     }
                 }
+                Rectangle {
+                    visible: row.ownBadge
+                    radius: 6
+                    color: Theme.accentSoft
+                    border.color: Theme.accentLine
+                    implicitWidth: ownText.implicitWidth + 16
+                    implicitHeight: 22
+                    Text {
+                        id: ownText
+                        anchors.centerIn: parent
+                        text: qsTr("This game's own")
+                        color: Theme.accentText
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
+                    }
+                }
                 // A layout never grows past its children: this is what lets the row fill.
                 Item { Layout.fillWidth: true }
             }
@@ -183,6 +203,12 @@ Rectangle {
                 visible: row.globalText !== ""
                 text: qsTr("Global: %1").arg("<s>" + row.globalText + "</s>")
                 textFormat: Text.StyledText
+                color: Theme.textFaint
+                font.pixelSize: 12
+            }
+            Text {
+                visible: row.note !== ""
+                text: row.note
                 color: Theme.textFaint
                 font.pixelSize: 12
             }

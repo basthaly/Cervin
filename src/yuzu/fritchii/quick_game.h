@@ -42,7 +42,7 @@ class QuickGameBridge : public QObject {
     /// The game's own options (Settings > Games), as Settings' rows.
     Q_PROPERTY(QVariantList options READ Options NOTIFY changed)
     /// "This game's settings" (owner 2026-12-06): Settings' bridge (QuickSettingsBridge), with
-    /// gameOverrides, gameDuplicates, gameCandidates and the recommended settings of this game.
+    /// gameAll, gameSymptoms, gameDuplicates and the recommended settings of this game.
     Q_PROPERTY(QObject* gameSettings READ GameSettings NOTIFY changed)
 
 public:

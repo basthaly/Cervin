@@ -19,6 +19,10 @@ Rectangle {
     property int tab: 0
     // Settings' bridge, for this game's own settings (null until Settings has loaded).
     readonly property var gs: game.gameSettings
+    // The page's settings: the problem picked (-1 none), the theme, the table's filter.
+    property int symptom: -1
+    property int theme: 0
+    property bool onlyOwn: false
 
     component Card: Rectangle {
         default property alias content: inner.data
@@ -45,6 +49,54 @@ Rectangle {
                 font.weight: Font.DemiBold
                 wrapMode: Text.WordWrap
             }
+        }
+    }
+    // A choice in a row of choices (a problem, a theme, a filter); `count` shows in a badge.
+    component Chip: Rectangle {
+        id: chip
+        property string text: ""
+        property bool on: false
+        property int count: 0
+        signal clicked()
+        radius: 10
+        color: on ? Theme.accentSoft : chipArea.containsMouse ? Theme.raised : "transparent"
+        border.color: on ? Theme.accentLine : Theme.lineStrong
+        implicitWidth: chipRow.implicitWidth + 28
+        implicitHeight: 36
+        Row {
+            id: chipRow
+            anchors.centerIn: parent
+            spacing: 8
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: chip.text
+                color: chip.on ? Theme.accentText : Theme.textSoft
+                font.pixelSize: 13
+                font.weight: chip.on ? Font.DemiBold : Font.Normal
+            }
+            Rectangle {
+                visible: chip.count > 0
+                anchors.verticalCenter: parent.verticalCenter
+                radius: 9
+                color: Theme.accent
+                implicitWidth: Math.max(18, countText.implicitWidth + 10)
+                implicitHeight: 18
+                Text {
+                    id: countText
+                    anchors.centerIn: parent
+                    text: chip.count
+                    color: Theme.accentInk
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
+                }
+            }
+        }
+        MouseArea {
+            id: chipArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: chip.clicked()
         }
     }
     component Note: Text {
@@ -75,6 +127,7 @@ Rectangle {
 
     Flickable {
         id: flick
+        objectName: "gameFlick"
         anchors.fill: parent
         contentHeight: column.implicitHeight + 64
         clip: true
@@ -191,8 +244,8 @@ Rectangle {
                 }
             }
 
-            // This game's settings (owner 2026-12-06): only what differs from Settings, the
-            // duplicates, and a way to give the game a value of its own. Settings itself sets
+            // This game's settings (owner 2026-12-06): three ways in, by problem, by theme and
+            // every setting in a table, all writing the game's own values. Settings itself sets
             // the global values only.
             RowLayout {
                 visible: view.tab === 0
@@ -203,27 +256,137 @@ Rectangle {
                     Layout.alignment: Qt.AlignTop
                     spacing: 16
 
+                    // What the game follows, and how far the page opens (owner 2026-12-06: easy
+                    // for anyone, "full modulaire" for whoever knows every setting).
                     Rectangle {
                         Layout.fillWidth: true
                         radius: 14
                         color: "#1a1630"
                         border.color: Theme.accentLine
-                        implicitHeight: bannerRow.implicitHeight + 24
+                        implicitHeight: bannerRow.implicitHeight + 20
                         RowLayout {
                             id: bannerRow
                             x: 16
-                            y: 12
+                            y: 10
                             width: parent.width - 32
                             spacing: 12
                             Icon { d: Theme.icons.sliders; color: Theme.accentText; size: 18 }
                             Text {
                                 Layout.fillWidth: true
                                 text: game.running ? qsTr("A game is running: close it to change this game's settings.")
-                                      : qsTr("You are setting %1 only. Everything it does not change follows your Settings.").arg(game.title)
+                                      : view.gs && view.gs.gameOwnCount > 0
+                                        ? qsTr("%1 follows your Settings, except %n setting(s) of its own.", "", view.gs.gameOwnCount).arg(game.title)
+                                        : qsTr("%1 follows all your Settings.").arg(game.title)
                                 color: Theme.accentText
                                 font.pixelSize: 13
                                 wrapMode: Text.WordWrap
                             }
+                            Segmented {
+                                visible: view.gs !== null && view.gs.gameReady
+                                options: [qsTr("Simple"), qsTr("By theme"), qsTr("Expert")]
+                                current: view.gs ? view.gs.gameDoor : 0
+                                onPicked: (index) => view.gs.gameDoor = index
+                            }
+                        }
+                    }
+
+                    // 1. By problem: what you see, and what helps.
+                    Card {
+                        visible: view.gs !== null && view.gs.gameReady
+                        Layout.fillWidth: true
+                        heading: qsTr("A problem in this game?")
+                        Note { text: qsTr("Say what you see: Cervin suggests what to change, for this game only.") }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Repeater {
+                                model: view.gs ? view.gs.gameSymptoms : []
+                                delegate: Chip {
+                                    required property var modelData
+                                    required property int index
+                                    text: modelData.label
+                                    on: view.symptom === index
+                                    onClicked: view.symptom = view.symptom === index ? -1 : index
+                                }
+                            }
+                        }
+                        Repeater {
+                            model: view.gs && view.symptom >= 0 && view.symptom < view.gs.gameSymptoms.length
+                                   ? view.gs.gameSymptoms[view.symptom].fixes : []
+                            delegate: Rectangle {
+                                id: fixRow
+                                required property var modelData
+                                required property int index
+                                visible: modelData.label !== ""
+                                Layout.fillWidth: true
+                                radius: 12
+                                color: modelData.done ? Theme.goodSoft : "transparent"
+                                border.color: modelData.done ? "#1f3d2b" : Theme.line
+                                implicitHeight: fixLine.implicitHeight + 24
+                                RowLayout {
+                                    id: fixLine
+                                    x: 16
+                                    width: parent.width - 32
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 16
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 3
+                                        Text {
+                                            text: fixRow.modelData.label
+                                            color: Theme.text
+                                            font.pixelSize: 14
+                                            font.weight: Font.DemiBold
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            textFormat: Text.StyledText
+                                            text: fixRow.modelData.done ? fixRow.modelData.proposed
+                                                  : fixRow.modelData.yours + "  →  <b>" + fixRow.modelData.proposed + "</b>"
+                                            color: Theme.accentText
+                                            font.pixelSize: 13
+                                            wrapMode: Text.WordWrap
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: "+ " + fixRow.modelData.gain
+                                            color: "#93c5fd"
+                                            font.pixelSize: 12
+                                            wrapMode: Text.WordWrap
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: "− " + fixRow.modelData.cost
+                                            color: Theme.warn
+                                            font.pixelSize: 12
+                                            wrapMode: Text.WordWrap
+                                        }
+                                    }
+                                    PrimaryButton {
+                                        visible: !fixRow.modelData.done
+                                        enabled: !game.running
+                                        text: qsTr("Try")
+                                        onClicked: view.gs.tryFix(view.symptom, fixRow.index)
+                                    }
+                                    GhostButton {
+                                        visible: fixRow.modelData.undo === true
+                                        enabled: !game.running
+                                        icon: "undo"
+                                        text: qsTr("Undo")
+                                        onClicked: view.gs.undoFix(view.symptom, fixRow.index)
+                                    }
+                                    Row {
+                                        visible: fixRow.modelData.done && fixRow.modelData.undo !== true
+                                        spacing: 6
+                                        Icon { anchors.verticalCenter: parent.verticalCenter; d: Theme.icons.check; color: Theme.good; size: 14 }
+                                        Text { text: qsTr("Already set"); color: Theme.good; font.pixelSize: 13 }
+                                    }
+                                }
+                            }
+                        }
+                        Note {
+                            visible: view.symptom >= 0
+                            text: qsTr("Only this game changes. Undo puts back what it had before.")
                         }
                     }
 
@@ -271,16 +434,31 @@ Rectangle {
                         Note { text: qsTr("The same options as in Settings > Games: a change here shows there too.") }
                     }
 
-                    // What differs from Settings.
+                    // 2. By theme: the usual settings, sorted as in Settings.
                     Card {
-                        id: ownCard
-                        property bool picking: false
+                        visible: view.gs !== null && view.gs.gameReady && view.gs.gameDoor >= 1
                         Layout.fillWidth: true
-                        heading: qsTr("Different from your Settings (%1)").arg(view.gs ? view.gs.gameOverrides.length : 0)
+                        heading: qsTr("By theme")
+                        Note { text: qsTr("The same settings as in Settings. A value changed here becomes this game's own; the arrow brings back your Settings' value.") }
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Repeater {
+                                model: view.gs ? view.gs.gameThemes : []
+                                delegate: Chip {
+                                    required property string modelData
+                                    required property int index
+                                    text: modelData
+                                    on: view.theme === index
+                                    count: view.gs ? view.gs.gameAll.filter((r) => r.theme === index && (r.own || r.duplicate)).length : 0
+                                    onClicked: view.theme = index
+                                }
+                            }
+                        }
                         Repeater {
-                            model: view.gs ? view.gs.gameOverrides : []
+                            model: view.gs ? view.gs.gameAll.filter((r) => r.theme === view.theme && r.tier < 2) : []
                             delegate: SettingRow {
-                                id: ownRow
+                                id: themeRow
                                 required property var modelData
                                 Layout.fillWidth: true
                                 Layout.leftMargin: -18
@@ -289,162 +467,147 @@ Rectangle {
                                 description: modelData.description
                                 details: modelData.details
                                 guide: modelData.guide || null
-                                globalText: modelData.globalText
-                                showBack: true
                                 compact: true
+                                ownBadge: modelData.own
+                                globalText: modelData.own ? modelData.globalText : ""
+                                note: modelData.own ? "" : modelData.duplicate
+                                      ? qsTr("Same as your Settings, but kept for this game") : qsTr("Follows your Settings")
+                                showBack: modelData.own || modelData.duplicate
                                 locked: game.running
-                                expanded: view.openDetails["own:" + modelData.label] === true
-                                onToggleDetails: view.toggleDetails("own:" + modelData.label)
-                                onReset: view.gs.resetGameValue(ownRow.modelData.entry)
+                                expanded: view.openDetails["theme:" + modelData.label] === true
+                                onToggleDetails: view.toggleDetails("theme:" + modelData.label)
+                                onReset: view.gs.resetGameValue(themeRow.modelData.entry)
                                 SettingControl {
                                     about: false
-                                    entry: ownRow.modelData
-                                    onPicked: (value) => view.gs.setGameValue(ownRow.modelData.entry, value)
+                                    entry: themeRow.modelData
+                                    onPicked: (value) => view.gs.setGameValue(themeRow.modelData.entry, value)
                                 }
                             }
                         }
                         Note {
-                            visible: view.gs !== null && view.gs.gameReady && view.gs.gameOverrides.length === 0
-                            text: qsTr("This game follows all your Settings.")
-                            font.pixelSize: 13
+                            visible: view.gs !== null && view.gs.gameDoor < 2
+                            text: qsTr("The rarer settings are in Expert, at the top of the page.")
                         }
+                    }
+
+                    // 3. Expert: every setting in a table.
+                    Card {
+                        visible: view.gs !== null && view.gs.gameReady && view.gs.gameDoor >= 2
+                        Layout.fillWidth: true
+                        heading: qsTr("Every setting")
                         RowLayout {
-                            Layout.topMargin: 4
-                            spacing: 10
-                            PrimaryButton {
-                                text: ownCard.picking ? qsTr("Close the list") : qsTr("Change a setting for this game")
-                                icon: ownCard.picking ? "" : "plus"
-                                enabled: view.gs !== null && view.gs.gameReady
-                                onClicked: {
-                                    ownCard.picking = !ownCard.picking
-                                    pickSearch.text = ""
-                                }
-                            }
-                        }
-                        // The settings the game can have a value of its own for.
-                        ColumnLayout {
-                            visible: ownCard.picking
                             Layout.fillWidth: true
-                            spacing: 6
+                            spacing: 10
                             TextField {
-                                id: pickSearch
+                                id: tableSearch
                                 Layout.fillWidth: true
-                                implicitHeight: 40
+                                implicitHeight: 38
                                 leftPadding: 14
-                                placeholderText: qsTr("Search a setting: VSync, resolution, DLSS...")
+                                placeholderText: qsTr("Search: VSync, ASTC, DLSS...")
                                 placeholderTextColor: Theme.textFaint
                                 color: Theme.text
                                 font.pixelSize: 13
                                 background: Rectangle {
                                     radius: 10
                                     color: "#17171b"
-                                    border.color: pickSearch.activeFocus ? Theme.accent : "#24242a"
+                                    border.color: tableSearch.activeFocus ? Theme.accent : "#24242a"
                                 }
                             }
-                            Repeater {
-                                model: {
-                                    const all = view.gs ? view.gs.gameCandidates : []
-                                    const query = pickSearch.text.trim().toLowerCase()
-                                    const found = query === "" ? all : all.filter((c) =>
-                                        c.label.toLowerCase().indexOf(query) >= 0 ||
-                                        c.description.toLowerCase().indexOf(query) >= 0)
-                                    return found.slice(0, 40)
-                                }
-                                delegate: Rectangle {
-                                    id: pickRow
-                                    required property var modelData
+                            Chip {
+                                text: qsTr("Only this game's own")
+                                on: view.onlyOwn
+                                onClicked: view.onlyOwn = !view.onlyOwn
+                            }
+                        }
+                        Note {
+                            visible: view.gs !== null && view.gs.gameDuplicates.length > 0
+                            text: qsTr("%n setting(s) keep a value of their own that is the same as your Settings: if you change your Settings later, they will not follow.", "", view.gs ? view.gs.gameDuplicates.length : 0)
+                            color: Theme.warn
+                        }
+                        GhostButton {
+                            visible: view.gs !== null && view.gs.gameDuplicates.length > 0
+                            enabled: !game.running
+                            text: qsTr("Let them follow your Settings")
+                            onClicked: view.gs.cleanDuplicates()
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 4
+                            spacing: 12
+                            Text { Layout.fillWidth: true; text: qsTr("Setting"); color: Theme.textFaint; font.pixelSize: 11; font.weight: Font.DemiBold }
+                            Text { Layout.preferredWidth: 180; text: qsTr("Your Settings"); color: Theme.textFaint; font.pixelSize: 11; font.weight: Font.DemiBold }
+                            Text { Layout.preferredWidth: 300; text: qsTr("This game"); color: Theme.textFaint; font.pixelSize: 11; font.weight: Font.DemiBold; horizontalAlignment: Text.AlignRight }
+                            Item { Layout.preferredWidth: 40 }
+                        }
+                        Repeater {
+                            model: {
+                                const all = view.gs ? view.gs.gameAll : []
+                                const query = tableSearch.text.trim().toLowerCase()
+                                return all.filter((r) => (!view.onlyOwn || r.own || r.duplicate) &&
+                                    (query === "" || r.label.toLowerCase().indexOf(query) >= 0 ||
+                                     r.description.toLowerCase().indexOf(query) >= 0))
+                            }
+                            delegate: ColumnLayout {
+                                id: cell
+                                required property var modelData
+                                Layout.fillWidth: true
+                                spacing: 0
+                                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.line }
+                                RowLayout {
                                     Layout.fillWidth: true
-                                    implicitHeight: pickColumn.implicitHeight + 16
-                                    radius: 10
-                                    color: pickArea.containsMouse ? Theme.raised : "transparent"
-                                    border.color: Theme.line
+                                    Layout.topMargin: 8
+                                    Layout.bottomMargin: 8
+                                    spacing: 12
                                     ColumnLayout {
-                                        id: pickColumn
-                                        x: 14
-                                        width: parent.width - 28
-                                        anchors.verticalCenter: parent.verticalCenter
+                                        Layout.fillWidth: true
                                         spacing: 2
-                                        RowLayout {
-                                            spacing: 8
-                                            Text {
-                                                text: pickRow.modelData.label
-                                                color: Theme.text
-                                                font.pixelSize: 14
-                                                font.weight: Font.DemiBold
-                                            }
-                                            Text {
-                                                text: pickRow.modelData.category
-                                                color: Theme.textFaint
-                                                font.pixelSize: 11
-                                            }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: cell.modelData.label
+                                            color: cell.modelData.own ? Theme.accentText : Theme.text
+                                            font.pixelSize: 13
+                                            font.weight: Font.DemiBold
+                                            elide: Text.ElideRight
                                         }
                                         Text {
                                             Layout.fillWidth: true
-                                            visible: text !== ""
-                                            text: pickRow.modelData.description
-                                            color: Theme.textMuted
-                                            font.pixelSize: 12
+                                            text: [view.gs ? view.gs.gameThemes[cell.modelData.theme] : "",
+                                                   cell.modelData.tier === 2 ? qsTr("expert") : cell.modelData.tier === 1 ? qsTr("advanced") : "",
+                                                   cell.modelData.duplicate ? qsTr("same as your Settings, kept") : ""]
+                                                  .filter((part) => part !== "").join(" · ")
+                                            color: cell.modelData.duplicate ? Theme.warn : Theme.textFaint
+                                            font.pixelSize: 11
                                             elide: Text.ElideRight
                                         }
                                     }
-                                    MouseArea {
-                                        id: pickArea
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            const added = pickRow.modelData
-                                            ownCard.picking = false
-                                            if (view.openDetails["own:" + added.label] !== true) view.toggleDetails("own:" + added.label)
-                                            view.gs.addGameSetting(added.entry)
+                                    Text {
+                                        Layout.preferredWidth: 180
+                                        text: cell.modelData.globalText
+                                        color: Theme.textMuted
+                                        font.pixelSize: 12
+                                        elide: Text.ElideRight
+                                    }
+                                    SettingControl {
+                                        Layout.preferredWidth: Math.max(300, implicitWidth)
+                                        about: false
+                                        enabled: !game.running
+                                        opacity: game.running ? 0.5 : 1
+                                        entry: cell.modelData
+                                        onPicked: (value) => view.gs.setGameValue(cell.modelData.entry, value)
+                                    }
+                                    Item {
+                                        Layout.preferredWidth: 40
+                                        implicitHeight: 36
+                                        GhostButton {
+                                            anchors.centerIn: parent
+                                            visible: cell.modelData.own || cell.modelData.duplicate
+                                            enabled: !game.running
+                                            icon: "undo"
+                                            onClicked: view.gs.resetGameValue(cell.modelData.entry)
                                         }
                                     }
                                 }
                             }
-                            Note { text: qsTr("The game starts with your Settings' value: change it in the list above.") }
-                        }
-                    }
-
-                    // Own values that are the same as the global ones.
-                    Card {
-                        visible: view.gs !== null && view.gs.gameDuplicates.length > 0
-                        Layout.fillWidth: true
-                        heading: qsTr("Duplicates (%1)").arg(view.gs ? view.gs.gameDuplicates.length : 0)
-                        Note {
-                            text: qsTr("This game keeps its own value, the same as in your Settings: if you change your Settings later, it will not follow. Clean them up unless you want to freeze them.")
-                            color: Theme.warn
-                        }
-                        Repeater {
-                            model: view.gs ? view.gs.gameDuplicates : []
-                            delegate: RowLayout {
-                                id: dupRow
-                                required property var modelData
-                                Layout.fillWidth: true
-                                spacing: 12
-                                Text {
-                                    text: dupRow.modelData.label
-                                    color: Theme.text
-                                    font.pixelSize: 14
-                                    font.weight: Font.DemiBold
-                                }
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: dupRow.modelData.valueText
-                                    color: Theme.textMuted
-                                    font.pixelSize: 13
-                                    elide: Text.ElideRight
-                                }
-                                GhostButton {
-                                    text: qsTr("Follow Settings")
-                                    enabled: !game.running
-                                    onClicked: view.gs.resetGameValue(dupRow.modelData.entry)
-                                }
-                            }
-                        }
-                        GhostButton {
-                            text: qsTr("Clean them all up")
-                            enabled: !game.running
-                            onClicked: view.gs.cleanDuplicates()
                         }
                     }
 

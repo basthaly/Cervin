@@ -300,7 +300,7 @@ void QuickSettingsBridge::ScanOverrides() {
 
 void QuickSettingsBridge::SetPageGame(u64 program_id) {
     if (program_id != page_game) {
-        game_added.clear();
+        tried.clear();
     }
     page_game = program_id;
     BuildGameSettings();
@@ -308,59 +308,181 @@ void QuickSettingsBridge::SetPageGame(u64 program_id) {
     emit changed();
 }
 
+QStringList QuickSettingsBridge::GameThemes() const {
+    return {tr("Picture"), tr("Smoothness"), tr("Stability and memory"), tr("Processor")};
+}
+
+int QuickSettingsBridge::GameDoor() const {
+    return std::clamp(static_cast<int>(UISettings::values.game_settings_door.GetValue()), 0, 2);
+}
+
+void QuickSettingsBridge::SetGameDoor(int value) {
+    UISettings::values.game_settings_door.SetValue(static_cast<u8>(std::clamp(value, 0, 2)));
+    if (hooks.save) {
+        hooks.save();
+    }
+    emit changed();
+}
+
+int QuickSettingsBridge::ThemeOf(const Settings::BasicSetting* setting) {
+    const auto& v = Settings::values;
+    const auto in = [setting](std::initializer_list<const Settings::BasicSetting*> list) {
+        return std::find(list.begin(), list.end(), setting) != list.end();
+    };
+    if (in({&v.resolution_setup, &v.nvidia_dlss_quality, &v.nvidia_dlss_preset,
+            &v.use_docked_mode, &v.anti_aliasing, &v.scaling_filter, &v.fsr_sharpening_slider,
+            &v.max_anisotropy, &v.aspect_ratio, &v.game_dlss_network, &v.post_shader_enabled,
+            &v.fix_bloom_effects, &v.sample_shading})) {
+        return 0;
+    }
+    if (in({&v.vsync_mode, &v.frame_generation, &v.use_speed_limit, &v.gpu_accuracy,
+            &v.use_asynchronous_shaders, &v.use_asynchronous_gpu_emulation,
+            &v.use_reactive_flushing, &v.frame_pacing_mode, &v.async_presentation,
+            &v.renderer_force_max_clock, &v.gpu_clock, &v.speed_limit, &v.turbo_speed_limit,
+            &v.slow_speed_limit, &v.use_video_framerate})) {
+        return 1;
+    }
+    if (in({&v.cpu_accuracy, &v.cpu_clock, &v.cpu_ticks, &v.sync_core_speed, &v.use_multi_core,
+            &v.cpu_backend, &v.cpuopt_unsafe_host_mmu, &v.cpuopt_unsafe_unfuse_fma,
+            &v.cpuopt_unsafe_reduce_fp_error, &v.cpuopt_unsafe_ignore_standard_fpcr,
+            &v.cpuopt_unsafe_inaccurate_nan, &v.cpuopt_unsafe_fastmem_check,
+            &v.cpuopt_unsafe_ignore_global_monitor})) {
+        return 3;
+    }
+    return 2; // textures, video memory, synchronisation: what keeps a game from breaking
+}
+
+int QuickSettingsBridge::EntryOf(const Settings::BasicSetting* setting) const {
+    for (size_t i = 0; i < entries.size(); ++i) {
+        if (entries[i].setting == setting && entries[i].category != Games) {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+
+std::vector<QuickSettingsBridge::Symptom> QuickSettingsBridge::MakeSymptoms() const {
+    auto& v = Settings::values;
+    using Settings::AnisotropyMode;
+    using Settings::AntiAliasing;
+    using Settings::AstcRecompression;
+    using Settings::CpuAccuracy;
+    using Settings::GpuAccuracy;
+    using Settings::NvidiaDlssQuality;
+    using Settings::ResolutionSetup;
+    using Settings::ScalingFilter;
+    using Settings::VramUsageMode;
+    using Settings::VSyncMode;
+    const QString nothing = tr("Nothing you will notice");
+    return {
+        {tr("It stutters"), QStringLiteral("chart"),
+         {{&v.use_asynchronous_shaders, "true", tr("Fewer jolts the first time an effect shows"),
+           tr("An effect can show a moment late the first time")},
+          {&v.vram_usage_mode, Value(VramUsageMode::Conservative),
+           tr("Fewer stutters from running out of video memory"),
+           tr("Textures can load again a little more often")}}},
+        {tr("Not enough FPS"), QStringLiteral("chart"),
+         {{&v.resolution_setup, Value(ResolutionSetup::Res1X),
+           tr("The size the game is made for: much less work for the graphics card"),
+           tr("Less sharp if you were above 1X")},
+          {&v.gpu_accuracy, Value(GpuAccuracy::Low), tr("More frames per second"),
+           tr("Rare small glitches in a few games")},
+          {&v.nvidia_dlss_quality, Value(NvidiaDlssQuality::Performance),
+           tr("DLSS starts from a smaller picture: more FPS (NVIDIA RTX card)"),
+           tr("A slightly softer picture")}}},
+        {tr("It's blurry"), QStringLiteral("eye"),
+         {{&v.resolution_setup, Value(ResolutionSetup::Res2X), tr("A picture twice as fine"),
+           tr("Much more work for the graphics card")},
+          {&v.scaling_filter, Value(ScalingFilter::Fsr),
+           tr("Sharper edges when the picture is enlarged to your screen"), nothing},
+          {&v.max_anisotropy, Value(AnisotropyMode::X16),
+           tr("Ground textures stay sharp in the distance"), tr("Very little")}}},
+        {tr("The picture tears"), QStringLiteral("expand"),
+         {{&v.vsync_mode, Value(VSyncMode::Fifo), tr("No more horizontal cut line"),
+           tr("A little more delay between your button and the screen")}}},
+        {tr("Crash or black screen"), QStringLiteral("wrench"),
+         {{&v.vram_usage_mode, Value(VramUsageMode::Conservative),
+           tr("Stays well under your card's video memory"),
+           tr("Textures can load again a little more often")},
+          {&v.astc_recompression, Value(AstcRecompression::Bc3),
+           tr("Textures take up to four times less video memory"),
+           tr("A very slight loss of detail")},
+          {&v.cpu_accuracy, Value(CpuAccuracy::Auto),
+           tr("Cervin picks the safe way for each part of the game"), nothing}}},
+        {tr("Graphical glitches"), QStringLiteral("eye"),
+         {{&v.gpu_accuracy, Value(GpuAccuracy::High), tr("Fewer wrong colours, shadows and effects"),
+           tr("Fewer frames per second")},
+          {&v.use_asynchronous_shaders, "false",
+           tr("Effects never show late or wrong the first time"),
+           tr("A jolt the first time an effect shows")}}},
+        {tr("The game runs too fast"), QStringLiteral("restart"),
+         {{&v.use_speed_limit, "true", tr("The game keeps its normal speed"), nothing}}},
+        {tr("I want it prettier"), QStringLiteral("spark"),
+         {{&v.resolution_setup, Value(ResolutionSetup::Res2X), tr("A picture twice as fine"),
+           tr("Much more work for the graphics card")},
+          {&v.anti_aliasing, Value(AntiAliasing::Smaa), tr("Smooth edges, no more jaggies"),
+           tr("A few frames per second")},
+          {&v.max_anisotropy, Value(AnisotropyMode::X16),
+           tr("Ground textures stay sharp in the distance"), tr("Very little")}}},
+    };
+}
+
 void QuickSettingsBridge::BuildGameSettings() {
-    game_overrides.clear();
+    game_all.clear();
+    game_symptoms.clear();
     game_duplicates.clear();
-    game_candidates.clear();
+    game_own_count = 0;
     game_ready = false;
     if (page_game == 0 || !hooks.with_game_settings || Running()) {
         return;
     }
-    // The game's values, with its settings loaded.
-    std::vector<std::optional<std::pair<std::string, std::string>>> own(entries.size());
+    // The values the game plays with, with its settings loaded.
+    struct GameValue {
+        bool own = false;
+        std::string value;
+        std::string global;
+    };
+    std::vector<GameValue> values(entries.size());
     hooks.with_game_settings(page_game, [&] {
         game_ready = true;
         for (size_t i = 0; i < entries.size(); ++i) {
             Settings::BasicSetting* const setting = entries[i].setting;
-            if (setting->Switchable() && !setting->UsingGlobal()) {
-                own[i] = std::pair{setting->ToString(), setting->ToStringGlobal()};
-            }
+            const bool own = setting->Switchable() && !setting->UsingGlobal();
+            values[i] = {own, own ? setting->ToString() : setting->ToStringGlobal(),
+                         setting->ToStringGlobal()};
         }
         return false;
     });
     if (!game_ready) {
         return;
     }
+    const auto per_game = [this](size_t i) {
+        const Entry& entry = entries[i];
+        return entry.category != Games && !entry.global_only && entry.setting->Switchable();
+    };
     for (size_t i = 0; i < entries.size(); ++i) {
         const Entry& entry = entries[i];
         Settings::BasicSetting* const setting = entry.setting;
-        if (entry.category == Games || entry.global_only || !setting->Switchable()) {
+        if (!per_game(i)) {
             continue;
         }
         const QString label = EntryLabel(entry);
         if (label.isEmpty()) {
             continue;
         }
+        const auto& [own, value, global] = values[i];
         const QString description = EntryDescription(entry);
         const QString first = description.section(QChar(10), 0, 0).trimmed();
         QVariantMap row;
         row[QStringLiteral("entry")] = static_cast<int>(i);
         row[QStringLiteral("label")] = label;
         row[QStringLiteral("description")] = first;
-        row[QStringLiteral("category")] = Categories().value(entry.category);
-        if (!own[i]) {
-            QVariantMap probe;
-            QStringList unused;
-            if (FillControl(probe, unused, setting, setting->ToStringGlobal())) {
-                game_candidates.append(row);
-            }
-            continue;
-        }
-        const auto& [value, global] = *own[i];
-        const bool added = std::find(game_added.begin(), game_added.end(),
-                                     static_cast<int>(i)) != game_added.end();
         row[QStringLiteral("details")] =
             description.trimmed() != first ? description.trimmed() : QString{};
+        row[QStringLiteral("theme")] = ThemeOf(setting);
+        row[QStringLiteral("tier")] = entry.level;
+        row[QStringLiteral("own")] = own && value != global;
+        row[QStringLiteral("duplicate")] = own && value == global;
         row[QStringLiteral("globalText")] = ValueText(setting, global);
         row[QStringLiteral("valueText")] = ValueText(setting, value);
         row[QStringLiteral("enabled")] = true;
@@ -369,11 +491,39 @@ void QuickSettingsBridge::BuildGameSettings() {
             continue;
         }
         AddGuide(row, setting, value);
-        if (value == global && !added) {
+        if (own && value == global) {
             game_duplicates.append(row);
-        } else {
-            game_overrides.append(row);
+        } else if (own) {
+            ++game_own_count;
         }
+        game_all.append(row);
+    }
+    // The symptoms, each fix with the game's value and whether it is in place. A fix keeps its
+    // index (tryFix) even when hidden: an empty label for a setting the game cannot have.
+    symptoms = MakeSymptoms();
+    for (const Symptom& symptom : symptoms) {
+        QVariantList fixes;
+        for (const Fix& fix : symptom.fixes) {
+            QVariantMap row;
+            const int index = EntryOf(fix.setting);
+            if (index >= 0 && per_game(static_cast<size_t>(index))) {
+                const std::string& current = values[static_cast<size_t>(index)].value;
+                const bool done = current == fix.value;
+                row[QStringLiteral("label")] = EntryLabel(entries[static_cast<size_t>(index)]);
+                row[QStringLiteral("yours")] = ValueText(fix.setting, current);
+                row[QStringLiteral("proposed")] = ValueText(fix.setting, fix.value);
+                row[QStringLiteral("gain")] = fix.gain;
+                row[QStringLiteral("cost")] = fix.cost;
+                row[QStringLiteral("done")] = done;
+                row[QStringLiteral("undo")] = done && tried.contains(fix.setting);
+            } else {
+                row[QStringLiteral("label")] = QString{};
+            }
+            fixes.append(row);
+        }
+        game_symptoms.append(QVariantMap{{QStringLiteral("label"), symptom.label},
+                                         {QStringLiteral("icon"), symptom.icon},
+                                         {QStringLiteral("fixes"), fixes}});
     }
 }
 
@@ -389,8 +539,12 @@ void QuickSettingsBridge::setGameValue(int entry, const QVariant& value) {
     if (!text) {
         return;
     }
-    LOG_INFO(Frontend, "Settings: {} = {} ({:016X})", setting->GetLabel(), *text, page_game);
-    Write(setting, *text, false, page_game);
+    // The global value: the game follows it again rather than keeping a copy of it.
+    const bool global = *text == setting->ToStringGlobal();
+    LOG_INFO(Frontend, "Settings: {} = {}{} ({:016X})", setting->GetLabel(), *text,
+             global ? " (the global value)" : "", page_game);
+    tried.erase(setting);
+    Write(setting, *text, global, page_game);
     SetPageGame(page_game);
 }
 
@@ -401,8 +555,8 @@ void QuickSettingsBridge::resetGameValue(int entry) {
     Settings::BasicSetting* const setting = entries[static_cast<size_t>(entry)].setting;
     LOG_INFO(Frontend, "Settings: {} follows the global value again ({:016X})",
              setting->GetLabel(), page_game);
+    tried.erase(setting);
     Write(setting, {}, true, page_game);
-    std::erase(game_added, entry);
     SetPageGame(page_game);
 }
 
@@ -424,13 +578,54 @@ void QuickSettingsBridge::cleanDuplicates() {
     SetPageGame(page_game);
 }
 
-void QuickSettingsBridge::addGameSetting(int entry) {
-    if (entry < 0 || entry >= static_cast<int>(entries.size()) || page_game == 0) {
+void QuickSettingsBridge::tryFix(int symptom, int fix) {
+    if (symptom < 0 || symptom >= static_cast<int>(symptoms.size()) || page_game == 0 ||
+        !hooks.with_game_settings || Running()) {
         return;
     }
-    Settings::BasicSetting* const setting = entries[static_cast<size_t>(entry)].setting;
-    game_added.push_back(entry);
-    Write(setting, setting->ToStringGlobal(), false, page_game);
+    const std::vector<Fix>& fixes = symptoms[static_cast<size_t>(symptom)].fixes;
+    if (fix < 0 || fix >= static_cast<int>(fixes.size())) {
+        return;
+    }
+    const Fix& item = fixes[static_cast<size_t>(fix)];
+    Settings::BasicSetting* const setting = item.setting;
+    if (!setting->Switchable()) {
+        return;
+    }
+    if (!tried.contains(setting)) {
+        std::optional<std::string> before;
+        hooks.with_game_settings(page_game, [&] {
+            if (!setting->UsingGlobal()) {
+                before = setting->ToString();
+            }
+            return false;
+        });
+        tried[setting] = before;
+    }
+    LOG_INFO(Frontend, "Settings: tried {} = {} for \"{}\" ({:016X})", setting->GetLabel(),
+             item.value, symptoms[static_cast<size_t>(symptom)].label.toStdString(), page_game);
+    Write(setting, item.value, item.value == setting->ToStringGlobal(), page_game);
+    SetPageGame(page_game);
+}
+
+void QuickSettingsBridge::undoFix(int symptom, int fix) {
+    if (symptom < 0 || symptom >= static_cast<int>(symptoms.size()) || page_game == 0) {
+        return;
+    }
+    const std::vector<Fix>& fixes = symptoms[static_cast<size_t>(symptom)].fixes;
+    if (fix < 0 || fix >= static_cast<int>(fixes.size())) {
+        return;
+    }
+    Settings::BasicSetting* const setting = fixes[static_cast<size_t>(fix)].setting;
+    const auto it = tried.find(setting);
+    if (it == tried.end()) {
+        return;
+    }
+    const std::optional<std::string> before = it->second;
+    tried.erase(it);
+    LOG_INFO(Frontend, "Settings: {} back to {} ({:016X})", setting->GetLabel(),
+             before.value_or("the global value"), page_game);
+    Write(setting, before.value_or(std::string{}), !before.has_value(), page_game);
     SetPageGame(page_game);
 }
 

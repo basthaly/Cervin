@@ -536,9 +536,49 @@ void MainWindow::SetUpFritchiiUi() {
                         bridge->openGame(pick.value(QStringLiteral("path")).toString());
                     }
                     QTimer::singleShot(1500, this, [this, file] {
-                        grab().save(QString(file).replace(QStringLiteral(".png"),
-                                                          QStringLiteral("-game.png")));
-                        close();
+                        // CERVIN_TEST_GAME_VIEW=symptom=1,theme=0,onlyOwn=1,door=2,scroll=900:
+                        // the page's state before the shot (door is remembered: restore the
+                        // config after the test).
+                        if (const char* state = std::getenv("CERVIN_TEST_GAME_VIEW"); state && state[0]) {
+                            for (const QString& pair : QString::fromLocal8Bit(state).split(QLatin1Char(','))) {
+                                const QString key = pair.section(QLatin1Char('='), 0, 0);
+                                const int number = pair.section(QLatin1Char('='), 1).toInt();
+                                // try=<symptom><fix> / undo=<symptom><fix>: the buttons (they
+                                // write the game's settings: restore them after the test).
+                                if (key == QStringLiteral("door") || key == QStringLiteral("try") ||
+                                    key == QStringLiteral("undo")) {
+                                    if (auto* const settings = findChild<FritchiiUi::QuickSettingsBridge*>()) {
+                                        if (key == QStringLiteral("door")) {
+                                            settings->SetGameDoor(number);
+                                        } else if (key == QStringLiteral("try")) {
+                                            settings->tryFix(number / 10, number % 10);
+                                        } else {
+                                            settings->undoFix(number / 10, number % 10);
+                                        }
+                                    }
+                                    continue;
+                                }
+                                for (QQuickWidget* const quick : findChildren<QQuickWidget*>()) {
+                                    QQuickItem* const root = quick->rootObject();
+                                    if (root == nullptr) {
+                                        continue;
+                                    }
+                                    if (key == QStringLiteral("scroll")) {
+                                        if (auto* const flick = root->findChild<QQuickItem*>(QStringLiteral("gameFlick"))) {
+                                            flick->setProperty("contentY", number);
+                                        }
+                                    } else if (root->property("onlyOwn").isValid()) {
+                                        root->setProperty(key.toUtf8().constData(),
+                                                          key == QStringLiteral("onlyOwn") ? QVariant(number != 0) : QVariant(number));
+                                    }
+                                }
+                            }
+                        }
+                        QTimer::singleShot(800, this, [this, file] {
+                            grab().save(QString(file).replace(QStringLiteral(".png"),
+                                                              QStringLiteral("-game.png")));
+                            close();
+                        });
                     });
                     return;
                 }

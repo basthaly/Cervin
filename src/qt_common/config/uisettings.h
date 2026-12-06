@@ -263,6 +263,8 @@ struct Values {
 
     // Play time
     Setting<bool> show_play_time{linkage, true, "show_play_time", Category::UiGameList};
+    // Cervin: how far a game's settings page opens (0 problems, 1 themes, 2 every setting).
+    Setting<u8> game_settings_door{linkage, 0, "game_settings_door", Category::UiGameList};
 
     // misc
     Setting<bool> show_fw_warning{linkage, true, "show_fw_warning", Category::Miscellaneous};
