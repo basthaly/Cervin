@@ -46,15 +46,13 @@ int ExecInMainWindow(QDialog* dialog, const char* rail_item = nullptr);
 /// As a window of its own it stayed above the game. False (nothing done) without the Fritchii UI:
 /// the caller shows it as before.
 bool ShowAsPage(QDialog* dialog, const char* rail_item = nullptr);
-/// Cervin (owner 2026-12-06): the Escape menu's slot, beside the menu, in screen coordinates.
-/// While it is set, a ShowAsPage page over a game (the room, the rooms) fills it, and `closed`
-/// (kept when empty) runs when such a page ends. An empty rect unsets it and closes the pages
-/// it showed.
-void SetPageSlot(const QRect& rect, std::function<void()> closed = {});
+/// Cervin (owner 2026-12-06): the Escape menu's slot, beside the menu. While it is set, a
+/// ShowAsPage page over a game (the room, the rooms) shows there as a child of `host` (the
+/// menu's window) at `rect` (in its coordinates), and `closed` (kept when empty) runs when such a
+/// page ends. No host or an empty rect unsets it and closes the pages it showed.
+void SetPageSlot(QWidget* host, const QRect& rect, std::function<void()> closed = {});
 /// A page shows in the Escape menu's slot.
 [[nodiscard]] bool PageInSlot();
-/// The slot's pages above the menu again (a click on the menu brought it to the front).
-void RaiseSlotPages();
 /// The heading of a ShowAsPage page (owner 2026-11-29): `title` in place of the window title
 /// (empty: the window title again) and a grey line under it (empty: none).
 void SetPageHeading(QDialog* dialog, const QString& title, const QString& subtitle = {});

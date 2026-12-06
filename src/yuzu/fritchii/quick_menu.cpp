@@ -10,6 +10,7 @@
 #include <QBoxLayout>
 #include <QBuffer>
 #include <QKeyEvent>
+#include <QResizeEvent>
 #include <QLabel>
 #include <QPainter>
 #include <QPainterPath>
@@ -205,7 +206,7 @@ void QuickMenu::activate(const QString& id) {
             // The room (or the rooms when in none) beside the menu, in the space right of it
             // (owner 2026-12-06); the menu stays, and the page's Back comes back to it.
             slot_open = true;
-            SetPageSlot(Slot(), [this] {
+            SetPageSlot(this, Slot(), [this] {
                 QTimer::singleShot(150, this, [this] {
                     if (!isVisible() || PageInSlot()) {
                         return; // another page took its place (the room after the rooms)
@@ -263,19 +264,18 @@ void QuickMenu::Open() {
 }
 
 QRect QuickMenu::Slot() const {
-    // Right of the menu's panel (x 24, width 380 in EscapeMenu.qml), with the same margins.
+    // Right of the menu's panel (x 24, width 380 in EscapeMenu.qml), with the same margins, in
+    // the menu's own coordinates (the pages show inside its window).
     constexpr int left = 24 + 380 + 24;
     constexpr int margin = 24;
-    const QRect area = geometry();
-    return QRect(area.left() + left, area.top() + margin,
-                 (std::max)(420, area.width() - left - margin),
-                 (std::max)(200, area.height() - 2 * margin));
+    return QRect(left, margin, (std::max)(420, width() - left - margin),
+                 (std::max)(200, height() - 2 * margin));
 }
 
 void QuickMenu::CloseSlot() {
     if (slot_open) {
         slot_open = false;
-        SetPageSlot({});
+        SetPageSlot(nullptr, {});
     }
 }
 
@@ -324,17 +324,13 @@ void QuickMenu::Follow() {
     const QRect area(render->mapToGlobal(QPoint(0, 0)), render->size());
     if (geometry() != area) {
         setGeometry(area);
-        if (slot_open) {
-            SetPageSlot(Slot());
-        }
     }
 }
 
-void QuickMenu::changeEvent(QEvent* event) {
-    QWidget::changeEvent(event);
-    // A click on the menu brings its window to the front, over the room beside it.
-    if (event->type() == QEvent::ActivationChange && isActiveWindow() && slot_open) {
-        QTimer::singleShot(0, this, [] { RaiseSlotPages(); });
+void QuickMenu::resizeEvent(QResizeEvent* event) {
+    QWidget::resizeEvent(event);
+    if (slot_open) {
+        SetPageSlot(this, Slot());
     }
 }
 
