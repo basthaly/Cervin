@@ -238,8 +238,8 @@ void BufferCache<P>::TickFrame() {
     }
     if (frame_tick % 600 == 0 && preflush_trap_resets.load(std::memory_order_relaxed) != 0) {
         LOG_INFO(HW_GPU,
-                 "Preflush traps last 600 frames: {} reads found their consumed trap still listed "
-                 "(each would have let the next GPU write skip its trap: a stale read)",
+                 "Preflush traps last 600 frames: {} reads consumed a trap the tracker listed "
+                 "(forgotten now, so the next GPU write arms it again)",
                  preflush_trap_resets.exchange(0, std::memory_order_relaxed));
     }
     if (frame_tick % 600 == 0 && preflush_reads_flushed.load(std::memory_order_relaxed) != 0) {
@@ -251,6 +251,10 @@ void BufferCache<P>::TickFrame() {
                  "GPU-written byte already in a fence download on its way ({:.1f} fences from "
                  "the newest on average)",
                  flushed, in_flight, in_flight != 0 ? static_cast<double>(depth) / in_flight : 0.0);
+        LOG_INFO(HW_GPU,
+                 "Preflushed reads last 600 frames: {} only partly in fence downloads on their way "
+                 "(flushed now; before 2026-12-06 they waited and read the rest stale)",
+                 preflush_reads_partly_in_flight.exchange(0, std::memory_order_relaxed));
         const u64 waits = fence_waits.exchange(0, std::memory_order_relaxed);
         if (waits != 0) {
             const u64 ns = fence_wait_ns.exchange(0, std::memory_order_relaxed);
@@ -708,18 +712,31 @@ std::optional<VideoCore::RasterizerDownloadArea> BufferCache<P>::GetFlushArea(DA
             bool all_in_flight = !uncommitted_gpu_modified_ranges.Intersects(begin, length);
             size_t newest = 0;
             if (all_in_flight) {
+                // Every byte of every GPU-modified piece must be in a fence download on its way:
+                // the wait below lands only those, and the read then takes guest memory as is
+                // (its trap is consumed). Touching one was enough before (Cervin 2026-12-06).
+                bool touched_all = true;
                 gpu_modified_ranges.ForEachInRange(begin, length, [&](DAddr lower, DAddr upper) {
                     bool found = false;
+                    Common::RangeSet<DAddr> left;
+                    left.Add(lower, upper - lower);
                     size_t index = 0;
                     for (const auto& ranges : pending_download_ranges) {
                         if (ranges.Intersects(lower, upper - lower)) {
                             found = true;
                             newest = (std::max)(newest, index);
+                            ranges.ForEachInRange(lower, upper - lower, [&](DAddr a, DAddr b) {
+                                left.Subtract(a, b - a);
+                            });
                         }
                         ++index;
                     }
-                    all_in_flight = all_in_flight && found;
+                    touched_all = touched_all && found;
+                    all_in_flight = all_in_flight && found && left.Empty();
                 });
+                if (touched_all && !all_in_flight) {
+                    preflush_reads_partly_in_flight.fetch_add(1, std::memory_order_relaxed);
+                }
             }
             preflush_reads_flushed.fetch_add(1, std::memory_order_relaxed);
             if (all_in_flight) {

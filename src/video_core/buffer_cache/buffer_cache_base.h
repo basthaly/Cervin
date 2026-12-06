@@ -1721,6 +1721,10 @@ private:
     /// write's ArmReadTraps, so the read after it saw guest memory before the fence download
     /// landed: stale words (Mario Kart World's Lakitu loop, likely Ocarina's flashes).
     std::atomic<u64> preflush_trap_resets{};
+    /// Cervin (2026-12-06): preflushed reads that the old test sent to wait for a fence download
+    /// (each GPU-modified piece touched one) though part of a piece was in none: after the wait the
+    /// read took those bytes from guest memory, stale, and its pages were no longer trapped.
+    std::atomic<u64> preflush_reads_partly_in_flight{};
     /// EDEN_NX2_EXP72: fence downloads with copies, numbered from 1 in commit order; landed counts
     /// the ones PopAsyncBuffers wrote to guest memory (pending_download_ranges[i] is landed + i + 1).
     std::atomic<u64> fence_downloads_landed{};
