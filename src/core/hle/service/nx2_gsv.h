@@ -82,6 +82,7 @@
 #include "core/hle/service/nx2_image_layout.h"
 #include "core/hle/service/nx2_video_input_queue.h"
 #include "core/hle/service/nx2_present_pacer.h"
+#include "core/hle/service/nx2_movie_pacing.h"
 #include "core/hle/service/nx2_video_ready.h"
 #include "core/hle/service/sm/sm.h"
 #include "core/hle/service/server_manager.h"
@@ -1763,6 +1764,7 @@ inline std::chrono::milliseconds Nx2VideoReleaseWaitLimit() {
 // shared with the vi2 session so presents can find an image's memory. Command meanings follow
 // the shared changes.patch (IGraphicsSupervisor), re-checked against title 4's SDK.
 struct Nx2NativeObjects {
+    MkwMovieActivity mkw_movie_activity;
     struct VideoTrace {
         u32 syncpoint{};
         u64 decoded_frames{};
@@ -2360,7 +2362,11 @@ private:
         const bool unpaced =
             high_refresh && Settings::SpeedLimitEnabled() && oot_period.count() == 0;
         VideoCommon::Nx2Perf::g_guest_unpaced.store(unpaced, std::memory_order_relaxed);
-        if (!Settings::SpeedLimitEnabled() || Settings::SpeedLimit() == 0 || unpaced) {
+        // Mario Kart World's course intros are 60 fps movies: while one plays, its frames go out
+        // at full speed. Paced at the swap intervals it alternates (1, 2) it ran at ~40 fps and
+        // the intro's sound broke up (Eglantine 39a33c4a78).
+        if (!Settings::SpeedLimitEnabled() || Settings::SpeedLimit() == 0 || unpaced ||
+            m_objects->mkw_movie_activity.Active(std::chrono::steady_clock::now())) {
             VideoCommon::Nx2Perf::g_guest_frame_interval_ns.store(0, std::memory_order_relaxed);
             return;
         }
@@ -3157,6 +3163,9 @@ public:
             m_cv.notify_all();
             m_worker.join();
         }
+        if (MkwMovieActivity::IsLargeMovie(m_movie_program_id, m_width)) {
+            m_objects->mkw_movie_activity.Reset();
+        }
         // The ready timer runs on the HostTiming thread: clear its event under its lock first.
         {
             std::scoped_lock lk{m_ready->mutex};
@@ -3342,6 +3351,8 @@ private:
             m_codec = std::move(codec);
             m_width = w[5];
             m_height = w[6];
+            const auto* process = ctx.GetThread().GetOwnerProcess();
+            m_movie_program_id = process ? process->GetProgramId() : 0;
         }
         if (!m_worker.joinable()) {
             m_worker = std::thread{[this] { DecodeLoop(); }};
@@ -3625,6 +3636,9 @@ private:
                 m_flush = false;
                 m_decoded.clear();
                 m_clock.started = false;
+                if (MkwMovieActivity::IsLargeMovie(m_movie_program_id, m_width)) {
+                    m_objects->mkw_movie_activity.Reset();
+                }
                 if (decoder) {
                     lk.unlock();
                     decoder->Reset();
@@ -3693,6 +3707,10 @@ private:
                     m_sync.convert.Add(fence_start - convert_start);
                     m_sync.fence.Add(write_start - fence_start);
                     m_sync.write.Add(write_end - write_start);
+                }
+                if (!m_flush && frame.picture && frame.picture->frame &&
+                    MkwMovieActivity::IsLargeMovie(m_movie_program_id, frame.picture->width)) {
+                    m_objects->mkw_movie_activity.RecordFrame(write_end);
                 }
                 // Even an image written during a flush counts: the client waits for its value.
                 m_outputs.push_back({image, width, height, frame.pts, frame.end, write_end});
@@ -4242,6 +4260,7 @@ private:
     std::string m_codec;
     u32 m_width{};
     u32 m_height{};
+    u64 m_movie_program_id{}; ///< The program that configured the decoder (MkwMovieActivity)
     u32 m_handed{}; ///< Output images handed out (registered or released) so far
     u64 m_frames_out{};
     u64 m_decoded_frames{};
