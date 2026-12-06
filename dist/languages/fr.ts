@@ -9957,7 +9957,27 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Une charge très lourde : seulement les cartes graphiques les plus puissantes</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
+        <source>DLSS starts from a bigger picture: sharper (NVIDIA RTX card)</source>
+        <translation>DLSS part d&apos;une image plus grande : plus net (carte NVIDIA RTX)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>DLSS starts from two thirds of the picture: clearly sharper (NVIDIA RTX card)</source>
+        <translation>DLSS part des deux tiers de l&apos;image : nettement plus net (carte NVIDIA RTX)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>DLSS only smooths the full-size picture: the sharpest (NVIDIA RTX card)</source>
+        <translation>DLSS lisse seulement l&apos;image en taille réelle : le plus net (carte NVIDIA RTX)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>As heavy as without DLSS</source>
+        <translation>Aussi lourd que sans DLSS</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>It stutters</source>
         <translation>Ça saccade</translation>
     </message>
@@ -9978,12 +9998,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     </message>
     <message>
         <location line="+1"/>
-        <location line="+48"/>
+        <location line="+49"/>
         <source>Textures can load again a little more often</source>
         <translation>Les textures peuvent se recharger un peu plus souvent</translation>
     </message>
     <message>
-        <location line="-47"/>
+        <location line="-48"/>
         <source>Not enough FPS</source>
         <translation>Pas assez de FPS</translation>
     </message>
@@ -10083,7 +10103,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>C&apos;est flou</translation>
     </message>
     <message>
-        <location line="-52"/>
+        <location line="-66"/>
         <source>A picture twice as fine</source>
         <translation>Une image deux fois plus fine</translation>
     </message>
@@ -10093,12 +10113,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Beaucoup plus de travail pour la carte graphique</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+72"/>
         <source>Sharper edges when the picture is enlarged to your screen</source>
         <translation>Des bords plus nets quand l&apos;image est agrandie à ton écran</translation>
     </message>
     <message>
-        <location line="-49"/>
+        <location line="-50"/>
         <source>Ground textures stay sharp in the distance</source>
         <translation>Les textures du sol restent nettes au loin</translation>
     </message>
@@ -10108,7 +10128,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Très peu</translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+51"/>
         <source>The picture tears</source>
         <translation>L&apos;image se déchire</translation>
     </message>
@@ -10158,7 +10178,8 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Moins de couleurs, ombres et effets faux</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-79"/>
+        <location line="+80"/>
         <source>Fewer frames per second</source>
         <translation>Moins d&apos;images par seconde</translation>
     </message>
@@ -10188,12 +10209,13 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Je veux plus beau</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Smooth edges, no more jaggies</source>
         <translation>Des bords lisses, plus d&apos;escaliers</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-95"/>
+        <location line="+96"/>
         <source>A few frames per second</source>
         <translation>Quelques images par seconde</translation>
     </message>

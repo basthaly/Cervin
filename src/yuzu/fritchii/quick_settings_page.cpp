@@ -396,6 +396,20 @@ std::vector<QuickSettingsBridge::Symptom> QuickSettingsBridge::MakeSymptoms() co
         {Value(R::Res4X), tr("A picture four times as fine"),
          tr("A very heavy load: only the strongest graphics cards")},
     };
+    // DLSS from a bigger picture: what makes a game look as in another emulator set to Quality
+    // (owner 2026-12-06, Eglantine looked sharper with DLSS Quality).
+    using Q = NvidiaDlssQuality;
+    const Fix dlss_sharper{
+        &v.nvidia_dlss_quality,
+        Values({Q::UltraPerformance, Q::Performance, Q::Balanced, Q::Quality, Q::Native}),
+        {{Value(Q::Balanced), tr("DLSS starts from a bigger picture: sharper (NVIDIA RTX card)"),
+          tr("A few frames per second")},
+         {Value(Q::Quality),
+          tr("DLSS starts from two thirds of the picture: clearly sharper (NVIDIA RTX card)"),
+          tr("Fewer frames per second")},
+         {Value(Q::Native),
+          tr("DLSS only smooths the full-size picture: the sharpest (NVIDIA RTX card)"),
+          tr("As heavy as without DLSS")}}};
     const Fix ground{&v.max_anisotropy,
                      {},
                      {{Value(AnisotropyMode::X16), tr("Ground textures stay sharp in the distance"),
@@ -443,7 +457,8 @@ std::vector<QuickSettingsBridge::Symptom> QuickSettingsBridge::MakeSymptoms() co
             {Value(AntiAliasing::None), tr("No edge smoothing: a few more FPS"),
              tr("Jagged edges come back")}}}}},
         {tr("It's blurry"), QStringLiteral("eye"),
-         {{&v.resolution_setup, finer, sharper},
+         {dlss_sharper,
+          {&v.resolution_setup, finer, sharper},
           {&v.scaling_filter,
            {},
            {{Value(ScalingFilter::Fsr),
@@ -479,7 +494,8 @@ std::vector<QuickSettingsBridge::Symptom> QuickSettingsBridge::MakeSymptoms() co
         {tr("The game runs too fast"), QStringLiteral("restart"),
          {{&v.use_speed_limit, {}, {{"true", tr("The game keeps its normal speed"), nothing}}}}},
         {tr("I want it prettier"), QStringLiteral("spark"),
-         {{&v.resolution_setup, finer, sharper},
+         {dlss_sharper,
+          {&v.resolution_setup, finer, sharper},
           {&v.anti_aliasing,
            Values({AntiAliasing::None, AntiAliasing::Fxaa, AntiAliasing::Smaa}),
            {{Value(AntiAliasing::Smaa), tr("Smooth edges, no more jaggies"),

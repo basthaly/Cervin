@@ -122,11 +122,13 @@ void DeviceMemory::TrimZeroPages(std::stop_token stop) {
     // RAM runs short. Mid-race passes took ~1.2 s each, lined up with freezes (40-48k page faults
     // in a gap) and trimmed ~300 MiB the game used again, with 7 GB of RAM still free.
     // CERVIN_ZERO_TRIM_LATE=1: every pass as before.
+    // The boot's passes came within ~20 s of the first big one (two sessions): 45 s covers them;
+    // 180 s still let one land in the first race (a second session, 2026-12-06).
     static const bool late_passes = [] {
         const char* const value = std::getenv("CERVIN_ZERO_TRIM_LATE");
         return value != nullptr && value[0] == '1';
     }();
-    constexpr auto BootPhase = std::chrono::seconds{180};
+    constexpr auto BootPhase = std::chrono::seconds{45};
     constexpr u64 ShortOfRam = u64{6} << 30;
     // The emulator starts this thread once, at launch: the boot phase runs from the first pass
     // that trimmed a game's heap clears.
