@@ -20,6 +20,8 @@ Rectangle {
     // A game's page: the global value, shown struck through, and the "Global" button.
     property string globalText: ""
     property bool showBack: false
+    // A game's page: name, global value and control only; the rest is in the details.
+    property bool compact: false
     // what, effect, reco, chips [{kind, text}], choices [{label, text, current}]: see
     // QuickSettingsBridge::AddGuide. Empty when there is nothing more to say.
     property var guide: null
@@ -31,6 +33,7 @@ Rectangle {
     default property alias control: slot.data
     signal reset()
     signal openGame(string id)
+    signal pushToGames()
     // The page keeps which rows are open: its rows are rebuilt after each change.
     signal toggleDetails()
 
@@ -73,6 +76,9 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 5
             RowLayout {
+                // Fills the column, so a row without a description still pushes its control to
+                // the right (a nested layout only grows when one of its children does).
+                Layout.fillWidth: true
                 spacing: 8
                 Text {
                     text: row.title
@@ -101,13 +107,7 @@ Rectangle {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (row.overrideGames.length === 1) {
-                                row.openGame(row.overrideGames[0].id)
-                            } else {
-                                gamesPopup.open()
-                            }
-                        }
+                        onClicked: gamesPopup.open()
                     }
                     ToolTip.visible: chipArea.containsMouse
                     ToolTip.delay: 300
@@ -147,9 +147,37 @@ Rectangle {
                                     }
                                 }
                             }
+                            Rectangle { width: parent.width; height: 1; color: Theme.line }
+                            Rectangle {
+                                width: Math.max(220, pushText.implicitWidth + 24)
+                                height: 34
+                                radius: 7
+                                color: pushArea.containsMouse ? Theme.accentSoft : "transparent"
+                                Text {
+                                    id: pushText
+                                    x: 12
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: qsTr("Use the global value in these games")
+                                    color: Theme.accentText
+                                    font.pixelSize: 13
+                                    font.weight: Font.DemiBold
+                                }
+                                MouseArea {
+                                    id: pushArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        gamesPopup.close()
+                                        row.pushToGames()
+                                    }
+                                }
+                            }
                         }
                     }
                 }
+                // A layout never grows past its children: this is what lets the row fill.
+                Item { Layout.fillWidth: true }
             }
             Text {
                 visible: row.globalText !== ""
@@ -159,7 +187,7 @@ Rectangle {
                 font.pixelSize: 12
             }
             Text {
-                visible: text !== ""
+                visible: text !== "" && !row.compact
                 text: row.description
                 color: Theme.textFaint
                 font.pixelSize: 13

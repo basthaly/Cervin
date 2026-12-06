@@ -434,6 +434,26 @@ void QuickSettingsBridge::addGameSetting(int entry) {
     SetPageGame(page_game);
 }
 
+void QuickSettingsBridge::pushToGames(int row) {
+    if (row < 0 || row >= static_cast<int>(shown.size()) || !hooks.with_game_settings ||
+        Running()) {
+        return;
+    }
+    const size_t entry = static_cast<size_t>(shown[static_cast<size_t>(row)]);
+    Settings::BasicSetting* const setting = entries[entry].setting;
+    const std::vector<u64> list = overridden_in[entry];
+    for (const u64 program_id : list) {
+        hooks.with_game_settings(program_id, [&] {
+            setting->SetGlobal(true);
+            return true;
+        });
+    }
+    LOG_INFO(Frontend, "Settings: {} now follows the global value in {} game(s)",
+             setting->GetLabel(), list.size());
+    ScanOverrides();
+    Rebuild();
+}
+
 void QuickSettingsBridge::openGamePage(const QString& program_id) {
     const u64 id = program_id.toULongLong(nullptr, 16);
     // After the QML handler that called this has returned (see openClassic).
@@ -918,8 +938,9 @@ void QuickSettingsBridge::BuildRecommendations() {
         const auto translation = translations->find(item.setting->Id());
         QVariantMap row;
         row[QStringLiteral("label")] =
-            translation != translations->end() ? Label(translation->second.first)
-                                               : QString::fromStdString(item.setting->GetLabel());
+            item.setting == &v.cpu_accuracy ? tr("CPU accuracy") // "Accuracy" alone is unclear here
+            : translation != translations->end() ? Label(translation->second.first)
+                                                 : QString::fromStdString(item.setting->GetLabel());
         row[QStringLiteral("yours")] = ValueText(item.setting, current[i]);
         row[QStringLiteral("recommended")] = ValueText(item.setting, item.value);
         row[QStringLiteral("why")] = item.why;

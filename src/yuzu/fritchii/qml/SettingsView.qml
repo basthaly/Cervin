@@ -722,6 +722,7 @@ Rectangle {
                                     details: rowBlock.modelData.details
                                     overrideGames: rowBlock.modelData.overrideGames || []
                                     onOpenGame: (id) => settings.openGamePage(id)
+                                    onPushToGames: settings.pushToGames(rowBlock.modelData.row)
                                     guide: rowBlock.modelData.guide || null
                                     locked: !rowBlock.modelData.enabled
                                     expanded: view.openDetails[rowBlock.modelData.label] === true

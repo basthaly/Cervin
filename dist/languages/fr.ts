@@ -9916,7 +9916,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Expert</translation>
     </message>
     <message>
-        <location line="+223"/>
+        <location line="+243"/>
         <location line="+156"/>
         <source>On</source>
         <translation>Activé</translation>
@@ -10012,6 +10012,11 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <location line="+4"/>
         <source>Faster on AMD Radeon cards</source>
         <translation>Plus rapide sur les cartes AMD Radeon</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>CPU accuracy</source>
+        <translation>Précision du CPU</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/fritchii/quick_settings_more.cpp" line="+42"/>
@@ -10585,7 +10590,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Différent de tes Paramètres (%1)</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+29"/>
         <source>This game follows all your Settings.</source>
         <translation>Ce jeu suit tous tes Paramètres.</translation>
     </message>
@@ -10629,18 +10634,16 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <source>Clean them all up</source>
         <translation>Tout nettoyer</translation>
     </message>
-    <message>
-        <location line="+26"/>
-        <source>Tested by Cervin. Keep the ones you want: untick the others.</source>
-        <translation>Testés par Cervin. Garde ceux que tu veux : décoche les autres.</translation>
+    <message numerus="yes">
+        <location line="+36"/>
+        <source>Tested by Cervin. %n of them would change this game&apos;s settings: untick the ones you don&apos;t want. You can change any of them afterwards.</source>
+        <translation>
+            <numerusform>Testés par Cervin. %n changerait les réglages de ce jeu : décoche ceux que tu ne veux pas. Tu pourras changer chacun ensuite.</numerusform>
+            <numerusform>Testés par Cervin. %n changeraient les réglages de ce jeu : décoche ceux que tu ne veux pas. Tu pourras changer chacun ensuite.</numerusform>
+        </translation>
     </message>
     <message>
-        <location line="+46"/>
-        <source>already set</source>
-        <translation>déjà réglé</translation>
-    </message>
-    <message>
-        <location line="+20"/>
+        <location line="+89"/>
         <source>Untick all</source>
         <translation>Tout décocher</translation>
     </message>
@@ -10650,7 +10653,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Appliquer (%1)</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+75"/>
         <source>Your Settings</source>
         <translation>Tes Paramètres</translation>
     </message>
@@ -10665,7 +10668,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Ouvrir les Paramètres</translation>
     </message>
     <message>
-        <location line="-97"/>
+        <location line="-196"/>
         <source>Shaders</source>
         <translation>Shaders</translation>
     </message>
@@ -10680,7 +10683,22 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Supprimer le cache des shaders...</translation>
     </message>
     <message>
-        <location line="+125"/>
+        <location line="+25"/>
+        <source>Tested by Cervin. This game already uses all of them.</source>
+        <translation>Testés par Cervin. Ce jeu les utilise déjà tous.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>To change (%1)</source>
+        <translation>À changer (%1)</translation>
+    </message>
+    <message>
+        <location line="+102"/>
+        <source>Already set (%1)</source>
+        <translation>Déjà réglés (%1)</translation>
+    </message>
+    <message>
+        <location line="+91"/>
         <source>No update, DLC or mod installed for this game.</source>
         <translation>Aucune mise à jour, aucun DLC ni mod installé pour ce jeu.</translation>
     </message>
@@ -20195,7 +20213,7 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
 <context>
     <name>SettingRow</name>
     <message numerus="yes">
-        <location filename="../../src/yuzu/fritchii/qml/SettingRow.qml" line="+94"/>
+        <location filename="../../src/yuzu/fritchii/qml/SettingRow.qml" line="+100"/>
         <source>Different in %n game(s)</source>
         <translation>
             <numerusform>Différent dans %n jeu</numerusform>
@@ -20203,7 +20221,12 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         </translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+60"/>
+        <source>Use the global value in these games</source>
+        <translation>Utiliser la valeur globale dans ces jeux</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <source>Global: %1</source>
         <translation>Global : %1</translation>
     </message>
@@ -20401,7 +20424,7 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Tes propres réglages, ci-dessous.</translation>
     </message>
     <message>
-        <location line="+130"/>
+        <location line="+131"/>
         <source>No setting matches.</source>
         <translation>Aucun réglage ne correspond.</translation>
     </message>

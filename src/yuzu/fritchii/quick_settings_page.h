@@ -138,6 +138,9 @@ public:
     Q_INVOKABLE void cleanDuplicates();
     /// Gives the page game a value of its own for that setting, the global one to start with.
     Q_INVOKABLE void addGameSetting(int entry);
+    /// Every game with a value of its own for that row's setting follows the global value again
+    /// (owner 2026-12-06: "pousser l'option dans les jeux").
+    Q_INVOKABLE void pushToGames(int row);
     /// Opens a game's page (from a "different in N games" chip).
     Q_INVOKABLE void openGamePage(const QString& program_id);
 

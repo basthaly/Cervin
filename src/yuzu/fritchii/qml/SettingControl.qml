@@ -10,6 +10,8 @@ import QtQuick.Controls.Basic
 Column {
     id: control
     property var entry: ({})
+    // The current choice's text under the control (off in a game page's compact list).
+    property bool about: true
     signal picked(var value)
     spacing: 6
 
@@ -23,7 +25,7 @@ Column {
                    : numberControl
     }
     Text {
-        visible: text !== ""
+        visible: text !== "" && control.about
         width: Math.max(loader.width, 300)
         text: control.entry.currentText || ""
         color: Theme.textMuted

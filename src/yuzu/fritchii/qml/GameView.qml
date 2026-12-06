@@ -291,11 +291,13 @@ Rectangle {
                                 guide: modelData.guide || null
                                 globalText: modelData.globalText
                                 showBack: true
+                                compact: true
                                 locked: game.running
                                 expanded: view.openDetails["own:" + modelData.label] === true
                                 onToggleDetails: view.toggleDetails("own:" + modelData.label)
                                 onReset: view.gs.resetGameValue(ownRow.modelData.entry)
                                 SettingControl {
+                                    about: false
                                     entry: ownRow.modelData
                                     onPicked: (value) => view.gs.setGameValue(ownRow.modelData.entry, value)
                                 }
@@ -466,15 +468,36 @@ Rectangle {
                         Layout.maximumWidth: 340
                         accent: true
                         heading: view.gs ? view.gs.recoTitle : ""
-                        Note { text: qsTr("Tested by Cervin. Keep the ones you want: untick the others."); color: "#b9b4cc" }
+                        // Each setting with your value, the recommended one and why (owner
+                        // 2026-12-06: "on ne sait pas ce que l'on change et pourquoi"). The ones to
+                        // change first, with a tick each; the ones already set below.
+                        readonly property var toChange: view.gs ? view.gs.reco.map((r, i) => Object.assign({ index: i }, r)).filter((r) => !r.same) : []
+                        readonly property var alreadySet: view.gs ? view.gs.reco.filter((r) => r.same) : []
+                        readonly property int picked: toChange.filter((r) => r.picked).length
+                        property bool showSet: false
+                        Note {
+                            text: recoCard.toChange.length === 0
+                                  ? qsTr("Tested by Cervin. This game already uses all of them.")
+                                  : qsTr("Tested by Cervin. %n of them would change this game's settings: untick the ones you don't want. You can change any of them afterwards.", "", recoCard.toChange.length)
+                            color: "#b9b4cc"
+                        }
+                        Text {
+                            visible: recoCard.toChange.length > 0
+                            text: qsTr("To change (%1)").arg(recoCard.toChange.length)
+                            color: Theme.accentText
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: 0.8
+                            topPadding: 4
+                        }
                         Repeater {
-                            model: view.gs ? view.gs.reco : []
+                            model: recoCard.toChange
                             delegate: Rectangle {
                                 id: recoRow
-                                required property int index
                                 required property var modelData
                                 Layout.fillWidth: true
-                                implicitHeight: recoLine.implicitHeight + 12
+                                implicitHeight: recoLine.implicitHeight + 14
                                 radius: 8
                                 color: recoArea.containsMouse ? "#221d38" : "transparent"
                                 opacity: modelData.picked ? 1 : 0.55
@@ -485,6 +508,8 @@ Rectangle {
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: 10
                                     Rectangle {
+                                        Layout.alignment: Qt.AlignTop
+                                        Layout.topMargin: 1
                                         implicitWidth: 18
                                         implicitHeight: 18
                                         radius: 5
@@ -502,21 +527,30 @@ Rectangle {
                                     }
                                     ColumnLayout {
                                         Layout.fillWidth: true
-                                        spacing: 1
+                                        spacing: 3
                                         Text {
                                             Layout.fillWidth: true
                                             text: recoRow.modelData.label
                                             color: Theme.text
                                             font.pixelSize: 13
-                                            elide: Text.ElideRight
+                                            font.weight: Font.DemiBold
+                                            wrapMode: Text.WordWrap
                                         }
                                         Text {
                                             Layout.fillWidth: true
-                                            text: recoRow.modelData.same ? qsTr("already set")
-                                                  : recoRow.modelData.yours + "  →  " + recoRow.modelData.recommended
-                                            color: recoRow.modelData.same ? Theme.textFaint : Theme.accentText
+                                            text: recoRow.modelData.yours + "  →  <b>" + recoRow.modelData.recommended + "</b>"
+                                            textFormat: Text.StyledText
+                                            color: Theme.accentText
                                             font.pixelSize: 12
-                                            elide: Text.ElideRight
+                                            wrapMode: Text.WordWrap
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: recoRow.modelData.why
+                                            color: "#b9b4cc"
+                                            font.pixelSize: 12
+                                            font.italic: true
+                                            wrapMode: Text.WordWrap
                                         }
                                     }
                                 }
@@ -525,18 +559,85 @@ Rectangle {
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: view.gs.togglePick(recoRow.index)
+                                    onClicked: view.gs.togglePick(recoRow.modelData.index)
                                 }
                             }
                         }
                         RowLayout {
-                            Layout.topMargin: 4
+                            visible: recoCard.toChange.length > 0
+                            Layout.topMargin: 2
                             spacing: 8
                             GhostButton { text: qsTr("Untick all"); onClicked: view.gs.pickNone() }
                             PrimaryButton {
-                                text: qsTr("Apply (%1)").arg(view.gs ? view.gs.reco.filter((r) => r.picked).length : 0)
-                                enabled: !game.running
+                                text: qsTr("Apply (%1)").arg(recoCard.picked)
+                                enabled: !game.running && recoCard.picked > 0
                                 onClicked: view.gs.applyRecommended()
+                            }
+                        }
+                        // Folded: nothing to do there.
+                        Item {
+                            visible: recoCard.alreadySet.length > 0
+                            Layout.topMargin: 4
+                            implicitWidth: setHeader.implicitWidth
+                            implicitHeight: setHeader.implicitHeight + 4
+                            Row {
+                                id: setHeader
+                                spacing: 6
+                                Icon { anchors.verticalCenter: parent.verticalCenter; d: Theme.icons.check; color: Theme.good; size: 14 }
+                                Text {
+                                    text: qsTr("Already set (%1)").arg(recoCard.alreadySet.length)
+                                    color: Theme.good
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                }
+                                Icon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    d: Theme.icons.chevron
+                                    color: Theme.good
+                                    size: 13
+                                    rotation: recoCard.showSet ? 180 : 0
+                                }
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: recoCard.showSet = !recoCard.showSet
+                            }
+                        }
+                        Repeater {
+                            model: recoCard.showSet ? recoCard.alreadySet : []
+                            delegate: RowLayout {
+                                id: setRow
+                                required property var modelData
+                                Layout.fillWidth: true
+                                spacing: 10
+                                Icon {
+                                    Layout.alignment: Qt.AlignTop
+                                    Layout.topMargin: 2
+                                    d: Theme.icons.check
+                                    color: Theme.good
+                                    size: 14
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 1
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: setRow.modelData.label + " · " + setRow.modelData.recommended
+                                        color: Theme.textSoft
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
+                                        wrapMode: Text.WordWrap
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: setRow.modelData.why
+                                        color: Theme.textFaint
+                                        font.pixelSize: 11
+                                        wrapMode: Text.WordWrap
+                                    }
+                                }
                             }
                         }
                     }
