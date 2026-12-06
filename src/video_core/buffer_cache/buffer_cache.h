@@ -784,11 +784,12 @@ std::optional<VideoCore::RasterizerDownloadArea> BufferCache<P>::GetFlushArea(DA
     // fell to 30-45 fps on read-back waits (3-4 a frame, every one flushed). The stale reads came
     // from traps the tracker kept listing after the core consumed them (ForgetConsumedTrap, and
     // the lock-free answer), but with both fixed Lakitu still looped (owner 2026-12-06, much
-    // smoother though): another cause remains. Off again by default; CERVIN_MKW_PREFLUSH=1 turns
-    // it on for the hunt.
+    // smoother though): the last cause was the Preflushable branch below keeping the consumed trap
+    // listed (fixed: the Subtract after both branches). The owner's test of 2026-12-06: no Lakitu
+    // loop, smoother. On again by default; CERVIN_MKW_PREFLUSH=0 turns it off.
     static const bool mkw_preflush = [] {
         const char* value = std::getenv("CERVIN_MKW_PREFLUSH");
-        return value != nullptr && value[0] != '0';
+        return value == nullptr || value[0] != '0';
     }();
     const bool preflush =
         forced_preflush.value_or(!Tegra::g_nx2_ampere.load(std::memory_order_relaxed)) &&

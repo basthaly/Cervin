@@ -99,6 +99,9 @@ private:
     bool Load();
     void Rebuild();
     void Follow();
+    /// The slot beside the menu where the room (or the rooms) shows (owner 2026-12-06).
+    [[nodiscard]] QRect Slot() const;
+    void CloseSlot();
     void OnStats(const Core::PerfStatsResults& results);
 
     MainWindow* main_window;
@@ -107,6 +110,7 @@ private:
     bool load_failed = false;
     QTimer* follow_timer = nullptr;
     QWidget* hint = nullptr;
+    bool slot_open = false; ///< the multiplayer pages show beside the menu
 
     QString game_name;
     QString game_icon; ///< a data URL

@@ -6,6 +6,7 @@
 #include <array>
 #include <map>
 #include <string_view>
+#include <vector>
 
 #include <QAction>
 #include <QActionGroup>
@@ -169,9 +170,35 @@ void DarkenWhileShown(QDialog* dialog, QToolButton* button, QWidget* rail) {
         Qt::SingleShotConnection);
 }
 
+/// The Escape menu's slot (owner 2026-12-06): while set, a page over a game fills it, beside the
+/// menu, in place of the right-hand panel. In screen coordinates; empty when unset.
+/// The pages there are owned by the menu's window (`g_page_slot_owner`), so that a click on the
+/// menu never brings it above them.
+QRect g_page_slot;
+QPointer<QWidget> g_page_slot_owner;
+std::function<void()> g_page_slot_closed;
+
+/// A ShowAsPage page now shown as a window over the game.
+std::vector<QDialog*> PagesOverGame() {
+    std::vector<QDialog*> pages;
+    for (QWidget* const top : QApplication::topLevelWidgets()) {
+        auto* const dialog = qobject_cast<QDialog*>(top);
+        if (dialog != nullptr && dialog->property("cervinPage").toBool() && dialog->isWindow() &&
+            dialog->isVisible()) {
+            pages.push_back(dialog);
+        }
+    }
+    return pages;
+}
+
 /// A page right of the rail over the whole central area: in it, or over it on screen when the
 /// page is a window of its own (ShowAsPage over a game).
 void PlacePage(QWidget* page, QWidget* area) {
+    if (page->isWindow() && !g_page_slot.isEmpty()) {
+        page->setGeometry(g_page_slot);
+        page->raise();
+        return;
+    }
     QWidget* const rail = area->findChild<QWidget*>(QStringLiteral("FritchiiRail"));
     const int left = rail != nullptr && rail->isVisible() ? rail->geometry().right() + 1 : 0;
     QRect rect(left, 0, (std::max)(0, area->width() - left), area->height());
@@ -341,17 +368,29 @@ bool ShowAsPage(QDialog* dialog, const char* rail_item) {
     // in the main window. A page still open in the main window when a game started counts as
     // shown but is under the game (owner 2026-12-06: the room could not be brought back).
     const bool over_game = NativeSurfaceShown(area, dialog);
-    if (!dialog->isVisible() || over_game != dialog->isWindow()) {
-        if (over_game != dialog->isWindow()) {
-            dialog->setParent(over_game ? area->window() : area,
-                              over_game ? (Qt::Tool | Qt::FramelessWindowHint) : Qt::Widget);
+    const bool in_slot = over_game && !g_page_slot.isEmpty() && g_page_slot_owner != nullptr;
+    QWidget* const owner =
+        !over_game ? area : in_slot ? g_page_slot_owner.data() : area->window();
+    if (!dialog->isVisible() || over_game != dialog->isWindow() ||
+        dialog->parentWidget() != owner || in_slot) {
+        if (over_game != dialog->isWindow() || dialog->parentWidget() != owner) {
+            dialog->setParent(owner, over_game ? (Qt::Tool | Qt::FramelessWindowHint) : Qt::Widget);
             dialog->setWindowModality(Qt::NonModal);
         }
         PlacePage(dialog, area);
         if (auto* const back = dialog->findChild<QPushButton*>(QStringLiteral("CervinPageBack"))) {
             const bool in_game = QtCommon::system != nullptr && QtCommon::system->IsPoweredOn();
-            back->setText(in_game ? QObject::tr("Back to game") : QObject::tr("Back"));
+            // In the Escape menu's slot, Back goes back to the menu.
+            back->setText(in_game && !in_slot ? QObject::tr("Back to game") : QObject::tr("Back"));
         }
+    }
+    if (in_slot && !dialog->property("cervinSlotWatch").toBool()) {
+        dialog->setProperty("cervinSlotWatch", true);
+        QObject::connect(dialog, &QDialog::finished, dialog, [] {
+            if (!g_page_slot.isEmpty() && g_page_slot_closed) {
+                g_page_slot_closed();
+            }
+        });
     }
     // Light the rail's button (and darken the library's) each time the page comes up.
     QWidget* const rail =
@@ -380,6 +419,45 @@ bool ShowAsPage(QDialog* dialog, const char* rail_item) {
     dialog->raise();
     dialog->setFocus();
     return true;
+}
+
+void SetPageSlot(QWidget* owner, const QRect& rect, std::function<void()> closed) {
+    const bool was_set = !g_page_slot.isEmpty();
+    g_page_slot = owner != nullptr ? rect : QRect{};
+    if (g_page_slot.isEmpty()) {
+        g_page_slot_closed = nullptr;
+        if (was_set) {
+            // The menu went away: so do the pages it showed, given back to the main window
+            // (the menu's window owns them meanwhile).
+            for (QWidget* const top : QApplication::topLevelWidgets()) {
+                auto* const page = qobject_cast<QDialog*>(top);
+                if (page == nullptr || !page->property("cervinPage").toBool() ||
+                    page->parentWidget() != g_page_slot_owner || g_page_slot_owner == nullptr) {
+                    continue;
+                }
+                page->reject();
+                if (auto* const area = qobject_cast<QWidget*>(
+                        page->property("cervinPageArea").value<QObject*>())) {
+                    page->setParent(area->window(), Qt::Tool | Qt::FramelessWindowHint);
+                }
+            }
+        }
+        g_page_slot_owner = nullptr;
+        return;
+    }
+    g_page_slot_owner = owner;
+    if (closed) {
+        g_page_slot_closed = std::move(closed);
+    }
+    for (QDialog* const page : PagesOverGame()) {
+        if (page->geometry() != rect) {
+            page->setGeometry(rect);
+        }
+    }
+}
+
+bool PageInSlot() {
+    return !g_page_slot.isEmpty() && !PagesOverGame().empty();
 }
 
 void SetPageHeading(QDialog* dialog, const QString& title, const QString& subtitle) {

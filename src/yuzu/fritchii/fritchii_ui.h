@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QColor>
+#include <QRect>
 
 #include <functional>
 #include <string>
@@ -45,6 +46,13 @@ int ExecInMainWindow(QDialog* dialog, const char* rail_item = nullptr);
 /// As a window of its own it stayed above the game. False (nothing done) without the Fritchii UI:
 /// the caller shows it as before.
 bool ShowAsPage(QDialog* dialog, const char* rail_item = nullptr);
+/// Cervin (owner 2026-12-06): the Escape menu's slot, beside the menu, in screen coordinates.
+/// While it is set, a ShowAsPage page over a game (the room, the rooms) fills it, owned by
+/// `owner` (the menu's window), and `closed` (kept when empty) runs when such a page ends. An empty rect (or no
+/// owner) unsets it and closes the pages it showed.
+void SetPageSlot(QWidget* owner, const QRect& rect, std::function<void()> closed = {});
+/// A page shows in the Escape menu's slot.
+[[nodiscard]] bool PageInSlot();
 /// The heading of a ShowAsPage page (owner 2026-11-29): `title` in place of the window title
 /// (empty: the window title again) and a grey line under it (empty: none).
 void SetPageHeading(QDialog* dialog, const QString& title, const QString& subtitle = {});
