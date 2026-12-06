@@ -312,7 +312,7 @@ enum class MirrorAnswer {
     Clean,         ///< the locked path would answer preemptive and change nothing
     Busy,          ///< the counter was odd or moved: take the locked path
     Modified,      ///< a GPU-modified byte on the pages
-    ArmedUnmarked, ///< clean, but the locked path would forget an armed trap (no preflush mark)
+    Armed,         ///< clean, but the locked path would forget an armed trap (ForgetConsumedTrap)
     Broken,        ///< the mirror can't answer (out of range, or broken for good)
 };
 

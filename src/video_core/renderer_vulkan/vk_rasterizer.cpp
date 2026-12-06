@@ -7317,7 +7317,7 @@ void CountMirrorAnswer(VideoCommon::MirrorAnswer answer) {
     case VideoCommon::MirrorAnswer::Modified:
         c.mirror_modified.fetch_add(1, std::memory_order_relaxed);
         break;
-    case VideoCommon::MirrorAnswer::ArmedUnmarked:
+    case VideoCommon::MirrorAnswer::Armed:
         c.mirror_armed.fetch_add(1, std::memory_order_relaxed);
         break;
     case VideoCommon::MirrorAnswer::Broken:
@@ -7389,7 +7389,7 @@ void CountGuestAccess(std::atomic<u64>& counter) {
              c.image_verify_mismatch.load());
     LOG_INFO(Render_Vulkan,
              "GPU-written page mirror (5 s, EXP86={}): {} fast, {} counter busy, {} modified, {} "
-             "armed without a mark, {} broken; verify {} checked, {} mirror clean but cache not "
+             "armed trap, {} broken; verify {} checked, {} mirror clean but cache not "
              "(whole session, must be 0; {} of them answered by the texture cache), {} cache "
              "clean but mirror not, {} busy",
              VideoCore::Nx2Debug::Experiment(86), c.mirror_fast.exchange(0),

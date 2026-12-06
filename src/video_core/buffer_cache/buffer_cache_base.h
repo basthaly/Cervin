@@ -864,8 +864,6 @@ public:
         const DAddr begin = Common::AlignDown(addr, Core::DEVICE_PAGESIZE);
         const u64 length = Common::AlignUp(addr + size, Core::DEVICE_PAGESIZE) - begin;
         const bool modified = gpu_written_mirror.gpu_modified_pages.Any(begin, length);
-        // "Any page", as IsRegionPreflushable asks.
-        const bool marked = gpu_written_mirror.preflush_pages.Any(begin, length);
         const bool armed = gpu_written_mirror.trap_pages.Any(begin, length);
         if (gpu_written_mirror.seq.Load() != seq) {
             return MirrorAnswer::Busy;
@@ -876,8 +874,12 @@ public:
         if (modified) {
             return MirrorAnswer::Modified;
         }
-        if (armed && !marked) {
-            return MirrorAnswer::ArmedUnmarked;
+        // An armed trap goes to the locked path, marked or not: the core consumed it, and the
+        // locked path forgets it (ForgetConsumedTrap). Answered here, a Preflushable page kept it
+        // listed, the next GPU write skipped its arm and the core's read area stayed: stale reads
+        // (Cervin 2026-12-06, Mario Kart World's Lakitu loop with preflush back on).
+        if (armed) {
+            return MirrorAnswer::Armed;
         }
         // F2 counter: a read answered here skips GetFlushArea (verify mode's calls are reads too).
         if (DownloadReadStats::g_enabled) [[unlikely]] {
@@ -891,12 +893,11 @@ public:
     }
 
     /// EXP86 verify (`mutex` held, before GetFlushArea): whether GetFlushArea leaves the read
-    /// traps alone for this read: a Preflushable mark on its pages, or nothing armed there.
+    /// traps alone for this read: nothing armed there (it forgets armed traps, Preflushable or not).
     [[nodiscard]] bool ReadLeavesTrapsAlone(DAddr addr, u64 size) {
         const DAddr begin = Common::AlignDown(addr, Core::DEVICE_PAGESIZE);
         const DAddr end = Common::AlignUp(addr + size, Core::DEVICE_PAGESIZE);
-        return memory_tracker.IsRegionPreflushable(addr, size) ||
-               !read_trapped_ranges.Intersects(begin, end - begin);
+        return !read_trapped_ranges.Intersects(begin, end - begin);
     }
 
     Runtime& runtime;
