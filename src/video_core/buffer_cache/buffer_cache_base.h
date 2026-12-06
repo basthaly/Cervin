@@ -1683,6 +1683,17 @@ private:
         device_memory.ArmReadTraps(begin, end - begin);
     }
 
+    /// A guest read reached GetFlushArea: the core consumed its trap (one-shot, see
+    /// DisarmReadTraps). Forget it, so the next GPU write here arms it again. Preflushable pages
+    /// kept it listed before (Cervin 2026-12-06): ArmReadTraps then skipped the next write's trap
+    /// and the read after it took guest memory before the fence download landed.
+    void ForgetConsumedTrap(DAddr begin, DAddr end, bool preflushable) {
+        if (preflushable && read_trapped_ranges.Intersects(begin, end - begin)) {
+            preflush_trap_resets.fetch_add(1, std::memory_order_relaxed);
+        }
+        read_trapped_ranges.Subtract(begin, end - begin);
+    }
+
     ReadTrapTracker read_trapped_ranges;
     /// Ranges the guest CPU read after GPU writes. A read that must flush downloads the GPU
     /// writes in all of them, so the reads that usually follow it find nothing left to flush.
@@ -1704,6 +1715,11 @@ private:
     std::atomic<u64> preflush_reads_flushed{};
     std::atomic<u64> preflush_reads_in_flight{};
     std::atomic<u64> preflush_reads_in_flight_depth{};
+    /// Cervin (2026-12-06): reads of Preflushable pages whose trap the tracker still listed as
+    /// armed (the core had consumed it). Before, those entries stayed and skipped the next GPU
+    /// write's ArmReadTraps, so the read after it saw guest memory before the fence download
+    /// landed: stale words (Mario Kart World's Lakitu loop, likely Ocarina's flashes).
+    std::atomic<u64> preflush_trap_resets{};
     /// EDEN_NX2_EXP72: fence downloads with copies, numbered from 1 in commit order; landed counts
     /// the ones PopAsyncBuffers wrote to guest memory (pending_download_ranges[i] is landed + i + 1).
     std::atomic<u64> fence_downloads_landed{};

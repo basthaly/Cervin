@@ -236,6 +236,12 @@ void BufferCache<P>::TickFrame() {
         }
         ++preflush_resets;
     }
+    if (frame_tick % 600 == 0 && preflush_trap_resets.load(std::memory_order_relaxed) != 0) {
+        LOG_INFO(HW_GPU,
+                 "Preflush traps last 600 frames: {} reads found their consumed trap still listed "
+                 "(each would have let the next GPU write skip its trap: a stale read)",
+                 preflush_trap_resets.exchange(0, std::memory_order_relaxed));
+    }
     if (frame_tick % 600 == 0 && preflush_reads_flushed.load(std::memory_order_relaxed) != 0) {
         const u64 flushed = preflush_reads_flushed.exchange(0, std::memory_order_relaxed);
         const u64 in_flight = preflush_reads_in_flight.exchange(0, std::memory_order_relaxed);
@@ -667,11 +673,8 @@ std::optional<VideoCore::RasterizerDownloadArea> BufferCache<P>::GetFlushArea(DA
                             device_addr_end_aligned - device_addr_start_aligned) &&
         ReadDownloadsCover(device_addr_start_aligned,
                            device_addr_end_aligned - device_addr_start_aligned)) {
-        if (!preflushable) {
-            // The core took the trap, as below.
-            read_trapped_ranges.Subtract(device_addr_start_aligned,
-                                         device_addr_end_aligned - device_addr_start_aligned);
-        }
+        // The core took the trap, as below; a Preflushable page's too (ForgetConsumedTrap).
+        ForgetConsumedTrap(device_addr_start_aligned, device_addr_end_aligned, preflushable);
         if (!WriteFinishedReadDownloads(device_addr_start_aligned,
                                         device_addr_end_aligned - device_addr_start_aligned)) {
             area->preemtive = false;
@@ -691,6 +694,7 @@ std::optional<VideoCore::RasterizerDownloadArea> BufferCache<P>::GetFlushArea(DA
         // and flushes below.
     }
     if (preflushable) {
+        ForgetConsumedTrap(device_addr_start_aligned, device_addr_end_aligned, true);
         // A preflushed region's data reaches guest memory when its fence pops (PopAsyncBuffers
         // clears gpu_modified_ranges then). A read before that saw stale words: Ocarina of Time's
         // whole screen flashed white near the sword boulder with EDEN_NX2_PREFLUSH=1 (232 flash
@@ -757,13 +761,15 @@ std::optional<VideoCore::RasterizerDownloadArea> BufferCache<P>::GetFlushArea(DA
         }
         return std::nullopt;
     }();
-    // Never Mario Kart World, whatever EDEN_NX2_PREFLUSH says (it is built in at 1 for Ocarina of
-    // Time): its CPU then read stale GPU-written words and Lakitu kept taking the player, and the
-    // computer racers, on Knockout's airships (owner 2026-12-05: loops with every setting, gone
-    // with EDEN_NX2_PREFLUSH=0 alone, never in Eglantine). CERVIN_MKW_PREFLUSH=1 lets it preflush.
+    // Mario Kart World preflushed read stale GPU-written words and Lakitu kept taking the player,
+    // and the computer racers, on Knockout's airships (owner 2026-12-05: gone with
+    // EDEN_NX2_PREFLUSH=0 alone, never in Eglantine), so it stopped preflushing, and its races
+    // fell to 30-45 fps on read-back waits (3-4 a frame, every one flushed). The stale reads came
+    // from traps the tracker kept listing after the core consumed them (ForgetConsumedTrap), so
+    // Mario Kart World preflushes again (2026-12-06, under test); CERVIN_MKW_PREFLUSH=0 stops it.
     static const bool mkw_preflush = [] {
         const char* value = std::getenv("CERVIN_MKW_PREFLUSH");
-        return value != nullptr && value[0] == '1';
+        return value == nullptr || value[0] != '0';
     }();
     const bool preflush =
         forced_preflush.value_or(!Tegra::g_nx2_ampere.load(std::memory_order_relaxed)) &&
