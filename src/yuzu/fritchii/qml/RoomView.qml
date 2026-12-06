@@ -9,9 +9,14 @@ Rectangle {
     id: view
     color: "#111113"
 
-    RowLayout {
+    // Narrow (the panel beside a game): the players go under the chat.
+    readonly property bool narrow: width < 720
+
+    GridLayout {
         anchors.fill: parent
-        spacing: 16
+        columns: view.narrow ? 1 : 2
+        rowSpacing: 12
+        columnSpacing: 16
 
         // The chat.
         Rectangle {
@@ -181,8 +186,10 @@ Rectangle {
 
         // The players.
         Rectangle {
-            Layout.fillHeight: true
-            Layout.preferredWidth: 300
+            Layout.fillHeight: !view.narrow
+            Layout.fillWidth: view.narrow
+            Layout.preferredWidth: view.narrow ? -1 : 300
+            Layout.preferredHeight: view.narrow ? Math.min(220, view.height * 0.3) : -1
             radius: 16
             color: Theme.surface
             border.color: Theme.line

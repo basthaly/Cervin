@@ -403,11 +403,15 @@ void MainWindow::SetUpFritchiiUi() {
     if (const char* shot = std::getenv("CERVIN_TEST_ROOM_VIEW"); shot && shot[0] != 0) {
         const QString file = QString::fromLocal8Bit(shot);
         QTimer::singleShot(6000, this, [this, file] {
+            // CERVIN_TEST_ROOM_VIEW_WIDTH: another width (480: the panel beside a game).
+            const int width = qEnvironmentVariableIntValue("CERVIN_TEST_ROOM_VIEW_WIDTH") > 0
+                                  ? qEnvironmentVariableIntValue("CERVIN_TEST_ROOM_VIEW_WIDTH")
+                                  : 1100;
             auto* holder = new QWidget(this, Qt::Window);
-            holder->resize(1100, 640);
+            holder->resize(width, 640);
             auto* bridge = new FritchiiUi::QuickRoomBridge(holder);
             if (QQuickWidget* const view = bridge->MakeView(holder)) {
-                view->setGeometry(0, 0, 1100, 640);
+                view->setGeometry(0, 0, width, 640);
                 FritchiiUi::QuickRoomBridge::Post({{QStringLiteral("kind"), QStringLiteral("status")},
                                                    {QStringLiteral("time"), QStringLiteral("21:04")},
                                                    {QStringLiteral("text"), QStringLiteral("Connected")}});

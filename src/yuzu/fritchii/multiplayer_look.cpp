@@ -361,6 +361,8 @@ void StyleRoomPage(QDialog* room) {
         actions_row->addWidget(leave);
     }
     room->setProperty("cervinPageActions", QVariant::fromValue<QObject*>(actions));
+    // Over a game the room is a panel on the right (PlacePage), the game beside it.
+    room->setProperty("cervinSidePanel", true);
     if (auto* const description = room->findChild<QLabel*>(QStringLiteral("description"))) {
         description->setObjectName(QStringLiteral("CervinRoomDescription"));
         description->setWordWrap(true);

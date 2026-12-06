@@ -175,6 +175,16 @@ void PlacePage(QWidget* page, QWidget* area) {
     QWidget* const rail = area->findChild<QWidget*>(QStringLiteral("FritchiiRail"));
     const int left = rail != nullptr && rail->isVisible() ? rail->geometry().right() + 1 : 0;
     QRect rect(left, 0, (std::max)(0, area->width() - left), area->height());
+    if (page->isWindow() && page->property("cervinSidePanel").toBool()) {
+        // Over a game, a side page (the room) keeps to the right and leaves the game in view
+        // (owner 2026-12-06: the room over the whole game was confusing).
+        // Never under what its header and rows need: a narrower geometry is pushed back to the
+        // minimum and the panel would run past the window's right edge.
+        const int width = (std::max)((std::clamp)(area->width() * 34 / 100, 420, 560),
+                                     page->minimumSizeHint().width());
+        rect = QRect((std::max)(left, area->width() - width), 0, (std::min)(width, rect.width()),
+                     area->height());
+    }
     if (page->isWindow()) {
         rect.moveTopLeft(area->mapToGlobal(rect.topLeft()));
     }
@@ -325,12 +335,13 @@ bool ShowAsPage(QDialog* dialog, const char* rail_item) {
     if (area == nullptr) {
         return false;
     }
-    if (!dialog->isVisible()) {
-        // The game draws into a native child window, which covers the plain widgets of the
-        // window whatever their order (and a native page was not repainted when shown again):
-        // while a game shows, the page is a frameless window over the game, closed by the player;
-        // otherwise a page in the main window.
-        const bool over_game = NativeSurfaceShown(area, dialog);
+    // The game draws into a native child window, which covers the plain widgets of the window
+    // whatever their order (and a native page was not repainted when shown again): while a game
+    // shows, the page is a frameless window over the game, closed by the player; otherwise a page
+    // in the main window. A page still open in the main window when a game started counts as
+    // shown but is under the game (owner 2026-12-06: the room could not be brought back).
+    const bool over_game = NativeSurfaceShown(area, dialog);
+    if (!dialog->isVisible() || over_game != dialog->isWindow()) {
         if (over_game != dialog->isWindow()) {
             dialog->setParent(over_game ? area->window() : area,
                               over_game ? (Qt::Tool | Qt::FramelessWindowHint) : Qt::Widget);
