@@ -242,6 +242,8 @@ add_executable(yuzu
     fritchii/quick_settings_page.cpp
     fritchii/quick_settings_more.cpp
     fritchii/quick_settings_page.h
+    fritchii/setting_details.cpp
+    fritchii/setting_details.h
     fritchii/quick_rooms.h
     fritchii/quick_menu.h
     fritchii/quick_popup.h

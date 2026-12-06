@@ -151,6 +151,11 @@ private:
     /// setting with a list). False when it has no control in Qt Quick.
     bool FillControl(QVariantMap& row, QStringList& choice_values,
                      const Settings::BasicSetting* setting, const std::string& value) const;
+    /// Puts what the details panel shows in `row["guide"]`: what the setting does, its effect in
+    /// game, gains and costs, the recommendation and what each choice does (`value` marks the
+    /// current one). Nothing when there is no text for it.
+    void AddGuide(QVariantMap& row, const Settings::BasicSetting* setting,
+                  const std::string& value) const;
     /// The text a control's value stands for, or nothing when it is out of range.
     [[nodiscard]] std::optional<std::string> TextFor(const Settings::BasicSetting* setting,
                                                      const QStringList& choices,

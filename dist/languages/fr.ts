@@ -9535,7 +9535,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
 <context>
     <name>FritchiiUi::QuickSettingsBridge</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/quick_settings_page.cpp" line="+231"/>
+        <location filename="../../src/yuzu/fritchii/quick_settings_page.cpp" line="+233"/>
         <source>Games</source>
         <translation>Jeux</translation>
     </message>
@@ -9922,16 +9922,18 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     </message>
     <message>
         <location line="+83"/>
+        <location line="+144"/>
         <source>On</source>
         <translation>Activé</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-144"/>
+        <location line="+145"/>
         <source>Off</source>
         <translation>Désactivé</translation>
     </message>
     <message>
-        <location line="+313"/>
+        <location line="+235"/>
         <source>Recommended settings for Mario Kart World</source>
         <translation>Réglages recommandés pour Mario Kart World</translation>
     </message>
@@ -10523,7 +10525,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
 <context>
     <name>GameView</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+80"/>
+        <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+87"/>
         <source>Home</source>
         <translation>Accueil</translation>
     </message>
@@ -10568,7 +10570,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Options de ce jeu</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+37"/>
         <source>The same options as in Settings &gt; Games: a change here shows there too.</source>
         <translation>Les mêmes options que dans Paramètres &gt; Jeux : un changement ici s&apos;y retrouve aussi.</translation>
     </message>
@@ -18073,6 +18075,929 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
     </message>
 </context>
 <context>
+    <name>SettingDetails</name>
+    <message>
+        <location filename="../../src/yuzu/fritchii/setting_details.cpp" line="+17"/>
+        <source>Off: each picture shows as soon as it is ready. The quickest response, but the picture can tear (a horizontal cut line) and the screen no longer caps the frame rate.</source>
+        <translation>Désactivée : chaque image s&apos;affiche dès qu&apos;elle est prête. La réponse la plus rapide, mais l&apos;image peut se déchirer (une ligne de coupure horizontale) et l&apos;écran ne limite plus les FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Mailbox: no tearing and little delay. When the game is faster than the screen, the newest picture replaces the one waiting. A good choice on most PCs.</source>
+        <translation>Mailbox : pas de déchirure et peu de délai. Quand le jeu va plus vite que l&apos;écran, la dernière image remplace celle qui attendait. Un bon choix sur la plupart des PC.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On (FIFO): no tearing, every picture shown in turn at the screen&apos;s pace. The steadiest, with a little more delay; a slowdown can briefly drop to half the screen&apos;s rate.</source>
+        <translation>Activée (FIFO) : pas de déchirure, chaque image passe à son tour, au rythme de l&apos;écran. Le plus régulier, avec un peu plus de délai ; un ralentissement peut faire tomber un instant à la moitié de la fréquence de l&apos;écran.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>FIFO Relaxed: like On, but a late picture is shown at once instead of waiting for the next refresh, so a slowdown tears for a moment instead of stuttering. Recommended for Mario Kart World.</source>
+        <translation>FIFO Relaxed : comme Activée, mais une image en retard s&apos;affiche tout de suite au lieu d&apos;attendre le rafraîchissement suivant : un ralentissement déchire un instant au lieu de saccader. Recommandé pour Mario Kart World.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Whether the emulated console sits in its dock (TV) or is in your hands.</source>
+        <translation>Si la console émulée est sur son dock (TV) ou en mode portable.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Games draw a bigger picture in TV mode, a smaller and lighter one in handheld mode.</source>
+        <translation>Les jeux dessinent une image plus grande en mode TV, plus petite et plus légère en mode portable.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Recommended: TV, handheld only if the game lags</source>
+        <translation>Recommandé : TV, portable seulement si le jeu rame</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>+ FPS in handheld</source>
+        <translation>+ FPS en portable</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>− sharpness in handheld</source>
+        <translation>− netteté en portable</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>TV: the game&apos;s full picture (often 1080p or more). The best look, heavier for the graphics card.</source>
+        <translation>TV : l&apos;image complète du jeu (souvent 1080p ou plus). Le plus beau, plus lourd pour la carte graphique.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Handheld: the game draws for the console&apos;s own screen (often 720p). More FPS on small cards, a softer picture on a big screen.</source>
+        <translation>Portable : le jeu dessine pour l&apos;écran de la console (souvent 720p). Plus de FPS sur les petites cartes, une image plus floue sur un grand écran.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>How small a picture DLSS starts from before rebuilding the full one.</source>
+        <translation>La taille de l&apos;image que DLSS reçoit avant de reconstruire l&apos;image complète.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A smaller base gives more FPS and a slightly softer picture. Needs an NVIDIA RTX card.</source>
+        <translation>Une base plus petite donne plus de FPS et une image un peu plus douce. Demande une carte NVIDIA RTX.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>+ FPS with a smaller base</source>
+        <translation>+ FPS avec une base plus petite</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>RTX cards only</source>
+        <translation>cartes RTX seulement</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Auto: Cervin picks the base from the game&apos;s size.</source>
+        <translation>Auto : Cervin choisit la base d&apos;après la taille du jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Edges only (DLAA): a full-size base, DLSS only smooths the edges. The sharpest, no FPS gain.</source>
+        <translation>Bords seulement (DLAA) : une base en taille réelle, DLSS lisse seulement les contours. Le plus net, aucun gain de FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Picture: the base at two thirds. Nearly as sharp as full size, a few more FPS.</source>
+        <translation>Image : la base aux deux tiers. Presque aussi net que la taille réelle, un peu plus de FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Balanced: the base at 58 %. A good middle.</source>
+        <translation>Équilibré : la base à 58 %. Un bon compromis.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>FPS: the base at half. Clearly more FPS, a little softer.</source>
+        <translation>FPS : la base à la moitié. Nettement plus de FPS, un peu plus doux.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Max FPS: the base at a third. For small cards; visibly softer.</source>
+        <translation>FPS max : la base au tiers. Pour les petites cartes ; visiblement plus doux.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Automatic: NVIDIA&apos;s pick for the base size. Recommended.</source>
+        <translation>Automatique : le choix de NVIDIA selon la taille de la base. Recommandé.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>K: the all-rounder, sharp and stable.</source>
+        <translation>K : le polyvalent, net et stable.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>M: made for small bases (FPS, Max FPS).</source>
+        <translation>M : fait pour les petites bases (FPS, FPS max).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>L: for 4K from a very small base.</source>
+        <translation>L : pour de la 4K depuis une très petite base.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>J: a bit sharper than K, can shimmer slightly.</source>
+        <translation>J : un peu plus net que K, peut scintiller légèrement.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Adds a made-up picture between two of the game&apos;s pictures.</source>
+        <translation>Ajoute une image calculée entre deux images du jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Movement looks smoother on a fast screen; the game itself runs no faster and answers a little later.</source>
+        <translation>Les mouvements paraissent plus fluides sur un écran rapide ; le jeu lui-même ne va pas plus vite et répond un peu plus tard.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Recommended: Off; worth a try on a 120 Hz screen or faster</source>
+        <translation>Recommandé : désactivée ; à essayer sur un écran 120 Hz ou plus</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>+ smoothness</source>
+        <translation>+ fluidité</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>a little delay</source>
+        <translation>un peu de délai</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>screen at least 1.8x the game&apos;s rate</source>
+        <translation>écran au moins 1,8 fois plus rapide que le jeu</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Off: only the game&apos;s own pictures.</source>
+        <translation>Désactivée : seulement les vraies images du jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cervin: a picture halfway between two of the game&apos;s when the screen has a spare refresh (30 FPS on 60 Hz, 60 FPS on 120 Hz). The HUD and fast motion can show small flaws.</source>
+        <translation>Cervin : une image à mi-chemin entre deux images du jeu quand l&apos;écran a un rafraîchissement libre (30 FPS sur 60 Hz, 60 FPS sur 120 Hz). L&apos;interface et les mouvements rapides peuvent montrer de petits défauts.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Uncompressed: the best quality, but textures take up to four times more video memory.</source>
+        <translation>Non compressé : la meilleure qualité, mais les textures prennent jusqu&apos;à quatre fois plus de mémoire vidéo.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>BC1: the lightest, a little blurrier and blocky on gradients. For cards with little video memory.</source>
+        <translation>BC1 : le plus léger, un peu plus flou et en escalier sur les dégradés. Pour les cartes avec peu de mémoire vidéo.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>BC3: a quarter of the memory with good quality. Recommended for big games like Mario Kart World.</source>
+        <translation>BC3 : un quart de la mémoire avec une bonne qualité. Recommandé pour les gros jeux comme Mario Kart World.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Conservative: Cervin frees unused textures early to stay well under your card&apos;s memory. Fewer out-of-memory stutters.</source>
+        <translation>Conservateur : Cervin libère tôt les textures inutilisées pour rester bien sous la mémoire de ta carte. Moins de saccades par manque de mémoire.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Aggressive: keeps more in video memory for fewer reloads; on cards with 8 GB or less it can fill up and stutter.</source>
+        <translation>Agressif : garde plus de choses en mémoire vidéo pour moins de rechargements ; sur les cartes de 8 Go ou moins, elle peut saturer et saccader.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Fast: skips checks most games never need. Recommended.</source>
+        <translation>Rapide : saute des vérifications dont la plupart des jeux n&apos;ont pas besoin. Recommandé.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Accurate: imitates the graphics chip more closely. Fixes rare display bugs, costs FPS.</source>
+        <translation>Précis : imite la puce graphique de plus près. Corrige de rares bugs d&apos;affichage, coûte des FPS.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>None: no smoothing; sharp but jagged edges.</source>
+        <translation>Aucun : pas de lissage ; des contours nets mais en escalier.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>FXAA: smooths edges for almost nothing, a slight blur on fine details.</source>
+        <translation>FXAA : lisse les contours pour presque rien, un léger flou sur les fins détails.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>SMAA: cleaner edges than FXAA, a little heavier.</source>
+        <translation>SMAA : des contours plus propres que FXAA, un peu plus lourd.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Off: game videos are not decoded (black or skipped). Only for testing.</source>
+        <translation>Désactivé : les vidéos des jeux ne sont pas décodées (noires ou sautées). Seulement pour des tests.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>CPU: the processor decodes the videos. Works everywhere; can cost FPS while a video plays.</source>
+        <translation>CPU : le processeur décode les vidéos. Marche partout ; peut coûter des FPS pendant une vidéo.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>GPU: the graphics card decodes the videos. Lighter for the processor; on some cards the colours can be off.</source>
+        <translation>GPU : la carte graphique décode les vidéos. Plus léger pour le processeur ; sur certaines cartes, les couleurs peuvent être faussées.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>How exactly Cervin imitates the console&apos;s processor.</source>
+        <translation>La précision avec laquelle Cervin imite le processeur de la console.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Auto suits almost every game; the others are for troubleshooting.</source>
+        <translation>Auto convient à presque tous les jeux ; les autres servent au dépannage.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+115"/>
+        <source>Recommended: Auto</source>
+        <translation>Recommandé : Auto</translation>
+    </message>
+    <message>
+        <location line="-113"/>
+        <source>Auto: safe shortcuts that keep games correct. Recommended.</source>
+        <translation>Auto : des raccourcis sûrs qui gardent les jeux corrects. Recommandé.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Accurate: no shortcut. Slower, for a game that misbehaves.</source>
+        <translation>Précis : aucun raccourci. Plus lent, pour un jeu qui se comporte mal.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Unsafe: more shortcuts, a little faster; some games then compute wrong.</source>
+        <translation>Non sûr : plus de raccourcis, un peu plus rapide ; certains jeux calculent alors faux.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Paranoid: the slowest, exact to the last bit. For developers.</source>
+        <translation>Paranoïaque : le plus lent, exact au bit près. Pour les développeurs.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Debugging: each shortcut chosen by hand in Expert. For developers.</source>
+        <translation>Débogage : chaque raccourci se choisit à la main dans Expert. Pour les développeurs.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>How fast the game believes the console&apos;s graphics chip is.</source>
+        <translation>La vitesse que le jeu prête à la puce graphique de la console.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Faster keeps games from lowering their resolution to keep up; your card itself is not faster.</source>
+        <translation>Plus rapide empêche les jeux de baisser leur résolution pour suivre ; ta carte, elle, ne va pas plus vite.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Recommended: Overclock for Mario Kart World</source>
+        <translation>Recommandé : Overclock pour Mario Kart World</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Normal: the game sees the console&apos;s real graphics speed; some games then lower their resolution or detail.</source>
+        <translation>Normal : le jeu voit la vraie vitesse graphique de la console ; certains jeux baissent alors leur résolution ou leurs détails.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Boost: the game believes the graphics chip is a little faster.</source>
+        <translation>Boost : le jeu croit la puce graphique un peu plus rapide.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Overclock: the game believes its graphics work always finishes in time. Keeps Mario Kart World at full resolution and steady.</source>
+        <translation>Overclock : le jeu croit que son travail graphique finit toujours à temps. Garde Mario Kart World en pleine résolution et stable.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>How fast the game believes the console&apos;s processor is.</source>
+        <translation>La vitesse que le jeu prête au processeur de la console.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Some games unlock a higher frame rate when they believe the processor is faster; it asks more of your own processor.</source>
+        <translation>Certains jeux débloquent plus de FPS quand ils croient le processeur plus rapide ; cela demande plus à ton propre processeur.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Recommended: Normal</source>
+        <translation>Recommandé : Normal</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Normal: the console&apos;s real processor speed.</source>
+        <translation>Normal : la vraie vitesse du processeur de la console.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Boost: the game believes the processor is a little faster; removes some frame-rate limits.</source>
+        <translation>Boost : le jeu croit le processeur un peu plus rapide ; enlève certaines limites de FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Overclock: faster still; a modest PC can lose FPS and some games misbehave.</source>
+        <translation>Overclock : encore plus rapide ; un PC modeste peut perdre des FPS et certains jeux se dérégler.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Keeps your graphics card at full speed, even between two pictures.</source>
+        <translation>Garde ta carte graphique à pleine vitesse, même entre deux images.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Less waiting when a game reads back what the card drew (in Mario Kart World, fewer hitches); the card draws more power and runs a little warmer.</source>
+        <translation>Moins d&apos;attente quand un jeu relit ce que la carte a dessiné (dans Mario Kart World, moins d&apos;accrocs) ; la carte consomme plus et chauffe un peu plus.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>fewer hitches</source>
+        <translation>moins d&apos;accrocs</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>more power</source>
+        <translation>plus de consommation</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Builds new shaders in the background instead of pausing the game.</source>
+        <translation>Prépare les nouveaux shaders en arrière-plan au lieu de mettre le jeu en pause.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Fewer stutters the first time an effect appears; it can show up a split second late.</source>
+        <translation>Moins de saccades la première fois qu&apos;un effet apparaît ; il peut s&apos;afficher une fraction de seconde en retard.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+82"/>
+        <location line="+83"/>
+        <source>Recommended: On</source>
+        <translation>Recommandé : activé</translation>
+    </message>
+    <message>
+        <location line="-163"/>
+        <source>fewer stutters</source>
+        <translation>moins de saccades</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Keeps the game at its normal speed.</source>
+        <translation>Garde le jeu à sa vitesse normale.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Off, the game runs as fast as your PC can: handy to skip slow parts, but everything speeds up.</source>
+        <translation>Désactivée, le jeu tourne aussi vite que ton PC le permet : pratique pour passer des moments lents, mais tout s&apos;accélère.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>On: normal speed.</source>
+        <translation>Activée : vitesse normale.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Off: as fast as possible (fast forward).</source>
+        <translation>Désactivée : aussi vite que possible (avance rapide).</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>How much memory the emulated console has.</source>
+        <translation>La quantité de mémoire de la console émulée.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>4 GB is the Switch, 12 GB the Switch 2. More than a game needs changes nothing; it is taken from your PC&apos;s RAM.</source>
+        <translation>4 Go correspond à la Switch, 12 Go à la Switch 2. Plus que ce qu&apos;un jeu demande ne change rien ; c&apos;est pris sur la RAM de ton PC.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Borderless: a window the size of the screen. Switching to another window is instant.</source>
+        <translation>Sans bordure : une fenêtre de la taille de l&apos;écran. Passer à une autre fenêtre est instantané.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Exclusive: the game takes the screen over. Sometimes a little less delay; Alt+Tab is slower.</source>
+        <translation>Exclusif : le jeu prend tout l&apos;écran. Parfois un peu moins de délai ; Alt+Tab est plus lent.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>CPU: the processor unpacks textures; slow when many arrive at once.</source>
+        <translation>CPU : le processeur décompresse les textures ; lent quand beaucoup arrivent d&apos;un coup.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>GPU: the graphics card unpacks them, fast. Recommended.</source>
+        <translation>GPU : la carte graphique les décompresse, rapidement. Recommandé.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>CPU in the background: no pause, but textures can show late or blurry for a moment.</source>
+        <translation>CPU en arrière-plan : pas de pause, mais les textures peuvent apparaître en retard ou floues un instant.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Automatic: Cervin picks from your resolution.</source>
+        <translation>Automatique : Cervin choisit selon ta résolution.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Default: as the game asks.</source>
+        <translation>Par défaut : comme le jeu le demande.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>16x: ground textures stay sharp the furthest away; costs very little on recent cards.</source>
+        <translation>16x : les textures du sol restent nettes le plus loin ; ne coûte presque rien sur les cartes récentes.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>16:9: the console&apos;s shape. Recommended.</source>
+        <translation>16:9 : le format de la console. Recommandé.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stretch: fills the window; the picture is distorted.</source>
+        <translation>Étirer : remplit la fenêtre ; l&apos;image est déformée.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Nearest: sharp square pixels, no blur. For pixel-art games.</source>
+        <translation>Plus proche voisin : des pixels carrés et nets, sans flou. Pour les jeux en pixel art.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Bilinear: soft and light.</source>
+        <translation>Bilinéaire : doux et léger.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Bicubic: a little sharper than bilinear.</source>
+        <translation>Bicubique : un peu plus net que bilinéaire.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ScaleForce: smooth edges and natural shapes, light. Recommended for Mario Kart World.</source>
+        <translation>ScaleForce : des contours lisses et des formes naturelles, léger. Recommandé pour Mario Kart World.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>FSR: AMD&apos;s upscaling with sharpening, for big screens.</source>
+        <translation>FSR : l&apos;agrandissement d&apos;AMD avec renforcement de netteté, pour les grands écrans.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Vulkan: the fastest and the best supported. Recommended.</source>
+        <translation>Vulkan : le plus rapide et le mieux pris en charge. Recommandé.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>OpenGL: for old cards without Vulkan; slower, with more stutters.</source>
+        <translation>OpenGL : pour les vieilles cartes sans Vulkan ; plus lent, avec plus de saccades.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Null: draws nothing. For testing.</source>
+        <translation>Null : n&apos;affiche rien. Pour des tests.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>How much of a compute shader&apos;s output Cervin tracks.</source>
+        <translation>La part du résultat des shaders de calcul que Cervin suit.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Only matters for rare missing or flickering effects.</source>
+        <translation>Ne compte que pour de rares effets manquants ou qui clignotent.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Skips refreshing the processor&apos;s copy of memory the graphics card wrote.</source>
+        <translation>Ne rafraîchit pas la copie mémoire du processeur quand la carte graphique y a écrit.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A little faster in some games; others can show old or wrong data.</source>
+        <translation>Un peu plus rapide dans certains jeux ; d&apos;autres peuvent afficher des données anciennes ou fausses.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Sends finished pictures to the screen on a thread of their own.</source>
+        <translation>Envoie les images finies à l&apos;écran depuis un fil séparé.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Steadier frame times; turn it off only if the picture freezes or flickers.</source>
+        <translation>Des temps d&apos;image plus réguliers ; à couper seulement si l&apos;image se fige ou clignote.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Lets the graphics card reorder big textures instead of the processor.</source>
+        <translation>Laisse la carte graphique réorganiser les grosses textures à la place du processeur.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Can shorten loading hitches in big games; on some drivers it shows broken textures.</source>
+        <translation>Peut réduire les accrocs de chargement dans les gros jeux ; avec certains pilotes, les textures s&apos;affichent cassées.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>From what texture size the graphics card does the reordering.</source>
+        <translation>À partir de quelle taille de texture la carte graphique fait la réorganisation.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+10"/>
+        <source>Only used when GPU unswizzle is on.</source>
+        <translation>Utilisé seulement quand la réorganisation par le GPU est activée.</translation>
+    </message>
+    <message>
+        <location line="-6"/>
+        <source>How much texture data is sent to the graphics card at once for reordering.</source>
+        <translation>La quantité de textures envoyée d&apos;un coup à la carte graphique pour la réorganisation.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Higher is faster but uses more video memory. Only used when GPU unswizzle is on.</source>
+        <translation>Plus haut va plus vite mais prend plus de mémoire vidéo. Utilisé seulement quand la réorganisation par le GPU est activée.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>How big each piece of reordering work is.</source>
+        <translation>La taille de chaque morceau de travail de réorganisation.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Runs the games&apos; compute shaders (Intel cards only need this off).</source>
+        <translation>Exécute les shaders de calcul des jeux (seules les cartes Intel en ont besoin désactivé).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Some effects are missing when it is off.</source>
+        <translation>Certains effets manquent quand c&apos;est désactivé.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Corrects the glow (bloom) of some games that comes out too strong or blocky.</source>
+        <translation>Corrige la lueur (bloom) de certains jeux qui sort trop forte ou pixelisée.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Turn on only if a game&apos;s lights look wrong; costs a little.</source>
+        <translation>À activer seulement si les lumières d&apos;un jeu paraissent fausses ; coûte un peu.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>How many Vulkan shortcuts Cervin uses to change drawing states without new shaders.</source>
+        <translation>Combien de raccourcis Vulkan Cervin utilise pour changer d&apos;état de dessin sans nouveaux shaders.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Higher means fewer shaders to build and fewer stutters; lower it if a game shows broken graphics.</source>
+        <translation>Plus haut, c&apos;est moins de shaders à préparer et moins de saccades ; baisse-le si un jeu affiche des graphismes cassés.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Another Vulkan shortcut that saves building shaders.</source>
+        <translation>Un autre raccourci Vulkan qui évite de préparer des shaders.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Fewer stutters; turn it off if a game shows stretched or exploding shapes.</source>
+        <translation>Moins de saccades ; à couper si un jeu affiche des formes étirées ou qui explosent.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>How Cervin runs the games&apos; mesh shaders.</source>
+        <translation>La façon dont Cervin exécute les mesh shaders des jeux.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Automatic uses the card&apos;s own support when it has it.</source>
+        <translation>Automatique utilise la prise en charge de la carte quand elle l&apos;a.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Recommended: Automatic</source>
+        <translation>Recommandé : Automatique</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>How many samples of each pixel get their own colour when a game uses multisampling.</source>
+        <translation>Combien d&apos;échantillons de chaque pixel reçoivent leur propre couleur quand un jeu utilise le multi-échantillonnage.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Higher is smoother on fine details, and heavier.</source>
+        <translation>Plus haut est plus lisse sur les fins détails, et plus lourd.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>How many processor ticks the game sees per step.</source>
+        <translation>Combien de cycles du processeur le jeu voit à chaque étape.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>For troubleshooting: a wrong value can make games run too fast or too slow.</source>
+        <translation>Pour le dépannage : une mauvaise valeur peut faire tourner les jeux trop vite ou trop lentement.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Ties the console&apos;s clock to the game&apos;s speed.</source>
+        <translation>Lie l&apos;horloge de la console à la vitesse du jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Helps games whose speed drifts when FPS drop; can make others feel slow.</source>
+        <translation>Aide les jeux dont la vitesse dérive quand les FPS baissent ; peut en ralentir d&apos;autres.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The speed cap when the speed limit is on, in percent.</source>
+        <translation>La vitesse maximale quand la limite de vitesse est activée, en pourcentage.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>100 % is the normal speed.</source>
+        <translation>100 % est la vitesse normale.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Recommended: 100 %</source>
+        <translation>Recommandé : 100 %</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The speed of the turbo shortcut, in percent.</source>
+        <translation>La vitesse du raccourci turbo, en pourcentage.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Used only while turbo is on.</source>
+        <translation>Utilisé seulement pendant le turbo.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The speed of the slow-motion shortcut, in percent.</source>
+        <translation>La vitesse du raccourci ralenti, en pourcentage.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Used only while slow motion is on.</source>
+        <translation>Utilisé seulement pendant le ralenti.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Runs the console&apos;s processor cores on several of your PC&apos;s cores.</source>
+        <translation>Fait tourner les cœurs du processeur de la console sur plusieurs cœurs de ton PC.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Off is far slower; only for debugging.</source>
+        <translation>Désactivé, c&apos;est beaucoup plus lent ; seulement pour le débogage.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>How the console&apos;s processor code runs on your PC.</source>
+        <translation>La façon dont le code du processeur de la console tourne sur ton PC.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>On a Windows PC, only Dynarmic (translation) works.</source>
+        <translation>Sur un PC Windows, seul Dynarmic (traduction) fonctionne.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Uses your PC&apos;s own memory protection for the console&apos;s memory.</source>
+        <translation>Utilise la protection mémoire de ton PC pour la mémoire de la console.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Faster; rare games crash with it.</source>
+        <translation>Plus rapide ; de rares jeux plantent avec.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Splits a precise maths operation in two on processors without it.</source>
+        <translation>Découpe une opération mathématique précise en deux sur les processeurs qui ne l&apos;ont pas.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Faster on old processors, very slightly less exact.</source>
+        <translation>Plus rapide sur les vieux processeurs, très légèrement moins exact.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Uses quicker, less exact estimates for some maths.</source>
+        <translation>Utilise des estimations plus rapides et moins exactes pour certains calculs.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+5"/>
+        <source>Faster; games almost never notice.</source>
+        <translation>Plus rapide ; les jeux ne le remarquent presque jamais.</translation>
+    </message>
+    <message>
+        <location line="-1"/>
+        <source>Ignores a rarely used rounding setting of the console&apos;s processor.</source>
+        <translation>Ignore un réglage d&apos;arrondi rarement utilisé du processeur de la console.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Skips exact handling of invalid numbers (NaN).</source>
+        <translation>Ne traite pas exactement les nombres invalides (NaN).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Faster; some physics can glitch.</source>
+        <translation>Plus rapide ; certaines physiques peuvent bugger.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Skips some memory bounds checks.</source>
+        <translation>Saute certaines vérifications des limites de la mémoire.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Faster; a buggy game can crash instead of carrying on.</source>
+        <translation>Plus rapide ; un jeu buggé peut planter au lieu de continuer.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Simplifies how the console&apos;s processor cores share memory.</source>
+        <translation>Simplifie le partage de la mémoire entre les cœurs du processeur de la console.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Faster; rare games freeze with it.</source>
+        <translation>Plus rapide ; de rares jeux se figent avec.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The game&apos;s sound volume.</source>
+        <translation>Le volume du son du jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Above 100 % the sound is amplified and can crackle.</source>
+        <translation>Au-dessus de 100 %, le son est amplifié et peut grésiller.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cuts the game&apos;s sound.</source>
+        <translation>Coupe le son du jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The game keeps running as usual.</source>
+        <translation>Le jeu continue normalement.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cuts the sound when Cervin is not the active window.</source>
+        <translation>Coupe le son quand Cervin n&apos;est pas la fenêtre active.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Handy when you switch to another app during a game.</source>
+        <translation>Pratique quand tu passes sur une autre appli pendant une partie.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>How many speakers the emulated console sends sound to.</source>
+        <translation>Le nombre de haut-parleurs vers lesquels la console émulée envoie le son.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pick what your headset or speakers have.</source>
+        <translation>Choisis ce qu&apos;ont ton casque ou tes enceintes.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mono: one channel, the same sound on both sides.</source>
+        <translation>Mono : un seul canal, le même son des deux côtés.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stereo: left and right. Right for headsets and most speakers.</source>
+        <translation>Stéréo : gauche et droite. Le bon choix pour les casques et la plupart des enceintes.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Surround: 5.1 for home cinema systems.</source>
+        <translation>Surround : 5.1 pour les systèmes home cinéma.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The console&apos;s language, which games use for their text and voices.</source>
+        <translation>La langue de la console, que les jeux utilisent pour leurs textes et leurs voix.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Takes effect the next time a game starts.</source>
+        <translation>Prend effet au prochain lancement d&apos;un jeu.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The console&apos;s region.</source>
+        <translation>La région de la console.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Some games show other languages or content depending on it.</source>
+        <translation>Certains jeux proposent d&apos;autres langues ou contenus selon elle.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The console&apos;s time zone.</source>
+        <translation>Le fuseau horaire de la console.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Auto follows your PC. Matters for games with daily events.</source>
+        <translation>Auto suit ton PC. Compte pour les jeux à événements quotidiens.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Whether Cervin asks before stopping a game.</source>
+        <translation>Si Cervin demande avant d&apos;arrêter un jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Avoids losing progress by closing a game by mistake.</source>
+        <translation>Évite de perdre ta progression en fermant un jeu par erreur.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Always ask.</source>
+        <translation>Toujours demander.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ask only when the game says quitting now would lose progress.</source>
+        <translation>Demander seulement quand le jeu signale que quitter maintenant ferait perdre la progression.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Never ask.</source>
+        <translation>Ne jamais demander.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Pauses the game when Cervin is not the active window.</source>
+        <translation>Met le jeu en pause quand Cervin n&apos;est pas la fenêtre active.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Do not use it online: the race goes on without you.</source>
+        <translation>À éviter en ligne : la course continue sans toi.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Hides the mouse pointer after a few seconds without moving it.</source>
+        <translation>Cache le pointeur de la souris après quelques secondes sans bouger.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Keeps the pointer from sitting over the game.</source>
+        <translation>Évite que le pointeur reste au-dessus du jeu.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Asks which user plays each time a game starts.</source>
+        <translation>Demande quel utilisateur joue à chaque lancement d&apos;un jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Useful when several people share the PC, each with their own saves.</source>
+        <translation>Utile quand plusieurs personnes partagent le PC, chacune avec ses sauvegardes.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Looks for a new Cervin version when it starts.</source>
+        <translation>Cherche une nouvelle version de Cervin au démarrage.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Nothing is installed without your OK.</source>
+        <translation>Rien n&apos;est installé sans ton accord.</translation>
+    </message>
+</context>
+<context>
     <name>SettingGuide</name>
     <message>
         <location filename="../../src/yuzu/configuration/setting_guide.cpp" line="+14"/>
@@ -18362,7 +19287,7 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
     <message>
         <location line="+1"/>
         <source>Off, the picture can tear but reacts faster. On, no tearing but a little lag.</source>
-        <translation>Désactivé, l&apos;image peut se déchirer mais réagit plus vite. Activé, plus de déchirure mais un peu de délai.</translation>
+        <translation>Désactivé, l&apos;image peut se déchirer mais réagit plus vite. Activé, pas de déchirure mais un peu de délai.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -18795,7 +19720,7 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
 <context>
     <name>SettingRow</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/qml/SettingRow.qml" line="+54"/>
+        <location filename="../../src/yuzu/fritchii/qml/SettingRow.qml" line="+88"/>
         <source>Own to this game</source>
         <translation>Propre à ce jeu</translation>
     </message>
@@ -18804,11 +19729,41 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <source>As global</source>
         <translation>Comme Global</translation>
     </message>
+    <message>
+        <location line="+24"/>
+        <source>Hide details</source>
+        <translation>Masquer les détails</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Details</source>
+        <translation>Détails</translation>
+    </message>
+    <message>
+        <location line="+113"/>
+        <source>What it does</source>
+        <translation>Ce que ça fait</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>In game</source>
+        <translation>En jeu</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>The choices</source>
+        <translation>Les choix</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>current</source>
+        <translation>actuel</translation>
+    </message>
 </context>
 <context>
     <name>SettingsView</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/qml/SettingsView.qml" line="+34"/>
+        <location filename="../../src/yuzu/fritchii/qml/SettingsView.qml" line="+41"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
@@ -19031,7 +19986,7 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Tes propres réglages, ci-dessous.</translation>
     </message>
     <message>
-        <location line="+130"/>
+        <location line="+132"/>
         <source>This game has no options of its own: its settings are in the other pages.</source>
         <translation>Ce jeu n&apos;a pas d&apos;options à lui : ses réglages sont dans les autres pages.</translation>
     </message>

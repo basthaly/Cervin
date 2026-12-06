@@ -8,6 +8,13 @@ import QtQuick.Layouts
 // side (FritchiiUi::QuickGameBridge).
 Rectangle {
     id: view
+    // The rows whose details are open, by name: the rows are rebuilt after each change.
+    property var openDetails: ({})
+    function toggleDetails(name) {
+        const open = Object.assign({}, openDetails)
+        open[name] = !open[name]
+        openDetails = open
+    }
     color: Theme.ground
     property int tab: 0
 
@@ -223,8 +230,10 @@ Rectangle {
                                     title: optionBlock.modelData.label
                                     description: optionBlock.modelData.description
                                     details: optionBlock.modelData.details
-                                    enabled: optionBlock.modelData.enabled
-                                    opacity: optionBlock.modelData.enabled ? 1 : 0.5
+                                    guide: optionBlock.modelData.guide || null
+                                    locked: !optionBlock.modelData.enabled
+                                    expanded: view.openDetails[optionBlock.modelData.label] === true
+                                    onToggleDetails: view.toggleDetails(optionBlock.modelData.label)
                                     SettingControl {
                                         entry: optionBlock.modelData
                                         onPicked: (value) => game.setOption(optionBlock.modelData.row, value)

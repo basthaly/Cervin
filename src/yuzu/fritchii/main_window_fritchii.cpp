@@ -29,6 +29,7 @@
 #include "yuzu/fritchii/game_controls.h"
 #include "yuzu/fritchii/quick_home.h"
 #include "yuzu/fritchii/quick_room.h"
+#include <QQuickItem>
 #include <QQuickWidget>
 #include <tuple>
 #include "yuzu/fritchii/quick_menu.h"
@@ -471,6 +472,26 @@ void MainWindow::SetUpFritchiiUi() {
             }
             if (auto* const bridge = findChild<FritchiiUi::QuickSettingsBridge*>()) {
                 bridge->SetCategory(std::atoi(value));
+                // CERVIN_TEST_QUICK_SETTINGS_SEARCH=<text>: only the rows that match.
+                if (const char* text = std::getenv("CERVIN_TEST_QUICK_SETTINGS_SEARCH");
+                    text != nullptr && text[0] != 0) {
+                    bridge->SetSearch(QString::fromLocal8Bit(text));
+                }
+            }
+            // CERVIN_TEST_QUICK_SETTINGS_DETAILS=<name>|<name>: those rows' details open.
+            const char* names = std::getenv("CERVIN_TEST_QUICK_SETTINGS_DETAILS");
+            if (names == nullptr || names[0] == 0) {
+                return;
+            }
+            QVariantMap open;
+            for (const QString& name : QString::fromLocal8Bit(names).split(QLatin1Char('|'))) {
+                open[name] = true;
+            }
+            for (QQuickWidget* const quick : findChildren<QQuickWidget*>()) {
+                if (QQuickItem* const root = quick->rootObject();
+                    root != nullptr && root->property("openDetails").isValid()) {
+                    root->setProperty("openDetails", open);
+                }
             }
         };
         QTimer::singleShot(8000, this, [this, file, category] {

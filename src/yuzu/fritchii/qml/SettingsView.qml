@@ -8,6 +8,13 @@ import QtQuick.Layouts
 // (FritchiiUi::QuickSettingsBridge).
 Rectangle {
     id: view
+    // The rows whose details are open, by name: the rows are rebuilt after each change.
+    property var openDetails: ({})
+    function toggleDetails(name) {
+        const open = Object.assign({}, openDetails)
+        open[name] = !open[name]
+        openDetails = open
+    }
     color: Theme.ground
 
     RowLayout {
@@ -863,8 +870,10 @@ Rectangle {
                                     details: rowBlock.modelData.details
                                     showOverride: rowBlock.modelData.perGame
                                     overridden: rowBlock.modelData.overridden
-                                    enabled: rowBlock.modelData.enabled
-                                    opacity: rowBlock.modelData.enabled ? 1 : 0.5
+                                    guide: rowBlock.modelData.guide || null
+                                    locked: !rowBlock.modelData.enabled
+                                    expanded: view.openDetails[rowBlock.modelData.label] === true
+                                    onToggleDetails: view.toggleDetails(rowBlock.modelData.label)
                                     onReset: settings.resetToGlobal(rowBlock.modelData.row)
 
                                     SettingControl {

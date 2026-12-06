@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdlib>
 
+#include <QRegularExpression>
 #include <QTimer>
 #include <QQmlContext>
 #include <QQuickWidget>
@@ -14,6 +15,7 @@
 #include "common/logging.h"
 #include "common/settings.h"
 #include "qt_common/config/uisettings.h"
+#include "yuzu/fritchii/setting_details.h"
 
 namespace FritchiiUi {
 namespace {
@@ -421,6 +423,71 @@ bool QuickSettingsBridge::FillControl(QVariantMap& row, QStringList& choice_valu
     return false;
 }
 
+void QuickSettingsBridge::AddGuide(QVariantMap& row, const Settings::BasicSetting* setting,
+                                   const std::string& value) const {
+    const std::string key = setting->GetLabel();
+    ConfigurationShared::SettingGuide guide;
+    SettingDetails details;
+    const bool has_guide = ConfigurationShared::FindGuide(key, guide);
+    if (!FindDetails(key, details) && !has_guide) {
+        return;
+    }
+    // setting_guide.cpp has the card texts of most settings; setting_details.cpp fills the
+    // others and says what each choice does.
+    const auto either = [](const QString& first, const QString& second) {
+        return first.isEmpty() ? second : first;
+    };
+    QVariantMap out;
+    out[QStringLiteral("what")] = either(guide.what, details.what);
+    out[QStringLiteral("effect")] = either(guide.effect, details.effect);
+    out[QStringLiteral("reco")] = either(guide.reco, details.reco);
+    QVariantList chips;
+    for (const auto& chip : guide.chips.empty() ? details.chips : guide.chips) {
+        using ConfigurationShared::ChipKind;
+        QVariantMap item;
+        item[QStringLiteral("kind")] = chip.kind == ChipKind::Plus    ? QStringLiteral("plus")
+                                       : chip.kind == ChipKind::Minus ? QStringLiteral("minus")
+                                                                      : QStringLiteral("info");
+        item[QStringLiteral("text")] = chip.text;
+        chips.append(item);
+    }
+    out[QStringLiteral("chips")] = chips;
+
+    // The choices in the control's order. Each text starts with the choice's name ("Mailbox: no
+    // tearing..."): the panel shows the name apart, in bold.
+    static const QRegularExpression name_prefix(QStringLiteral("^.{1,40}? ?: +"));
+    QVariantList choices;
+    const auto add_choice = [&](const QString& label, std::string_view saved) {
+        for (const auto& [choice_value, text] : details.choices) {
+            if (choice_value != saved) {
+                continue;
+            }
+            QString body = text;
+            body.remove(name_prefix);
+            if (!body.isEmpty()) {
+                body[0] = body[0].toUpper();
+            }
+            QVariantMap choice;
+            choice[QStringLiteral("label")] = label;
+            choice[QStringLiteral("text")] = body;
+            choice[QStringLiteral("current")] = value == saved;
+            choices.append(choice);
+        }
+    };
+    if (setting->IsEnum()) {
+        if (const auto it = enumerations->find(setting->EnumIndex()); it != enumerations->end()) {
+            for (const auto& [number, name] : it->second) {
+                add_choice(name, std::to_string(number));
+            }
+        }
+    } else if (value == "true" || value == "false") {
+        add_choice(tr("On"), "true");
+        add_choice(tr("Off"), "false");
+    }
+    out[QStringLiteral("choices")] = choices;
+    row[QStringLiteral("guide")] = out;
+}
+
 std::optional<std::string> QuickSettingsBridge::TextFor(const Settings::BasicSetting* setting,
                                                         const QStringList& choices,
                                                         const QVariant& value) const {
@@ -488,6 +555,7 @@ QVariantList QuickSettingsBridge::GameOptions(u64 program_id) {
         if (!FillControl(row, choice_values, setting, value)) {
             continue;
         }
+        AddGuide(row, setting, value);
         last_group = entry.group;
         list.append(row);
         option_entries.push_back(static_cast<int>(i));
@@ -608,6 +676,7 @@ void QuickSettingsBridge::Rebuild() {
         if (!FillControl(row, choice_values, setting, value)) {
             continue; // text and device lists stay in the classic dialog
         }
+        AddGuide(row, setting, value);
         last_section = section;
         last_group = group;
         rows.append(row);
