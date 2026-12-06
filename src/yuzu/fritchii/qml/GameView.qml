@@ -341,13 +341,14 @@ Rectangle {
                                         Text {
                                             Layout.fillWidth: true
                                             textFormat: Text.StyledText
-                                            text: fixRow.modelData.done ? fixRow.modelData.proposed
+                                            text: fixRow.modelData.done ? fixRow.modelData.yours
                                                   : fixRow.modelData.yours + "  →  <b>" + fixRow.modelData.proposed + "</b>"
                                             color: Theme.accentText
                                             font.pixelSize: 13
                                             wrapMode: Text.WordWrap
                                         }
                                         Text {
+                                            visible: (fixRow.modelData.gain || "") !== ""
                                             Layout.fillWidth: true
                                             text: "+ " + fixRow.modelData.gain
                                             color: "#93c5fd"
@@ -355,17 +356,27 @@ Rectangle {
                                             wrapMode: Text.WordWrap
                                         }
                                         Text {
+                                            visible: (fixRow.modelData.cost || "") !== ""
                                             Layout.fillWidth: true
                                             text: "− " + fixRow.modelData.cost
                                             color: Theme.warn
                                             font.pixelSize: 12
                                             wrapMode: Text.WordWrap
                                         }
+                                        Text {
+                                            visible: fixRow.modelData.undo === true
+                                            Layout.fillWidth: true
+                                            text: qsTr("Before: %1").arg(fixRow.modelData.before)
+                                            color: Theme.textFaint
+                                            font.pixelSize: 12
+                                            wrapMode: Text.WordWrap
+                                        }
                                     }
+                                    // One step further each time ("en 1X si pas bon, passe en 0.75").
                                     PrimaryButton {
                                         visible: !fixRow.modelData.done
                                         enabled: !game.running
-                                        text: qsTr("Try")
+                                        text: fixRow.modelData.undo === true ? qsTr("Further") : qsTr("Try")
                                         onClicked: view.gs.tryFix(view.symptom, fixRow.index)
                                     }
                                     GhostButton {
@@ -379,7 +390,11 @@ Rectangle {
                                         visible: fixRow.modelData.done && fixRow.modelData.undo !== true
                                         spacing: 6
                                         Icon { anchors.verticalCenter: parent.verticalCenter; d: Theme.icons.check; color: Theme.good; size: 14 }
-                                        Text { text: qsTr("Already set"); color: Theme.good; font.pixelSize: 13 }
+                                        Text {
+                                            text: fixRow.modelData.ladder ? qsTr("As far as it goes") : qsTr("Already set")
+                                            color: Theme.good
+                                            font.pixelSize: 13
+                                        }
                                     }
                                 }
                             }

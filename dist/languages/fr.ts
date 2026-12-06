@@ -1785,7 +1785,7 @@ L’activer permet de contourner ces confirmations et de quitter directement l�
     <message>
         <location line="+1"/>
         <source>0.5X (360p/540p) [EXPERIMENTAL]</source>
-        <translation>0.5X (360p/540p) [EXPERIMENTAL]</translation>
+        <translation>0.5X (360p/540p) [EXPÉRIMENTAL]</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9535,7 +9535,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
 <context>
     <name>FritchiiUi::QuickSettingsBridge</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/quick_settings_page.cpp" line="+237"/>
+        <location filename="../../src/yuzu/fritchii/quick_settings_page.cpp" line="+246"/>
         <source>Games</source>
         <translation>Jeux</translation>
     </message>
@@ -9932,17 +9932,37 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Processeur</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+65"/>
         <source>Nothing you will notice</source>
         <translation>Rien que tu remarqueras</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+8"/>
+        <source>A picture three times as fine</source>
+        <translation>Une image trois fois plus fine</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Even more work: for a strong graphics card</source>
+        <translation>Encore plus de travail : pour une carte graphique costaude</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A picture four times as fine</source>
+        <translation>Une image quatre fois plus fine</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A very heavy load: only the strongest graphics cards</source>
+        <translation>Une charge très lourde : seulement les cartes graphiques les plus puissantes</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>It stutters</source>
         <translation>Ça saccade</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Fewer jolts the first time an effect shows</source>
         <translation>Moins d&apos;à-coups la première fois qu&apos;un effet apparaît</translation>
     </message>
@@ -9952,23 +9972,23 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Un effet peut apparaître un instant en retard la première fois</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Fewer stutters from running out of video memory</source>
         <translation>Moins de saccades par manque de mémoire vidéo</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+23"/>
+        <location line="+48"/>
         <source>Textures can load again a little more often</source>
         <translation>Les textures peuvent se recharger un peu plus souvent</translation>
     </message>
     <message>
-        <location line="-22"/>
+        <location line="-47"/>
         <source>Not enough FPS</source>
         <translation>Pas assez de FPS</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The size the game is made for: much less work for the graphics card</source>
         <translation>La taille prévue pour le jeu : beaucoup moins de travail pour la carte graphique</translation>
     </message>
@@ -9979,6 +9999,26 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     </message>
     <message>
         <location line="+1"/>
+        <source>Almost half the pixels to draw: clearly more FPS</source>
+        <translation>Presque deux fois moins de pixels à dessiner : nettement plus de FPS</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A softer picture</source>
+        <translation>Une image plus douce</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A quarter of the pixels to draw: the most FPS</source>
+        <translation>Quatre fois moins de pixels à dessiner : le maximum de FPS</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A clearly blurry picture</source>
+        <translation>Une image nettement floue</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>More frames per second</source>
         <translation>Plus d&apos;images par seconde</translation>
     </message>
@@ -9986,6 +10026,16 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <location line="+1"/>
         <source>Rare small glitches in a few games</source>
         <translation>De rares petits défauts dans quelques jeux</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>DLSS starts from a slightly smaller picture: a few more FPS (NVIDIA RTX card)</source>
+        <translation>DLSS part d&apos;une image un peu plus petite : quelques FPS de plus (carte NVIDIA RTX)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hardly softer</source>
+        <translation>À peine plus doux</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9998,46 +10048,72 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Une image un peu plus douce</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>DLSS starts from a third of the picture: the most FPS (NVIDIA RTX card)</source>
+        <translation>DLSS part d&apos;un tiers de l&apos;image : le maximum de FPS (carte NVIDIA RTX)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A clearly softer picture</source>
+        <translation>Une image nettement plus douce</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Lighter edge smoothing: a few more FPS</source>
+        <translation>Un lissage des bords plus léger : quelques FPS de plus</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Edges a little less smooth</source>
+        <translation>Des bords un peu moins lisses</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No edge smoothing: a few more FPS</source>
+        <translation>Aucun lissage des bords : quelques FPS de plus</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Jagged edges come back</source>
+        <translation>Les bords en escalier reviennent</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>It&apos;s blurry</source>
         <translation>C&apos;est flou</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <location line="+27"/>
+        <location line="-52"/>
         <source>A picture twice as fine</source>
         <translation>Une image deux fois plus fine</translation>
     </message>
     <message>
-        <location line="-26"/>
-        <location line="+27"/>
+        <location line="+0"/>
         <source>Much more work for the graphics card</source>
         <translation>Beaucoup plus de travail pour la carte graphique</translation>
     </message>
     <message>
-        <location line="-25"/>
+        <location line="+57"/>
         <source>Sharper edges when the picture is enlarged to your screen</source>
         <translation>Des bords plus nets quand l&apos;image est agrandie à ton écran</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <location line="+27"/>
+        <location line="-49"/>
         <source>Ground textures stay sharp in the distance</source>
         <translation>Les textures du sol restent nettes au loin</translation>
     </message>
     <message>
-        <location line="-27"/>
-        <location line="+27"/>
+        <location line="+1"/>
         <source>Very little</source>
         <translation>Très peu</translation>
     </message>
     <message>
-        <location line="-26"/>
+        <location line="+50"/>
         <source>The picture tears</source>
         <translation>L&apos;image se déchire</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>No more horizontal cut line</source>
         <translation>Plus de ligne de coupure horizontale</translation>
     </message>
@@ -10052,12 +10128,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Plantage ou écran noir</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Stays well under your card&apos;s video memory</source>
         <translation>Reste bien sous la mémoire vidéo de ta carte</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Textures take up to four times less video memory</source>
         <translation>Les textures prennent jusqu&apos;à quatre fois moins de mémoire vidéo</translation>
     </message>
@@ -10067,17 +10143,17 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Une très légère perte de détail</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Cervin picks the safe way for each part of the game</source>
         <translation>Cervin choisit la voie sûre pour chaque partie du jeu</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Graphical glitches</source>
         <translation>Défauts graphiques</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Fewer wrong colours, shadows and effects</source>
         <translation>Moins de couleurs, ombres et effets faux</translation>
     </message>
@@ -10087,7 +10163,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Moins d&apos;images par seconde</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Effects never show late or wrong the first time</source>
         <translation>Les effets ne sont jamais en retard ni faux la première fois</translation>
     </message>
@@ -10112,7 +10188,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Je veux plus beau</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Smooth edges, no more jaggies</source>
         <translation>Des bords lisses, plus d&apos;escaliers</translation>
     </message>
@@ -10122,7 +10198,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Quelques images par seconde</translation>
     </message>
     <message>
-        <location line="+267"/>
+        <location line="+317"/>
         <location line="+156"/>
         <source>On</source>
         <translation>Activé</translation>
@@ -10731,7 +10807,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
 <context>
     <name>GameView</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+143"/>
+        <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+144"/>
         <source>Home</source>
         <translation>Accueil</translation>
     </message>
@@ -10776,7 +10852,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Un jeu est en cours : ferme-le pour changer les réglages de ce jeu.</translation>
     </message>
     <message>
-        <location line="+120"/>
+        <location line="+136"/>
         <source>This game&apos;s options</source>
         <translation>Options de ce jeu</translation>
     </message>
@@ -10825,7 +10901,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Shaders</translation>
     </message>
     <message numerus="yes">
-        <location line="-337"/>
+        <location line="-353"/>
         <source>%1 follows your Settings, except %n setting(s) of its own.</source>
         <translation>
             <numerusform>%1 suit tes Paramètres, sauf %n réglage qui lui est propre.</numerusform>
@@ -10844,12 +10920,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     </message>
     <message>
         <location line="+0"/>
-        <location line="+154"/>
+        <location line="+170"/>
         <source>By theme</source>
         <translation>Par thème</translation>
     </message>
     <message>
-        <location line="-154"/>
+        <location line="-170"/>
         <source>Expert</source>
         <translation>Expert</translation>
     </message>
@@ -10864,9 +10940,19 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Dis ce que tu vois : Cervin propose quoi changer, pour ce jeu seulement.</translation>
     </message>
     <message>
-        <location line="+69"/>
+        <location line="+71"/>
+        <source>Before: %1</source>
+        <translation>Avant : %1</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Try</source>
         <translation>Essayer</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Further</source>
+        <translation>Encore</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -10874,12 +10960,17 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Annuler</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Already set</source>
         <translation>Déjà réglé</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+0"/>
+        <source>As far as it goes</source>
+        <translation>Déjà au bout</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Only this game changes. Undo puts back what it had before.</source>
         <translation>Seul ce jeu change. Annuler remet ce qu&apos;il avait avant.</translation>
     </message>

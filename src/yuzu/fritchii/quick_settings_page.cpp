@@ -36,6 +36,15 @@ std::string Value(T value) {
     return std::to_string(static_cast<u32>(value));
 }
 
+template <typename T>
+std::vector<std::string> Values(std::initializer_list<T> values) {
+    std::vector<std::string> out;
+    for (const T value : values) {
+        out.push_back(Value(value));
+    }
+    return out;
+}
+
 QString Label(QString text) {
     text = text.trimmed();
     while (text.endsWith(QLatin1Char(':'))) {
@@ -373,58 +382,133 @@ std::vector<QuickSettingsBridge::Symptom> QuickSettingsBridge::MakeSymptoms() co
     using Settings::ScalingFilter;
     using Settings::VramUsageMode;
     using Settings::VSyncMode;
+    using R = ResolutionSetup;
     const QString nothing = tr("Nothing you will notice");
+    // Resolution, from the finest down and from the coarsest up.
+    const std::vector<std::string> finer =
+        Values({R::Res1_4X, R::Res1_2X, R::Res3_4X, R::Res1X, R::Res5_4X, R::Res3_2X, R::Res2X,
+                R::Res3X, R::Res4X, R::Res5X, R::Res6X, R::Res7X, R::Res8X});
+    const std::vector<std::string> coarser(finer.rbegin(), finer.rend());
+    const std::vector<Step> sharper{
+        {Value(R::Res2X), tr("A picture twice as fine"), tr("Much more work for the graphics card")},
+        {Value(R::Res3X), tr("A picture three times as fine"),
+         tr("Even more work: for a strong graphics card")},
+        {Value(R::Res4X), tr("A picture four times as fine"),
+         tr("A very heavy load: only the strongest graphics cards")},
+    };
+    const Fix ground{&v.max_anisotropy,
+                     {},
+                     {{Value(AnisotropyMode::X16), tr("Ground textures stay sharp in the distance"),
+                       tr("Very little")}}};
     return {
         {tr("It stutters"), QStringLiteral("chart"),
-         {{&v.use_asynchronous_shaders, "true", tr("Fewer jolts the first time an effect shows"),
-           tr("An effect can show a moment late the first time")},
-          {&v.vram_usage_mode, Value(VramUsageMode::Conservative),
-           tr("Fewer stutters from running out of video memory"),
-           tr("Textures can load again a little more often")}}},
+         {{&v.use_asynchronous_shaders,
+           {},
+           {{"true", tr("Fewer jolts the first time an effect shows"),
+             tr("An effect can show a moment late the first time")}}},
+          {&v.vram_usage_mode,
+           {},
+           {{Value(VramUsageMode::Conservative),
+             tr("Fewer stutters from running out of video memory"),
+             tr("Textures can load again a little more often")}}}}},
         {tr("Not enough FPS"), QStringLiteral("chart"),
-         {{&v.resolution_setup, Value(ResolutionSetup::Res1X),
-           tr("The size the game is made for: much less work for the graphics card"),
-           tr("Less sharp if you were above 1X")},
-          {&v.gpu_accuracy, Value(GpuAccuracy::Low), tr("More frames per second"),
-           tr("Rare small glitches in a few games")},
-          {&v.nvidia_dlss_quality, Value(NvidiaDlssQuality::Performance),
-           tr("DLSS starts from a smaller picture: more FPS (NVIDIA RTX card)"),
-           tr("A slightly softer picture")}}},
+         {{&v.resolution_setup,
+           coarser,
+           {{Value(R::Res1X), tr("The size the game is made for: much less work for the graphics card"),
+             tr("Less sharp if you were above 1X")},
+            {Value(R::Res3_4X), tr("Almost half the pixels to draw: clearly more FPS"),
+             tr("A softer picture")},
+            {Value(R::Res1_2X), tr("A quarter of the pixels to draw: the most FPS"),
+             tr("A clearly blurry picture")}}},
+          {&v.gpu_accuracy,
+           {},
+           {{Value(GpuAccuracy::Low), tr("More frames per second"),
+             tr("Rare small glitches in a few games")}}},
+          {&v.nvidia_dlss_quality,
+           Values({NvidiaDlssQuality::Native, NvidiaDlssQuality::Quality, NvidiaDlssQuality::Balanced,
+                   NvidiaDlssQuality::Performance, NvidiaDlssQuality::UltraPerformance}),
+           {{Value(NvidiaDlssQuality::Balanced),
+             tr("DLSS starts from a slightly smaller picture: a few more FPS (NVIDIA RTX card)"),
+             tr("Hardly softer")},
+            {Value(NvidiaDlssQuality::Performance),
+             tr("DLSS starts from a smaller picture: more FPS (NVIDIA RTX card)"),
+             tr("A slightly softer picture")},
+            {Value(NvidiaDlssQuality::UltraPerformance),
+             tr("DLSS starts from a third of the picture: the most FPS (NVIDIA RTX card)"),
+             tr("A clearly softer picture")}}},
+          {&v.anti_aliasing,
+           Values({AntiAliasing::Smaa, AntiAliasing::Fxaa, AntiAliasing::None}),
+           {{Value(AntiAliasing::Fxaa), tr("Lighter edge smoothing: a few more FPS"),
+             tr("Edges a little less smooth")},
+            {Value(AntiAliasing::None), tr("No edge smoothing: a few more FPS"),
+             tr("Jagged edges come back")}}}}},
         {tr("It's blurry"), QStringLiteral("eye"),
-         {{&v.resolution_setup, Value(ResolutionSetup::Res2X), tr("A picture twice as fine"),
-           tr("Much more work for the graphics card")},
-          {&v.scaling_filter, Value(ScalingFilter::Fsr),
-           tr("Sharper edges when the picture is enlarged to your screen"), nothing},
-          {&v.max_anisotropy, Value(AnisotropyMode::X16),
-           tr("Ground textures stay sharp in the distance"), tr("Very little")}}},
+         {{&v.resolution_setup, finer, sharper},
+          {&v.scaling_filter,
+           {},
+           {{Value(ScalingFilter::Fsr),
+             tr("Sharper edges when the picture is enlarged to your screen"), nothing}}},
+          ground}},
         {tr("The picture tears"), QStringLiteral("expand"),
-         {{&v.vsync_mode, Value(VSyncMode::Fifo), tr("No more horizontal cut line"),
-           tr("A little more delay between your button and the screen")}}},
+         {{&v.vsync_mode,
+           {},
+           {{Value(VSyncMode::Fifo), tr("No more horizontal cut line"),
+             tr("A little more delay between your button and the screen")}}}}},
         {tr("Crash or black screen"), QStringLiteral("wrench"),
-         {{&v.vram_usage_mode, Value(VramUsageMode::Conservative),
-           tr("Stays well under your card's video memory"),
-           tr("Textures can load again a little more often")},
-          {&v.astc_recompression, Value(AstcRecompression::Bc3),
-           tr("Textures take up to four times less video memory"),
-           tr("A very slight loss of detail")},
-          {&v.cpu_accuracy, Value(CpuAccuracy::Auto),
-           tr("Cervin picks the safe way for each part of the game"), nothing}}},
+         {{&v.vram_usage_mode,
+           {},
+           {{Value(VramUsageMode::Conservative), tr("Stays well under your card's video memory"),
+             tr("Textures can load again a little more often")}}},
+          {&v.astc_recompression,
+           {},
+           {{Value(AstcRecompression::Bc3), tr("Textures take up to four times less video memory"),
+             tr("A very slight loss of detail")}}},
+          {&v.cpu_accuracy,
+           {},
+           {{Value(CpuAccuracy::Auto), tr("Cervin picks the safe way for each part of the game"),
+             nothing}}}}},
         {tr("Graphical glitches"), QStringLiteral("eye"),
-         {{&v.gpu_accuracy, Value(GpuAccuracy::High), tr("Fewer wrong colours, shadows and effects"),
-           tr("Fewer frames per second")},
-          {&v.use_asynchronous_shaders, "false",
-           tr("Effects never show late or wrong the first time"),
-           tr("A jolt the first time an effect shows")}}},
+         {{&v.gpu_accuracy,
+           {},
+           {{Value(GpuAccuracy::High), tr("Fewer wrong colours, shadows and effects"),
+             tr("Fewer frames per second")}}},
+          {&v.use_asynchronous_shaders,
+           {},
+           {{"false", tr("Effects never show late or wrong the first time"),
+             tr("A jolt the first time an effect shows")}}}}},
         {tr("The game runs too fast"), QStringLiteral("restart"),
-         {{&v.use_speed_limit, "true", tr("The game keeps its normal speed"), nothing}}},
+         {{&v.use_speed_limit, {}, {{"true", tr("The game keeps its normal speed"), nothing}}}}},
         {tr("I want it prettier"), QStringLiteral("spark"),
-         {{&v.resolution_setup, Value(ResolutionSetup::Res2X), tr("A picture twice as fine"),
-           tr("Much more work for the graphics card")},
-          {&v.anti_aliasing, Value(AntiAliasing::Smaa), tr("Smooth edges, no more jaggies"),
-           tr("A few frames per second")},
-          {&v.max_anisotropy, Value(AnisotropyMode::X16),
-           tr("Ground textures stay sharp in the distance"), tr("Very little")}}},
+         {{&v.resolution_setup, finer, sharper},
+          {&v.anti_aliasing,
+           Values({AntiAliasing::None, AntiAliasing::Fxaa, AntiAliasing::Smaa}),
+           {{Value(AntiAliasing::Smaa), tr("Smooth edges, no more jaggies"),
+             tr("A few frames per second")}}},
+          ground}},
     };
+}
+
+const QuickSettingsBridge::Step* QuickSettingsBridge::NextStep(const Fix& fix,
+                                                               const std::string& current) {
+    const auto rank = [&fix](const std::string& value) {
+        if (fix.order.empty()) {
+            for (size_t i = 0; i < fix.steps.size(); ++i) {
+                if (fix.steps[i].value == value) {
+                    return static_cast<int>(i);
+                }
+            }
+            return -1;
+        }
+        const auto it = std::find(fix.order.begin(), fix.order.end(), value);
+        return it == fix.order.end() ? -1 : static_cast<int>(it - fix.order.begin());
+    };
+    const int now = rank(current);
+    for (const Step& step : fix.steps) {
+        if (rank(step.value) > now) {
+            return &step;
+        }
+    }
+    return nullptr;
 }
 
 void QuickSettingsBridge::BuildGameSettings() {
@@ -507,15 +591,34 @@ void QuickSettingsBridge::BuildGameSettings() {
             QVariantMap row;
             const int index = EntryOf(fix.setting);
             if (index >= 0 && per_game(static_cast<size_t>(index))) {
-                const std::string& current = values[static_cast<size_t>(index)].value;
-                const bool done = current == fix.value;
+                const GameValue& game_value = values[static_cast<size_t>(index)];
+                const std::string& current = game_value.value;
+                // The next step of the ladder; none: the game is already as far as it goes.
+                const Step* const next = NextStep(fix, current);
+                const auto tried_it = tried.find(fix.setting);
                 row[QStringLiteral("label")] = EntryLabel(entries[static_cast<size_t>(index)]);
                 row[QStringLiteral("yours")] = ValueText(fix.setting, current);
-                row[QStringLiteral("proposed")] = ValueText(fix.setting, fix.value);
-                row[QStringLiteral("gain")] = fix.gain;
-                row[QStringLiteral("cost")] = fix.cost;
-                row[QStringLiteral("done")] = done;
-                row[QStringLiteral("undo")] = done && tried.contains(fix.setting);
+                row[QStringLiteral("proposed")] =
+                    next ? ValueText(fix.setting, next->value) : QString{};
+                if (next) {
+                    row[QStringLiteral("gain")] = next->gain;
+                    row[QStringLiteral("cost")] = next->cost;
+                } else {
+                    // At the end: what the value in place gives.
+                    for (const Step& step : fix.steps) {
+                        if (step.value == current) {
+                            row[QStringLiteral("gain")] = step.gain;
+                            row[QStringLiteral("cost")] = step.cost;
+                        }
+                    }
+                }
+                row[QStringLiteral("done")] = next == nullptr;
+                row[QStringLiteral("ladder")] = fix.steps.size() > 1;
+                row[QStringLiteral("undo")] = tried_it != tried.end();
+                row[QStringLiteral("before")] =
+                    tried_it != tried.end()
+                        ? ValueText(fix.setting, tried_it->second.value_or(game_value.global))
+                        : QString{};
             } else {
                 row[QStringLiteral("label")] = QString{};
             }
@@ -592,19 +695,28 @@ void QuickSettingsBridge::tryFix(int symptom, int fix) {
     if (!setting->Switchable()) {
         return;
     }
+    std::optional<std::string> before;
+    std::string current;
+    std::string global;
+    hooks.with_game_settings(page_game, [&] {
+        if (!setting->UsingGlobal()) {
+            before = setting->ToString();
+        }
+        current = before.value_or(setting->ToStringGlobal());
+        global = setting->ToStringGlobal();
+        return false;
+    });
+    // One step further each time; Undo goes back to before the first one.
+    const Step* const next = NextStep(item, current);
+    if (!next) {
+        return;
+    }
     if (!tried.contains(setting)) {
-        std::optional<std::string> before;
-        hooks.with_game_settings(page_game, [&] {
-            if (!setting->UsingGlobal()) {
-                before = setting->ToString();
-            }
-            return false;
-        });
         tried[setting] = before;
     }
     LOG_INFO(Frontend, "Settings: tried {} = {} for \"{}\" ({:016X})", setting->GetLabel(),
-             item.value, symptoms[static_cast<size_t>(symptom)].label.toStdString(), page_game);
-    Write(setting, item.value, item.value == setting->ToStringGlobal(), page_game);
+             next->value, symptoms[static_cast<size_t>(symptom)].label.toStdString(), page_game);
+    Write(setting, next->value, next->value == global, page_game);
     SetPageGame(page_game);
 }
 

@@ -176,11 +176,18 @@ private:
         u64 game = 0;        ///< Games: the game the option belongs to
         QString group;       ///< Games: the part of that game's options (frame rate, picture...)
     };
-    struct Fix {
-        Settings::BasicSetting* setting;
+    struct Step {
         std::string value;
         QString gain;
         QString cost;
+    };
+    /// A fix is a ladder (owner 2026-12-06: "en 1X si pas bon, passe en 0.75"): `steps` in the
+    /// order Cervin proposes them, `order` ranks every value on the way so the next step is the
+    /// first one ranked after the game's value. Without `order`, only the steps are ranked.
+    struct Fix {
+        Settings::BasicSetting* setting;
+        std::vector<std::string> order;
+        std::vector<Step> steps;
     };
     struct Symptom {
         QString label;
@@ -202,6 +209,8 @@ private:
     void BuildGameSettings();
     /// The symptoms and their fixes (gameSymptoms), in the current language.
     [[nodiscard]] std::vector<Symptom> MakeSymptoms() const;
+    /// The step a fix proposes after the game's value, or none when it goes no further.
+    [[nodiscard]] static const Step* NextStep(const Fix& fix, const std::string& current);
     /// The theme of a setting on a game's page (see gameThemes).
     [[nodiscard]] static int ThemeOf(const Settings::BasicSetting* setting);
     [[nodiscard]] int EntryOf(const Settings::BasicSetting* setting) const;
