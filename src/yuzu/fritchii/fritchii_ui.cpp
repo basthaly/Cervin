@@ -464,6 +464,10 @@ void SetPageSlot(QWidget* host, const QRect& rect, std::function<void()> closed)
     }
 }
 
+bool SlotOpen() {
+    return g_slot_host != nullptr && !g_page_slot.isEmpty();
+}
+
 bool PageInSlot() {
     for (QDialog* const page : SlotPages()) {
         if (page->isVisible()) {

@@ -53,6 +53,8 @@ bool ShowAsPage(QDialog* dialog, const char* rail_item = nullptr);
 void SetPageSlot(QWidget* host, const QRect& rect, std::function<void()> closed = {});
 /// A page shows in the Escape menu's slot.
 [[nodiscard]] bool PageInSlot();
+/// The Escape menu shows its slot (Multiplayer was chosen there and the menu is still open).
+[[nodiscard]] bool SlotOpen();
 /// The heading of a ShowAsPage page (owner 2026-11-29): `title` in place of the window title
 /// (empty: the window title again) and a grey line under it (empty: none).
 void SetPageHeading(QDialog* dialog, const QString& title, const QString& subtitle = {});

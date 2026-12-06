@@ -157,7 +157,9 @@ void MultiplayerState::OnNetworkStateChanged(const Network::RoomMember::State& s
 
         // Cervin: not over a running game (a reconnect brought the room up mid-race); the room
         // stays a click away (status bar, rail or the in-game strip's Multiplayer button).
-        if (!(FritchiiUi::Enabled() && system.IsPoweredOn())) {
+        // But when the player is on the multiplayer pages beside the Escape menu (they just made
+        // or joined it there), the room shows at once (owner 2026-12-06).
+        if (!(FritchiiUi::Enabled() && system.IsPoweredOn()) || FritchiiUi::SlotOpen()) {
             OnOpenNetworkRoom();
         }
         SetNotificationStatus(NotificationStatus::Connected);
