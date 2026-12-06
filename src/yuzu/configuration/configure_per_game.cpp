@@ -212,11 +212,13 @@ QWidget* MakeMkwBanner(QWidget* parent, const ConfigurationShared::ComboboxTrans
 
     const auto refresh = [title, text, apply, changes] {
         if (values.mkw_recommended.GetValue()) {
-            title->setText(ConfigurePerGame::tr("Recommended settings are on"));
+            // Written once into the game's settings (at its next start), never imposed again
+            // (owner 2026-12-06).
+            title->setText(ConfigurePerGame::tr("Recommended settings chosen"));
             text->setText(ConfigurePerGame::tr(
-                "Cervin applies them at each start of Mario Kart World, over the settings below. "
-                "Press OK to keep this choice."));
-            apply->setText(ConfigurePerGame::tr("Turn them off"));
+                "They are written into this game's settings at its next start. You can change "
+                "any of them afterwards. Press OK to keep this choice."));
+            apply->setText(ConfigurePerGame::tr("Cancel"));
         } else {
             title->setText(ConfigurePerGame::tr("Recommended settings for this game"));
             text->setText(

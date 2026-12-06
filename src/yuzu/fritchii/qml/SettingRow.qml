@@ -4,7 +4,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 // One setting: its name, what it does, what it costs, and its control on the right.
-// "Own to this game" shows when the game overrides it, with a way back to the global value.
+// In Settings (global values only), a chip says which games have a value of their own; on a
+// game's page, the global value shows under the name, with a button back to it.
 // "Details" opens what the setting does, what it changes in game and what each choice does
 // (owner 2026-12-06: "je regarde la VSync et je n'ai aucune idée de ce que cela change").
 Rectangle {
@@ -14,8 +15,11 @@ Rectangle {
     property string details: ""
     property string gain: ""
     property string cost: ""
-    property bool overridden: false
-    property bool showOverride: false
+    // Settings: the games with a value of their own, [{name, id}]; the chip opens their page.
+    property var overrideGames: []
+    // A game's page: the global value, shown struck through, and the "Global" button.
+    property string globalText: ""
+    property bool showBack: false
     // what, effect, reco, chips [{kind, text}], choices [{label, text, current}]: see
     // QuickSettingsBridge::AddGuide. Empty when there is nothing more to say.
     property var guide: null
@@ -26,6 +30,7 @@ Rectangle {
         && ((guide.what || "") !== "" || (guide.choices || []).length > 0))
     default property alias control: slot.data
     signal reset()
+    signal openGame(string id)
     // The page keeps which rows are open: its rows are rebuilt after each change.
     signal toggleDetails()
 
@@ -76,36 +81,82 @@ Rectangle {
                     font.weight: Font.DemiBold
                 }
                 Rectangle {
-                    visible: row.showOverride && row.overridden
+                    id: gamesChip
+                    visible: row.overrideGames.length > 0
                     radius: 6
-                    color: Theme.accentSoft
+                    color: chipArea.containsMouse ? "#2a2342" : Theme.accentSoft
                     border.color: Theme.accentLine
-                    implicitWidth: own.implicitWidth + 16
+                    implicitWidth: chipText.implicitWidth + 16
                     implicitHeight: 22
                     Text {
-                        id: own
+                        id: chipText
                         anchors.centerIn: parent
-                        text: qsTr("Own to this game")
+                        text: qsTr("Different in %n game(s)", "", row.overrideGames.length)
                         color: Theme.accentText
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
                     }
-                }
-                Rectangle {
-                    visible: row.showOverride && !row.overridden
-                    radius: 6
-                    color: "#1b1b20"
-                    implicitWidth: global.implicitWidth + 16
-                    implicitHeight: 22
-                    Text {
-                        id: global
-                        anchors.centerIn: parent
-                        text: qsTr("As global")
-                        color: Theme.textFaint
-                        font.pixelSize: 11
-                        font.weight: Font.Medium
+                    MouseArea {
+                        id: chipArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (row.overrideGames.length === 1) {
+                                row.openGame(row.overrideGames[0].id)
+                            } else {
+                                gamesPopup.open()
+                            }
+                        }
+                    }
+                    ToolTip.visible: chipArea.containsMouse
+                    ToolTip.delay: 300
+                    ToolTip.text: row.overrideGames.map((g) => g.name).join(", ")
+                    Popup {
+                        id: gamesPopup
+                        y: parent.height + 6
+                        padding: 6
+                        background: Rectangle { color: Theme.raised; radius: 10; border.color: Theme.lineStrong }
+                        contentItem: Column {
+                            spacing: 2
+                            Repeater {
+                                model: row.overrideGames
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    width: Math.max(220, gameName.implicitWidth + 24)
+                                    height: 32
+                                    radius: 7
+                                    color: gameArea.containsMouse ? Theme.accentSoft : "transparent"
+                                    Text {
+                                        id: gameName
+                                        x: 12
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: modelData.name
+                                        color: Theme.text
+                                        font.pixelSize: 13
+                                    }
+                                    MouseArea {
+                                        id: gameArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            gamesPopup.close()
+                                            row.openGame(modelData.id)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
+            }
+            Text {
+                visible: row.globalText !== ""
+                text: qsTr("Global: %1").arg("<s>" + row.globalText + "</s>")
+                textFormat: Text.StyledText
+                color: Theme.textFaint
+                font.pixelSize: 12
             }
             Text {
                 visible: text !== ""
@@ -191,27 +242,13 @@ Rectangle {
             implicitWidth: childrenRect.width
             implicitHeight: childrenRect.height
         }
-        Rectangle {
-            visible: row.showOverride && row.overridden
+        GhostButton {
+            visible: row.showBack
             enabled: !row.locked
             Layout.alignment: Qt.AlignVCenter
-            implicitWidth: 34
-            implicitHeight: 34
-            radius: 10
-            color: back.containsMouse ? "#25252c" : "transparent"
-            Icon {
-                anchors.centerIn: parent
-                d: Theme.icons.undo
-                color: Theme.textMuted
-                size: 16
-            }
-            MouseArea {
-                id: back
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: row.reset()
-            }
+            icon: "undo"
+            text: qsTr("Global")
+            onClicked: row.reset()
         }
     }
     Loader {

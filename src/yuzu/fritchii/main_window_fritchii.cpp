@@ -192,35 +192,21 @@ void MainWindow::SetUpFritchiiUi() {
                 {
                     QtConfig game_config(fmt::format("{:016X}", program_id),
                                          Config::ConfigType::PerGameConfig);
-                    // Cervin (owner 2026-12-04): Mario Kart World's recommended settings are
-                    // applied at every start, over its own settings, so a GPU mode the player
-                    // chose here never took effect. A change here to one of them turns the
-                    // recommended settings off; the others keep their recommended value (written
-                    // into the game's settings first), so nothing else moves.
+                    // Cervin (owner 2026-12-06: "il ne faut pas l'imposer"): Mario Kart World's
+                    // recommended settings are no longer applied at every start. A game that
+                    // still has them on gets them written into its own settings once, then
+                    // turned off: from there each one is an ordinary value the player can change.
                     auto& v = Settings::values;
-                    const bool mkw_preset = program_id == Settings::MarioKartWorldProgramId &&
-                                            v.mkw_recommended.GetValue();
-                    const auto snapshot = [&v] {
-                        return std::make_tuple(
-                            v.renderer_backend.GetValue(), v.resolution_setup.GetValue(),
-                            v.gpu_accuracy.GetValue(), v.use_asynchronous_shaders.GetValue(),
-                            v.astc_recompression.GetValue(), v.vram_usage_mode.GetValue(),
-                            v.use_reactive_flushing.GetValue(), v.vsync_mode.GetValue(),
-                            v.scaling_filter.GetValue(),
-                            v.anti_aliasing.GetValue(), v.gpu_clock.GetValue(),
-                            v.renderer_force_max_clock.GetValue(), v.cpu_accuracy.GetValue());
-                    };
-                    if (mkw_preset) {
+                    const bool migrate = program_id == Settings::MarioKartWorldProgramId &&
+                                         v.mkw_recommended.GetValue();
+                    if (migrate) {
                         Settings::SetMarioKartWorldRecommendedSettings(v, false);
+                        v.mkw_recommended.SetValue(false);
+                        v.mkw_recommended.SetGlobal(true);
+                        LOG_INFO(Frontend, "Mario Kart World: recommended settings written into "
+                                           "its own settings, no longer applied at each start");
                     }
-                    const auto before = snapshot();
-                    if (change()) {
-                        if (mkw_preset && v.mkw_recommended.GetValue() && snapshot() != before) {
-                            v.mkw_recommended.SetValue(false);
-                            v.mkw_recommended.SetGlobal(true);
-                            LOG_INFO(Frontend, "Mario Kart World: a recommended setting changed "
-                                               "by hand, recommended settings turned off");
-                        }
+                    if (change() || migrate) {
                         game_config.SaveAllValues();
                     }
                 }

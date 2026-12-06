@@ -6483,7 +6483,7 @@ Les valeurs actuelles sont respectivement de %1% et %2%.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location filename="../../src/yuzu/configuration/configure_per_game.cpp" line="+633"/>
+        <location filename="../../src/yuzu/configuration/configure_per_game.cpp" line="+635"/>
         <location line="+10"/>
         <location line="+228"/>
         <location line="+5"/>
@@ -6551,7 +6551,7 @@ Les valeurs actuelles sont respectivement de %1% et %2%.</translation>
         <translation>Certains paramètres ne sont disponibles que lorsqu&apos;un jeu n&apos;est pas en cours d&apos;exécution.</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/configuration/configure_per_game.cpp" line="-771"/>
+        <location filename="../../src/yuzu/configuration/configure_per_game.cpp" line="-773"/>
         <source>On</source>
         <translation>Oui</translation>
     </message>
@@ -6717,19 +6717,19 @@ Les valeurs actuelles sont respectivement de %1% et %2%.</translation>
         <translation>Voir les changements</translation>
     </message>
     <message>
-        <location line="+15"/>
-        <source>Recommended settings are on</source>
-        <translation>Les réglages recommandés sont activés</translation>
+        <location line="+17"/>
+        <source>Recommended settings chosen</source>
+        <translation>Réglages recommandés choisis</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Cervin applies them at each start of Mario Kart World, over the settings below. Press OK to keep this choice.</source>
-        <translation>Cervin les applique à chaque lancement de Mario Kart World, par-dessus les réglages ci-dessous. Appuie sur OK pour garder ce choix.</translation>
+        <source>They are written into this game&apos;s settings at its next start. You can change any of them afterwards. Press OK to keep this choice.</source>
+        <translation>Ils sont écrits dans les réglages de ce jeu à son prochain lancement. Tu pourras ensuite changer chacun d&apos;eux. Appuie sur OK pour garder ce choix.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Turn them off</source>
-        <translation>Les désactiver</translation>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -8909,12 +8909,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
 <context>
     <name>FritchiiUi::Home</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/home.cpp" line="+702"/>
+        <location filename="../../src/yuzu/fritchii/home.cpp" line="+709"/>
         <source>Library</source>
         <translation>Bibliothèque</translation>
     </message>
     <message>
-        <location line="-340"/>
+        <location line="-347"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
@@ -8934,26 +8934,26 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Menu</translation>
     </message>
     <message>
-        <location line="+251"/>
+        <location line="+258"/>
         <location line="+311"/>
-        <location line="+219"/>
+        <location line="+225"/>
         <source>Delete Shader Cache...</source>
         <translation>Supprimer le cache des shaders...</translation>
     </message>
     <message>
-        <location line="-573"/>
+        <location line="-579"/>
         <source>Saves</source>
         <translation>Sauvegardes</translation>
     </message>
     <message>
         <location line="+71"/>
         <location line="+276"/>
-        <location line="+219"/>
+        <location line="+225"/>
         <source>Play</source>
         <translation>Jouer</translation>
     </message>
     <message>
-        <location line="-575"/>
+        <location line="-581"/>
         <source>Search a game</source>
         <translation>Chercher un jeu</translation>
     </message>
@@ -9080,7 +9080,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Dernière partie %1</translation>
     </message>
     <message>
-        <location line="+132"/>
+        <location line="+138"/>
         <source>No favourites yet: right click a game in the detailed list to add it.</source>
         <translation>Pas encore de favoris : fais un clic droit sur un jeu dans la liste détaillée pour l&apos;ajouter.</translation>
     </message>
@@ -9205,8 +9205,8 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Sans limite (accéléré)</translation>
     </message>
     <message>
-        <location line="-344"/>
-        <location line="+367"/>
+        <location line="-350"/>
+        <location line="+373"/>
         <source>As in Settings</source>
         <translation>Comme les Paramètres</translation>
     </message>
@@ -9535,7 +9535,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
 <context>
     <name>FritchiiUi::QuickSettingsBridge</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/quick_settings_page.cpp" line="+233"/>
+        <location filename="../../src/yuzu/fritchii/quick_settings_page.cpp" line="+237"/>
         <source>Games</source>
         <translation>Jeux</translation>
     </message>
@@ -9901,12 +9901,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Raccourcis</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Global · all games</source>
-        <translation>Global · tous les jeux</translation>
-    </message>
-    <message>
-        <location line="+17"/>
+        <location line="+13"/>
         <source>Essentials</source>
         <translation>Essentiels</translation>
     </message>
@@ -9921,19 +9916,19 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Expert</translation>
     </message>
     <message>
-        <location line="+83"/>
-        <location line="+144"/>
+        <location line="+223"/>
+        <location line="+156"/>
         <source>On</source>
         <translation>Activé</translation>
     </message>
     <message>
-        <location line="-144"/>
-        <location line="+145"/>
+        <location line="-156"/>
+        <location line="+157"/>
         <source>Off</source>
         <translation>Désactivé</translation>
     </message>
     <message>
-        <location line="+235"/>
+        <location line="+229"/>
         <source>Recommended settings for Mario Kart World</source>
         <translation>Réglages recommandés pour Mario Kart World</translation>
     </message>
@@ -10525,7 +10520,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
 <context>
     <name>GameView</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+87"/>
+        <location filename="../../src/yuzu/fritchii/qml/GameView.qml" line="+91"/>
         <source>Home</source>
         <translation>Accueil</translation>
     </message>
@@ -10565,7 +10560,17 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Fichiers et outils</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+64"/>
+        <source>A game is running: close it to change this game&apos;s settings.</source>
+        <translation>Un jeu est en cours : ferme-le pour changer les réglages de ce jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You are setting %1 only. Everything it does not change follows your Settings.</source>
+        <translation>Tu règles seulement %1. Tout ce qu&apos;il ne change pas suit tes Paramètres.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>This game&apos;s options</source>
         <translation>Options de ce jeu</translation>
     </message>
@@ -10575,27 +10580,92 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Les mêmes options que dans Paramètres &gt; Jeux : un changement ici s&apos;y retrouve aussi.</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Picture</source>
-        <translation>Image</translation>
+        <location line="+8"/>
+        <source>Different from your Settings (%1)</source>
+        <translation>Différent de tes Paramètres (%1)</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>DLSS needs an NVIDIA RTX card. &quot;As in Settings&quot; follows your main settings.</source>
-        <translation>Le DLSS demande une carte NVIDIA RTX. « Comme les Paramètres » suit tes réglages principaux.</translation>
+        <location line="+27"/>
+        <source>This game follows all your Settings.</source>
+        <translation>Ce jeu suit tous tes Paramètres.</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Console</source>
-        <translation>Console</translation>
+        <location line="+7"/>
+        <source>Close the list</source>
+        <translation>Fermer la liste</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>TV: the best picture. Handheld: lighter for small cards.</source>
-        <translation>TV : la meilleure image. Portable : plus léger pour les petites cartes.</translation>
+        <location line="+0"/>
+        <source>Change a setting for this game</source>
+        <translation>Changer un réglage pour ce jeu</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+19"/>
+        <source>Search a setting: VSync, resolution, DLSS...</source>
+        <translation>Chercher un réglage : VSync, résolution, DLSS...</translation>
+    </message>
+    <message>
+        <location line="+70"/>
+        <source>The game starts with your Settings&apos; value: change it in the list above.</source>
+        <translation>Le jeu part de la valeur de tes Paramètres : change-la dans la liste au-dessus.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Duplicates (%1)</source>
+        <translation>Doublons (%1)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This game keeps its own value, the same as in your Settings: if you change your Settings later, it will not follow. Clean them up unless you want to freeze them.</source>
+        <translation>Ce jeu garde sa propre valeur, la même que dans tes Paramètres : si tu changes tes Paramètres plus tard, il ne suivra pas. Nettoie-les, sauf si tu veux les figer.</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Follow Settings</source>
+        <translation>Suivre les Paramètres</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Clean them all up</source>
+        <translation>Tout nettoyer</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Tested by Cervin. Keep the ones you want: untick the others.</source>
+        <translation>Testés par Cervin. Garde ceux que tu veux : décoche les autres.</translation>
+    </message>
+    <message>
+        <location line="+46"/>
+        <source>already set</source>
+        <translation>déjà réglé</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Untick all</source>
+        <translation>Tout décocher</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Apply (%1)</source>
+        <translation>Appliquer (%1)</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Your Settings</source>
+        <translation>Tes Paramètres</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Everything this game does not change follows your Settings, for every game.</source>
+        <translation>Tout ce que ce jeu ne change pas suit tes Paramètres, communs à tous les jeux.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Open Settings</source>
+        <translation>Ouvrir les Paramètres</translation>
+    </message>
+    <message>
+        <location line="-97"/>
         <source>Shaders</source>
         <translation>Shaders</translation>
     </message>
@@ -10610,47 +10680,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Supprimer le cache des shaders...</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>A game is running</source>
-        <translation>Un jeu est en cours</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Close the game to change them here.</source>
-        <translation>Ferme le jeu pour les changer ici.</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Recommended settings</source>
-        <translation>Réglages recommandés</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Cervin has settings made for this game: smoother races, especially online.</source>
-        <translation>Cervin a des réglages faits pour ce jeu : des courses plus fluides, surtout en ligne.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Recommended settings for this game...</source>
-        <translation>Réglages recommandés pour ce jeu...</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>All the game&apos;s settings</source>
-        <translation>Tous les réglages du jeu</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Graphics, audio, controls and more, for this game only. Everything else follows your Settings.</source>
-        <translation>Graphismes, son, manettes et plus, pour ce jeu seulement. Tout le reste suit tes Paramètres.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Open</source>
-        <translation>Ouvrir</translation>
-    </message>
-    <message>
-        <location line="+30"/>
+        <location line="+125"/>
         <source>No update, DLC or mod installed for this game.</source>
         <translation>Aucune mise à jour, aucun DLC ni mod installé pour ce jeu.</translation>
     </message>
@@ -11570,7 +11600,7 @@ ou clique pour parcourir</translation>
     </message>
     <message>
         <location line="+11"/>
-        <location filename="../../src/yuzu/main_window.cpp" line="+3575"/>
+        <location filename="../../src/yuzu/main_window.cpp" line="+3587"/>
         <source>&amp;Start</source>
         <translation>&amp;Démarrer</translation>
     </message>
@@ -11672,7 +11702,7 @@ ou clique pour parcourir</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../src/yuzu/main_window.cpp" line="-5418"/>
+        <location filename="../../src/yuzu/main_window.cpp" line="-5430"/>
         <location filename="../../src/qt_common/config/shared_translation.h" line="+30"/>
         <source>None</source>
         <translation>Aucun</translation>
@@ -11813,12 +11843,12 @@ Change à tout moment avec le bouton 60 FPS / 30 FPS en bas de la fenêtre.</tra
     </message>
     <message>
         <location line="+3"/>
-        <location line="+4988"/>
+        <location line="+5000"/>
         <source>60 FPS</source>
         <translation>60 FPS</translation>
     </message>
     <message>
-        <location line="-4987"/>
+        <location line="-4999"/>
         <source>30 FPS (lower-end PCs)</source>
         <translation>30 FPS (PC modestes)</translation>
     </message>
@@ -11899,7 +11929,7 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
     </message>
     <message>
         <location line="+115"/>
-        <location line="+4328"/>
+        <location line="+4340"/>
         <source>Ocarina of Time frame rate. Click to switch between 60 FPS and 30 FPS (lower-end PCs); it takes effect at once.</source>
         <translation>Fréquence d&apos;images d&apos;Ocarina of Time. Clique pour basculer entre 60 FPS et 30 FPS (PC modestes) ; l&apos;effet est immédiat.</translation>
     </message>
@@ -11924,7 +11954,7 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
         <translation>Mario Kart World : prendra effet au prochain lancement du jeu</translation>
     </message>
     <message>
-        <location line="-4275"/>
+        <location line="-4287"/>
         <source>&amp;Clear Recent Files</source>
         <translation>&amp;Effacer les fichiers récents</translation>
     </message>
@@ -11982,7 +12012,7 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
         <translation>Une erreur inconnue s&apos;est produite. Consulte le journal pour plus de détails.</translation>
     </message>
     <message>
-        <location line="+278"/>
+        <location line="+290"/>
         <location line="+3015"/>
         <source>(64-bit)</source>
         <translation>(64-bit)</translation>
@@ -12190,19 +12220,19 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
         <translation>Le dossier sélectionné ne contient pas de fichier « main ».</translation>
     </message>
     <message>
-        <location line="-1181"/>
+        <location line="-1193"/>
         <source>This is usually caused by outdated GPU drivers. Please see the log for more details.</source>
         <translation>C&apos;est généralement dû à des pilotes GPU obsolètes. Consulte le journal pour plus de détails.</translation>
     </message>
     <message>
         <location line="+53"/>
-        <location line="+2481"/>
+        <location line="+2493"/>
         <location line="+26"/>
         <source>NX Archive</source>
         <translation>Archive NX</translation>
     </message>
     <message>
-        <location line="-2506"/>
+        <location line="-2518"/>
         <source>Wait for the NX metadata edit to finish before starting a game.</source>
         <translation>Attends la fin de la modification des métadonnées NX avant de lancer un jeu.</translation>
     </message>
@@ -12227,7 +12257,7 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
         <translation>Aucun jeu ne peut être lancé pendant la préparation des shaders. Attends qu&apos;elle se termine ou annule-la.</translation>
     </message>
     <message>
-        <location line="+110"/>
+        <location line="+122"/>
         <source>Preparing game files...</source>
         <translation>Préparation des fichiers du jeu...</translation>
     </message>
@@ -12950,7 +12980,7 @@ Pour en créer, ferme le jeu, fais un clic droit dessus dans la liste des jeux e
         <translation>Vitesse : %1%</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+369"/>
+        <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+356"/>
         <location filename="../../src/yuzu/main_window.cpp" line="+3"/>
         <source>Game: %1 FPS</source>
         <translation>Jeu : %1 FPS</translation>
@@ -13358,7 +13388,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
         <translation>Null</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="-309"/>
+        <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="-295"/>
         <source>Delete Shader Cache</source>
         <translation>Supprimer le cache des shaders</translation>
     </message>
@@ -13388,7 +13418,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location line="+208"/>
+        <location line="+194"/>
         <source>the game</source>
         <translation>le jeu</translation>
     </message>
@@ -18207,6 +18237,11 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>J : un peu plus net que K, peut scintiller légèrement.</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>NVIDIA&apos;s choice: the model the driver picks by default.</source>
+        <translation>Le choix de NVIDIA : le modèle que le pilote choisit par défaut.</translation>
+    </message>
+    <message>
         <location line="+5"/>
         <source>Adds a made-up picture between two of the game&apos;s pictures.</source>
         <translation>Ajoute une image calculée entre deux images du jeu.</translation>
@@ -18323,12 +18358,12 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
     </message>
     <message>
         <location line="+1"/>
-        <location line="+115"/>
+        <location line="+142"/>
         <source>Recommended: Auto</source>
         <translation>Recommandé : Auto</translation>
     </message>
     <message>
-        <location line="-113"/>
+        <location line="-140"/>
         <source>Auto: safe shortcuts that keep games correct. Recommended.</source>
         <translation>Auto : des raccourcis sûrs qui gardent les jeux corrects. Recommandé.</translation>
     </message>
@@ -18444,13 +18479,13 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
     </message>
     <message>
         <location line="+1"/>
-        <location line="+82"/>
-        <location line="+83"/>
+        <location line="+114"/>
+        <location line="+115"/>
         <source>Recommended: On</source>
         <translation>Recommandé : activé</translation>
     </message>
     <message>
-        <location line="-163"/>
+        <location line="-227"/>
         <source>fewer stutters</source>
         <translation>moins de saccades</translation>
     </message>
@@ -18485,7 +18520,32 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>4 Go correspond à la Switch, 12 Go à la Switch 2. Plus que ce qu&apos;un jeu demande ne change rien ; c&apos;est pris sur la RAM de ton PC.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+2"/>
+        <source>4 GB: the Switch&apos;s own memory. Right for every Switch 1 game.</source>
+        <translation>4 Go : la mémoire de la Switch. Le bon choix pour tous les jeux Switch 1.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>6 GB: for some mods; can break games. Unsafe.</source>
+        <translation>6 Go : pour certains mods ; peut casser des jeux. Risqué.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>8 GB: for heavy mods and texture packs.</source>
+        <translation>8 Go : pour les gros mods et packs de textures.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>10 GB: can break games. Unsafe.</source>
+        <translation>10 Go : peut casser des jeux. Risqué.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>12 GB: the Switch 2&apos;s memory. Switch 2 games always use it.</source>
+        <translation>12 Go : la mémoire de la Switch 2. Les jeux Switch 2 l&apos;utilisent toujours.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Borderless: a window the size of the screen. Switching to another window is instant.</source>
         <translation>Sans bordure : une fenêtre de la taille de l&apos;écran. Passer à une autre fenêtre est instantané.</translation>
     </message>
@@ -18525,6 +18585,21 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>16x : les textures du sol restent nettes le plus loin ; ne coûte presque rien sur les cartes récentes.</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>2x: a little sharper at a distance.</source>
+        <translation>2x : un peu plus net au loin.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>4x: clearly sharper ground textures.</source>
+        <translation>4x : des textures de sol nettement plus fines.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>8x: nearly as sharp as 16x.</source>
+        <translation>8x : presque aussi net que 16x.</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>16:9: the console&apos;s shape. Recommended.</source>
         <translation>16:9 : le format de la console. Recommandé.</translation>
@@ -18533,6 +18608,21 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <location line="+1"/>
         <source>Stretch: fills the window; the picture is distorted.</source>
         <translation>Étirer : remplit la fenêtre ; l&apos;image est déformée.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>4:3: old TV shape, black bars on the sides.</source>
+        <translation>4:3 : format des vieilles TV, bandes noires sur les côtés.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>21:9: ultrawide; most games stretch or show glitches at the edges.</source>
+        <translation>21:9 : ultra-large ; la plupart des jeux s&apos;étirent ou ont des défauts sur les bords.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>16:10: for 16:10 monitors; slightly stretched in most games.</source>
+        <translation>16:10 : pour les écrans 16:10 ; légèrement étiré dans la plupart des jeux.</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -18560,6 +18650,66 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>FSR : l&apos;agrandissement d&apos;AMD avec renforcement de netteté, pour les grands écrans.</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>Auto: Cervin picks the best filter for your window and the game&apos;s size. Recommended.</source>
+        <translation>Auto : Cervin choisit le meilleur filtre selon ta fenêtre et la taille du jeu. Recommandé.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Area: the cleanest when the picture is bigger than your window (high resolution on a small screen).</source>
+        <translation>Area : le plus propre quand l&apos;image est plus grande que ta fenêtre (haute résolution sur un petit écran).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>FSR 1, softer: AMD&apos;s upscaling with less sharpening, fewer halos.</source>
+        <translation>FSR 1, plus doux : l&apos;agrandissement d&apos;AMD avec moins de netteté, moins de halos.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snapdragon GSR: a light sharp upscaling, cheaper than FSR.</source>
+        <translation>Snapdragon GSR : un agrandissement net et léger, moins coûteux que FSR.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>MMPX: pixel art enlarged with smoothed diagonals.</source>
+        <translation>MMPX : le pixel art agrandi avec des diagonales lissées.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gaussian: very soft, hides jagged edges.</source>
+        <translation>Gaussien : très doux, masque les escaliers.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lanczos: sharp, can ring around strong edges.</source>
+        <translation>Lanczos : net, peut faire des halos autour des contours marqués.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Zero-Tangent: a sharp cubic filter, between bicubic and Lanczos.</source>
+        <translation>Zero-Tangent : un filtre cubique net, entre bicubique et Lanczos.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B-Spline: the softest cubic filter, no halos.</source>
+        <translation>B-Spline : le filtre cubique le plus doux, sans halos.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Mitchell: a balanced cubic filter, slightly soft.</source>
+        <translation>Mitchell : un filtre cubique équilibré, un peu doux.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Spline-1: smooth with little blur.</source>
+        <translation>Spline-1 : lisse avec peu de flou.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snapdragon GSR EdgeDir: GSR that follows edge directions; sharper lines, a little heavier.</source>
+        <translation>Snapdragon GSR EdgeDir : GSR qui suit la direction des contours ; des lignes plus nettes, un peu plus lourd.</translation>
+    </message>
+    <message>
         <location line="+6"/>
         <source>Vulkan: the fastest and the best supported. Recommended.</source>
         <translation>Vulkan : le plus rapide et le mieux pris en charge. Recommandé.</translation>
@@ -18575,6 +18725,16 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Null : n&apos;affiche rien. Pour des tests.</translation>
     </message>
     <message>
+        <location line="+1"/>
+        <source>OpenGL with NVIDIA&apos;s assembly shaders: shaders build faster than plain OpenGL. NVIDIA only.</source>
+        <translation>OpenGL avec les shaders assembleur de NVIDIA : les shaders se préparent plus vite qu&apos;en OpenGL classique. NVIDIA seulement.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>OpenGL with SPIR-V shaders: experimental, AMD and Mesa drivers only.</source>
+        <translation>OpenGL avec des shaders SPIR-V : expérimental, pilotes AMD et Mesa seulement.</translation>
+    </message>
+    <message>
         <location line="+5"/>
         <source>How much of a compute shader&apos;s output Cervin tracks.</source>
         <translation>La part du résultat des shaders de calcul que Cervin suit.</translation>
@@ -18583,6 +18743,21 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <location line="+1"/>
         <source>Only matters for rare missing or flickering effects.</source>
         <translation>Ne compte que pour de rares effets manquants ou qui clignotent.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Auto: tracks what the shader really writes. Recommended.</source>
+        <translation>Auto : suit ce que le shader écrit vraiment. Recommandé.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Full binding: tracks the whole buffer; fixes rare missing effects, slower.</source>
+        <translation>Liaison complète : suit tout le tampon ; corrige de rares effets manquants, plus lent.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>64 KiB cap: tracks at most 64 KiB; lighter.</source>
+        <translation>Plafond 64 Kio : suit au plus 64 Kio ; plus léger.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -18621,12 +18796,47 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
     </message>
     <message>
         <location line="+1"/>
-        <location line="+10"/>
+        <location line="+24"/>
         <source>Only used when GPU unswizzle is on.</source>
         <translation>Utilisé seulement quand la réorganisation par le GPU est activée.</translation>
     </message>
     <message>
-        <location line="-6"/>
+        <location line="-22"/>
+        <location line="+12"/>
+        <location line="+12"/>
+        <source>The smallest: least video memory, slowest.</source>
+        <translation>Le plus petit : le moins de mémoire vidéo, le plus lent.</translation>
+    </message>
+    <message>
+        <location line="-23"/>
+        <location line="+12"/>
+        <location line="+12"/>
+        <source>Small.</source>
+        <translation>Petit.</translation>
+    </message>
+    <message>
+        <location line="-23"/>
+        <location line="+12"/>
+        <location line="+12"/>
+        <source>Normal: the default.</source>
+        <translation>Normal : la valeur par défaut.</translation>
+    </message>
+    <message>
+        <location line="-23"/>
+        <location line="+12"/>
+        <location line="+12"/>
+        <source>Bigger: faster, more video memory.</source>
+        <translation>Plus grand : plus rapide, plus de mémoire vidéo.</translation>
+    </message>
+    <message>
+        <location line="-23"/>
+        <location line="+12"/>
+        <location line="+12"/>
+        <source>The biggest: fastest, the most video memory.</source>
+        <translation>Le plus grand : le plus rapide, le plus de mémoire vidéo.</translation>
+    </message>
+    <message>
+        <location line="-19"/>
         <source>How much texture data is sent to the graphics card at once for reordering.</source>
         <translation>La quantité de textures envoyée d&apos;un coup à la carte graphique pour la réorganisation.</translation>
     </message>
@@ -18636,12 +18846,12 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Plus haut va plus vite mais prend plus de mémoire vidéo. Utilisé seulement quand la réorganisation par le GPU est activée.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+11"/>
         <source>How big each piece of reordering work is.</source>
         <translation>La taille de chaque morceau de travail de réorganisation.</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+12"/>
         <source>Runs the games&apos; compute shaders (Intel cards only need this off).</source>
         <translation>Exécute les shaders de calcul des jeux (seules les cartes Intel en ont besoin désactivé).</translation>
     </message>
@@ -18671,7 +18881,27 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Plus haut, c&apos;est moins de shaders à préparer et moins de saccades ; baisse-le si un jeu affiche des graphismes cassés.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+2"/>
+        <source>Disabled: no shortcut; the most shaders to build, the most compatible.</source>
+        <translation>Désactivé : aucun raccourci ; le plus de shaders à préparer, le plus compatible.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Level 1: the safest shortcuts.</source>
+        <translation>Niveau 1 : les raccourcis les plus sûrs.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Level 2: more shortcuts, fewer stutters.</source>
+        <translation>Niveau 2 : plus de raccourcis, moins de saccades.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Level 3: all of them; the fewest stutters, some drivers show broken graphics.</source>
+        <translation>Niveau 3 : tous ; le moins de saccades, certains pilotes affichent des graphismes cassés.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Another Vulkan shortcut that saves building shaders.</source>
         <translation>Un autre raccourci Vulkan qui évite de préparer des shaders.</translation>
     </message>
@@ -18696,7 +18926,22 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Recommandé : Automatique</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+2"/>
+        <source>Automatic: the card&apos;s own mesh shaders when it has them.</source>
+        <translation>Automatique : les mesh shaders de la carte quand elle en a.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Native: always the card&apos;s mesh shaders.</source>
+        <translation>Natif : toujours les mesh shaders de la carte.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Compute fallback: imitated with compute shaders; slower, for cards without them.</source>
+        <translation>Repli calcul : imités avec des shaders de calcul ; plus lent, pour les cartes qui n&apos;en ont pas.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>How many samples of each pixel get their own colour when a game uses multisampling.</source>
         <translation>Combien d&apos;échantillons de chaque pixel reçoivent leur propre couleur quand un jeu utilise le multi-échantillonnage.</translation>
     </message>
@@ -18781,7 +19026,17 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Sur un PC Windows, seul Dynarmic (traduction) fonctionne.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+2"/>
+        <source>Dynarmic: translates the console&apos;s code for your processor. The one for Windows PCs.</source>
+        <translation>Dynarmic : traduit le code de la console pour ton processeur. Celui des PC Windows.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>NCE: runs the code directly; ARM processors only.</source>
+        <translation>NCE : exécute le code directement ; processeurs ARM seulement.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Uses your PC&apos;s own memory protection for the console&apos;s memory.</source>
         <translation>Utilise la protection mémoire de ton PC pour la mémoire de la console.</translation>
     </message>
@@ -18995,6 +19250,226 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <location line="+1"/>
         <source>Nothing is installed without your OK.</source>
         <translation>Rien n&apos;est installé sans ton accord.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>A quarter of the console&apos;s size: blurry, only to test a very weak PC. Experimental.</source>
+        <translation>Un quart de la taille de la console : flou, seulement pour tester un PC très faible. Expérimental.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Half the console&apos;s size: much lighter, visibly blurry. Experimental.</source>
+        <translation>La moitié de la taille de la console : beaucoup plus léger, visiblement flou. Expérimental.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Three quarters: a little lighter, a little softer. Experimental.</source>
+        <translation>Trois quarts : un peu plus léger, un peu plus doux. Expérimental.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The console&apos;s own size (720p handheld, 1080p TV). Recommended for Mario Kart World.</source>
+        <translation>La taille de la console (720p en portable, 1080p en TV). Recommandé pour Mario Kart World.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A quarter bigger: slightly sharper, slightly heavier. Experimental.</source>
+        <translation>Un quart plus grand : un peu plus net, un peu plus lourd. Expérimental.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>One and a half times: sharper on a 1440p screen. Experimental.</source>
+        <translation>Une fois et demie : plus net sur un écran 1440p. Expérimental.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Twice the size (1440p handheld, 4K TV): sharp, needs a strong card.</source>
+        <translation>Deux fois plus grand (1440p en portable, 4K en TV) : net, demande une bonne carte.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Three times: for a 4K screen and a powerful card.</source>
+        <translation>Trois fois : pour un écran 4K et une carte puissante.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Four times: very heavy, mostly for screenshots.</source>
+        <translation>Quatre fois : très lourd, surtout pour des captures.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Five times: very heavy, for screenshots.</source>
+        <translation>Cinq fois : très lourd, pour des captures.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Six times: extreme, for screenshots.</source>
+        <translation>Six fois : extrême, pour des captures.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Seven times: extreme, for screenshots.</source>
+        <translation>Sept fois : extrême, pour des captures.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Eight times: extreme, for screenshots on the strongest cards.</source>
+        <translation>Huit fois : extrême, pour des captures sur les cartes les plus puissantes.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Your screen&apos;s refresh rate: as many FPS as your screen shows.</source>
+        <translation>La fréquence de ton écran : autant de FPS que ton écran en affiche.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Up to 90 FPS.</source>
+        <translation>Jusqu&apos;à 90 FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Up to 120 FPS.</source>
+        <translation>Jusqu&apos;à 120 FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Up to 144 FPS.</source>
+        <translation>Jusqu&apos;à 144 FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Up to 165 FPS.</source>
+        <translation>Jusqu&apos;à 165 FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No cap: as fast as your PC can. With VSync off the game can crash.</source>
+        <translation>Sans limite : aussi vite que ton PC le permet. Avec la VSync désactivée, le jeu peut planter.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The game&apos;s own upscaler and sharpening, as on the console.</source>
+        <translation>L&apos;agrandissement et la netteté du jeu, comme sur la console.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The game&apos;s upscaler without its sharpening: softer, fewer halos around edges.</source>
+        <translation>L&apos;agrandissement du jeu sans sa netteté : plus doux, moins de halos autour des contours.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>AMD FSR 3.1: rebuilds a sharp picture from a smaller one, on every card. More FPS.</source>
+        <translation>AMD FSR 3.1 : reconstruit une image nette depuis une plus petite, sur toutes les cartes. Plus de FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>AMD FSR 4: sharper than 3.1, for recent AMD Radeon cards (RX 9000).</source>
+        <translation>AMD FSR 4 : plus net que la 3.1, pour les cartes AMD Radeon récentes (RX 9000).</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Auto: Cervin matches the textures to the upscaler.</source>
+        <translation>Auto : Cervin règle les textures selon l&apos;agrandissement.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sharper: crisper textures; surfaces can shimmer when you move.</source>
+        <translation>Plus net : des textures plus fines ; les surfaces peuvent scintiller en bougeant.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Custom: your own value, set in the next setting.</source>
+        <translation>Personnalisé : ta propre valeur, réglée dans le réglage suivant.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Automatic: the game&apos;s own upscaler on an RTX card, the fast one otherwise.</source>
+        <translation>Automatique : l&apos;agrandissement du jeu sur une carte RTX, le rapide sinon.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Bilinear: fast and a little soft. Videos never slow down.</source>
+        <translation>Bilinéaire : rapide et un peu doux. Les vidéos ne ralentissent jamais.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The game&apos;s own upscaler: the best look, slow without an RTX card.</source>
+        <translation>L&apos;agrandissement du jeu : le plus beau, lent sans carte RTX.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Off: the game checks every hidden object, as on the console.</source>
+        <translation>Désactivé : le jeu vérifie chaque objet caché, comme sur la console.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Standard: skips the slowest checks. Safe.</source>
+        <translation>Standard : saute les vérifications les plus lentes. Sans risque.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Full: skips more of them; more FPS on AMD cards.</source>
+        <translation>Complet : en saute davantage ; plus de FPS sur les cartes AMD.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Default: follows the GPU mode.</source>
+        <translation>Par défaut : suit le mode GPU.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Unsafe: faster memory copies; some games show broken graphics.</source>
+        <translation>Non sûr : des copies mémoire plus rapides ; certains jeux affichent des graphismes cassés.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Safe: exact copies, a little slower. Fixes some games.</source>
+        <translation>Sûr : des copies exactes, un peu plus lent. Corrige certains jeux.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Default: what most games need.</source>
+        <translation>Par défaut : ce dont la plupart des jeux ont besoin.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Immediate: never waits; the fastest, can flicker or glitch.</source>
+        <translation>Immédiat : n&apos;attend jamais ; le plus rapide, peut clignoter ou bugger.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Balanced: waits when it matters. Fixes some flicker for little cost.</source>
+        <translation>Équilibré : attend quand c&apos;est utile. Corrige des clignotements pour peu de perte.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Accurate: always waits like the console; the slowest, the most correct.</source>
+        <translation>Précis : attend toujours comme la console ; le plus lent, le plus correct.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Auto: follows the game&apos;s frame rate.</source>
+        <translation>Auto : suit les FPS du jeu.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>30 FPS: spaces pictures for 30 FPS games.</source>
+        <translation>30 FPS : espace les images pour les jeux à 30 FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>60 FPS: spaces pictures for 60 FPS games.</source>
+        <translation>60 FPS : espace les images pour les jeux à 60 FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>90 FPS: for games unlocked to 90 FPS.</source>
+        <translation>90 FPS : pour les jeux débloqués à 90 FPS.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>120 FPS: for games unlocked to 120 FPS.</source>
+        <translation>120 FPS : pour les jeux débloqués à 120 FPS.</translation>
     </message>
 </context>
 <context>
@@ -19719,18 +20194,21 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
 </context>
 <context>
     <name>SettingRow</name>
-    <message>
-        <location filename="../../src/yuzu/fritchii/qml/SettingRow.qml" line="+88"/>
-        <source>Own to this game</source>
-        <translation>Propre à ce jeu</translation>
+    <message numerus="yes">
+        <location filename="../../src/yuzu/fritchii/qml/SettingRow.qml" line="+94"/>
+        <source>Different in %n game(s)</source>
+        <translation>
+            <numerusform>Différent dans %n jeu</numerusform>
+            <numerusform>Différent dans %n jeux</numerusform>
+        </translation>
     </message>
     <message>
-        <location line="+15"/>
-        <source>As global</source>
-        <translation>Comme Global</translation>
+        <location line="+62"/>
+        <source>Global: %1</source>
+        <translation>Global : %1</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+22"/>
         <source>Hide details</source>
         <translation>Masquer les détails</translation>
     </message>
@@ -19740,7 +20218,12 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Détails</translation>
     </message>
     <message>
-        <location line="+113"/>
+        <location line="+72"/>
+        <source>Global</source>
+        <translation>Global</translation>
+    </message>
+    <message>
+        <location line="+27"/>
         <source>What it does</source>
         <translation>Ce que ça fait</translation>
     </message>
@@ -19789,21 +20272,11 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
     </message>
     <message>
         <location line="+1"/>
-        <source>For every game. Each game can change what it wants on its page. Changes apply right away.</source>
-        <translation>Pour tous les jeux. Chaque jeu peut changer ce qu&apos;il veut sur sa fiche. Les changements s&apos;appliquent tout de suite.</translation>
+        <source>For every game. A game can have values of its own: they are set on its page. Changes apply right away.</source>
+        <translation>Pour tous les jeux. Un jeu peut avoir ses propres valeurs : elles se règlent sur sa fiche. Les changements s&apos;appliquent tout de suite.</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Only for %1. Everything else follows the global settings.</source>
-        <translation>Seulement pour %1. Le reste suit les réglages globaux.</translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Settings for</source>
-        <translation>Paramètres pour</translation>
-    </message>
-    <message>
-        <location line="+21"/>
+        <location line="+15"/>
         <source>Players</source>
         <translation>Joueurs</translation>
     </message>
@@ -19888,65 +20361,7 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Par défaut</translation>
     </message>
     <message>
-        <location line="+124"/>
-        <source>Tested by Cervin. Keep the ones you want: untick the others.</source>
-        <translation>Testés par Cervin. Garde ceux que tu veux : décoche les autres.</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Hide</source>
-        <translation>Masquer</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+0"/>
-        <source>See the %n setting(s)</source>
-        <translation>
-            <numerusform>Voir le réglage</numerusform>
-            <numerusform>Voir les %n réglages</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Setting</source>
-        <translation>Réglage</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Yours</source>
-        <translation>Le tien</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Recommended</source>
-        <translation>Recommandé</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Why</source>
-        <translation>Pourquoi</translation>
-    </message>
-    <message>
-        <location line="+35"/>
-        <source>already set</source>
-        <translation>déjà réglé</translation>
-    </message>
-    <message>
-        <location line="+17"/>
-        <source>Unticked settings stay as they are.</source>
-        <translation>Les réglages non cochés restent comme ils sont.</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Untick all</source>
-        <translation>Tout décocher</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Apply the selection (%1)</source>
-        <translation>Appliquer la sélection (%1)</translation>
-    </message>
-    <message>
-        <location line="+15"/>
+        <location line="+89"/>
         <source>Quality</source>
         <translation>Qualité</translation>
     </message>
@@ -19986,12 +20401,7 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
         <translation>Tes propres réglages, ci-dessous.</translation>
     </message>
     <message>
-        <location line="+132"/>
-        <source>This game has no options of its own: its settings are in the other pages.</source>
-        <translation>Ce jeu n&apos;a pas d&apos;options à lui : ses réglages sont dans les autres pages.</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+130"/>
         <source>No setting matches.</source>
         <translation>Aucun réglage ne correspond.</translation>
     </message>

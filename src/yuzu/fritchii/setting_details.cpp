@@ -59,6 +59,7 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
             {"4", QCoreApplication::translate("SettingDetails", "M: made for small bases (FPS, Max FPS).")},
             {"3", QCoreApplication::translate("SettingDetails", "L: for 4K from a very small base.")},
             {"1", QCoreApplication::translate("SettingDetails", "J: a bit sharper than K, can shimmer slightly.")},
+            {"0", QCoreApplication::translate("SettingDetails", "NVIDIA's choice: the model the driver picks by default.")},
         };
         return true;
     }
@@ -180,6 +181,13 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
     if (key == "memory_layout_mode") {
         details.what = QCoreApplication::translate("SettingDetails", "How much memory the emulated console has.");
         details.effect = QCoreApplication::translate("SettingDetails", "4 GB is the Switch, 12 GB the Switch 2. More than a game needs changes nothing; it is taken from your PC's RAM.");
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "4 GB: the Switch's own memory. Right for every Switch 1 game.")},
+            {"1", QCoreApplication::translate("SettingDetails", "6 GB: for some mods; can break games. Unsafe.")},
+            {"2", QCoreApplication::translate("SettingDetails", "8 GB: for heavy mods and texture packs.")},
+            {"3", QCoreApplication::translate("SettingDetails", "10 GB: can break games. Unsafe.")},
+            {"4", QCoreApplication::translate("SettingDetails", "12 GB: the Switch 2's memory. Switch 2 games always use it.")},
+        };
         return true;
     }
     if (key == "fullscreen_mode") {
@@ -202,6 +210,9 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
             {"0", QCoreApplication::translate("SettingDetails", "Automatic: Cervin picks from your resolution.")},
             {"1", QCoreApplication::translate("SettingDetails", "Default: as the game asks.")},
             {"5", QCoreApplication::translate("SettingDetails", "16x: ground textures stay sharp the furthest away; costs very little on recent cards.")},
+            {"2", QCoreApplication::translate("SettingDetails", "2x: a little sharper at a distance.")},
+            {"3", QCoreApplication::translate("SettingDetails", "4x: clearly sharper ground textures.")},
+            {"4", QCoreApplication::translate("SettingDetails", "8x: nearly as sharp as 16x.")},
         };
         return true;
     }
@@ -209,6 +220,9 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
         details.choices = {
             {"0", QCoreApplication::translate("SettingDetails", "16:9: the console's shape. Recommended.")},
             {"4", QCoreApplication::translate("SettingDetails", "Stretch: fills the window; the picture is distorted.")},
+            {"1", QCoreApplication::translate("SettingDetails", "4:3: old TV shape, black bars on the sides.")},
+            {"2", QCoreApplication::translate("SettingDetails", "21:9: ultrawide; most games stretch or show glitches at the edges.")},
+            {"3", QCoreApplication::translate("SettingDetails", "16:10: for 16:10 monitors; slightly stretched in most games.")},
         };
         return true;
     }
@@ -219,6 +233,18 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
             {"2", QCoreApplication::translate("SettingDetails", "Bicubic: a little sharper than bilinear.")},
             {"5", QCoreApplication::translate("SettingDetails", "ScaleForce: smooth edges and natural shapes, light. Recommended for Mario Kart World.")},
             {"6", QCoreApplication::translate("SettingDetails", "FSR: AMD's upscaling with sharpening, for big screens.")},
+            {"16", QCoreApplication::translate("SettingDetails", "Auto: Cervin picks the best filter for your window and the game's size. Recommended.")},
+            {"7", QCoreApplication::translate("SettingDetails", "Area: the cleanest when the picture is bigger than your window (high resolution on a small screen).")},
+            {"15", QCoreApplication::translate("SettingDetails", "FSR 1, softer: AMD's upscaling with less sharpening, fewer halos.")},
+            {"13", QCoreApplication::translate("SettingDetails", "Snapdragon GSR: a light sharp upscaling, cheaper than FSR.")},
+            {"12", QCoreApplication::translate("SettingDetails", "MMPX: pixel art enlarged with smoothed diagonals.")},
+            {"3", QCoreApplication::translate("SettingDetails", "Gaussian: very soft, hides jagged edges.")},
+            {"4", QCoreApplication::translate("SettingDetails", "Lanczos: sharp, can ring around strong edges.")},
+            {"8", QCoreApplication::translate("SettingDetails", "Zero-Tangent: a sharp cubic filter, between bicubic and Lanczos.")},
+            {"9", QCoreApplication::translate("SettingDetails", "B-Spline: the softest cubic filter, no halos.")},
+            {"10", QCoreApplication::translate("SettingDetails", "Mitchell: a balanced cubic filter, slightly soft.")},
+            {"11", QCoreApplication::translate("SettingDetails", "Spline-1: smooth with little blur.")},
+            {"14", QCoreApplication::translate("SettingDetails", "Snapdragon GSR EdgeDir: GSR that follows edge directions; sharper lines, a little heavier.")},
         };
         return true;
     }
@@ -227,6 +253,8 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
             {"1", QCoreApplication::translate("SettingDetails", "Vulkan: the fastest and the best supported. Recommended.")},
             {"0", QCoreApplication::translate("SettingDetails", "OpenGL: for old cards without Vulkan; slower, with more stutters.")},
             {"2", QCoreApplication::translate("SettingDetails", "Null: draws nothing. For testing.")},
+            {"3", QCoreApplication::translate("SettingDetails", "OpenGL with NVIDIA's assembly shaders: shaders build faster than plain OpenGL. NVIDIA only.")},
+            {"4", QCoreApplication::translate("SettingDetails", "OpenGL with SPIR-V shaders: experimental, AMD and Mesa drivers only.")},
         };
         return true;
     }
@@ -234,6 +262,11 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
         details.what = QCoreApplication::translate("SettingDetails", "How much of a compute shader's output Cervin tracks.");
         details.effect = QCoreApplication::translate("SettingDetails", "Only matters for rare missing or flickering effects.");
         details.reco = QCoreApplication::translate("SettingDetails", "Recommended: Auto");
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Auto: tracks what the shader really writes. Recommended.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Full binding: tracks the whole buffer; fixes rare missing effects, slower.")},
+            {"2", QCoreApplication::translate("SettingDetails", "64 KiB cap: tracks at most 64 KiB; lighter.")},
+        };
         return true;
     }
     if (key == "skip_cpu_inner_invalidation") {
@@ -255,16 +288,37 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
     if (key == "gpu_unswizzle_texture_size") {
         details.what = QCoreApplication::translate("SettingDetails", "From what texture size the graphics card does the reordering.");
         details.effect = QCoreApplication::translate("SettingDetails", "Only used when GPU unswizzle is on.");
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "The smallest: least video memory, slowest.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Small.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Normal: the default.")},
+            {"3", QCoreApplication::translate("SettingDetails", "Bigger: faster, more video memory.")},
+            {"4", QCoreApplication::translate("SettingDetails", "The biggest: fastest, the most video memory.")},
+        };
         return true;
     }
     if (key == "gpu_unswizzle_stream_size") {
         details.what = QCoreApplication::translate("SettingDetails", "How much texture data is sent to the graphics card at once for reordering.");
         details.effect = QCoreApplication::translate("SettingDetails", "Higher is faster but uses more video memory. Only used when GPU unswizzle is on.");
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "The smallest: least video memory, slowest.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Small.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Normal: the default.")},
+            {"3", QCoreApplication::translate("SettingDetails", "Bigger: faster, more video memory.")},
+            {"4", QCoreApplication::translate("SettingDetails", "The biggest: fastest, the most video memory.")},
+        };
         return true;
     }
     if (key == "gpu_unswizzle_chunk_size") {
         details.what = QCoreApplication::translate("SettingDetails", "How big each piece of reordering work is.");
         details.effect = QCoreApplication::translate("SettingDetails", "Only used when GPU unswizzle is on.");
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "The smallest: least video memory, slowest.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Small.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Normal: the default.")},
+            {"3", QCoreApplication::translate("SettingDetails", "Bigger: faster, more video memory.")},
+            {"4", QCoreApplication::translate("SettingDetails", "The biggest: fastest, the most video memory.")},
+        };
         return true;
     }
     if (key == "enable_compute_pipelines") {
@@ -280,6 +334,12 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
     if (key == "dyna_state") {
         details.what = QCoreApplication::translate("SettingDetails", "How many Vulkan shortcuts Cervin uses to change drawing states without new shaders.");
         details.effect = QCoreApplication::translate("SettingDetails", "Higher means fewer shaders to build and fewer stutters; lower it if a game shows broken graphics.");
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Disabled: no shortcut; the most shaders to build, the most compatible.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Level 1: the safest shortcuts.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Level 2: more shortcuts, fewer stutters.")},
+            {"3", QCoreApplication::translate("SettingDetails", "Level 3: all of them; the fewest stutters, some drivers show broken graphics.")},
+        };
         return true;
     }
     if (key == "vertex_input_dynamic_state") {
@@ -291,6 +351,11 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
         details.what = QCoreApplication::translate("SettingDetails", "How Cervin runs the games' mesh shaders.");
         details.effect = QCoreApplication::translate("SettingDetails", "Automatic uses the card's own support when it has it.");
         details.reco = QCoreApplication::translate("SettingDetails", "Recommended: Automatic");
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Automatic: the card's own mesh shaders when it has them.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Native: always the card's mesh shaders.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Compute fallback: imitated with compute shaders; slower, for cards without them.")},
+        };
         return true;
     }
     if (key == "sample_shading_fraction") {
@@ -333,6 +398,10 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
     if (key == "cpu_backend") {
         details.what = QCoreApplication::translate("SettingDetails", "How the console's processor code runs on your PC.");
         details.effect = QCoreApplication::translate("SettingDetails", "On a Windows PC, only Dynarmic (translation) works.");
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Dynarmic: translates the console's code for your processor. The one for Windows PCs.")},
+            {"1", QCoreApplication::translate("SettingDetails", "NCE: runs the code directly; ARM processors only.")},
+        };
         return true;
     }
     if (key == "cpuopt_unsafe_host_mmu") {
@@ -438,6 +507,95 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
     if (key == "check_for_updates") {
         details.what = QCoreApplication::translate("SettingDetails", "Looks for a new Cervin version when it starts.");
         details.effect = QCoreApplication::translate("SettingDetails", "Nothing is installed without your OK.");
+        return true;
+    }
+    if (key == "resolution_setup") {
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "A quarter of the console's size: blurry, only to test a very weak PC. Experimental.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Half the console's size: much lighter, visibly blurry. Experimental.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Three quarters: a little lighter, a little softer. Experimental.")},
+            {"3", QCoreApplication::translate("SettingDetails", "The console's own size (720p handheld, 1080p TV). Recommended for Mario Kart World.")},
+            {"4", QCoreApplication::translate("SettingDetails", "A quarter bigger: slightly sharper, slightly heavier. Experimental.")},
+            {"5", QCoreApplication::translate("SettingDetails", "One and a half times: sharper on a 1440p screen. Experimental.")},
+            {"6", QCoreApplication::translate("SettingDetails", "Twice the size (1440p handheld, 4K TV): sharp, needs a strong card.")},
+            {"7", QCoreApplication::translate("SettingDetails", "Three times: for a 4K screen and a powerful card.")},
+            {"8", QCoreApplication::translate("SettingDetails", "Four times: very heavy, mostly for screenshots.")},
+            {"9", QCoreApplication::translate("SettingDetails", "Five times: very heavy, for screenshots.")},
+            {"10", QCoreApplication::translate("SettingDetails", "Six times: extreme, for screenshots.")},
+            {"11", QCoreApplication::translate("SettingDetails", "Seven times: extreme, for screenshots.")},
+            {"12", QCoreApplication::translate("SettingDetails", "Eight times: extreme, for screenshots on the strongest cards.")},
+        };
+        return true;
+    }
+    if (key == "oot_high_refresh_cap") {
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Your screen's refresh rate: as many FPS as your screen shows.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Up to 90 FPS.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Up to 120 FPS.")},
+            {"3", QCoreApplication::translate("SettingDetails", "Up to 144 FPS.")},
+            {"4", QCoreApplication::translate("SettingDetails", "Up to 165 FPS.")},
+            {"5", QCoreApplication::translate("SettingDetails", "No cap: as fast as your PC can. With VSync off the game can crash.")},
+        };
+        return true;
+    }
+    if (key == "oot_anti_aliasing") {
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "The game's own upscaler and sharpening, as on the console.")},
+            {"1", QCoreApplication::translate("SettingDetails", "The game's upscaler without its sharpening: softer, fewer halos around edges.")},
+            {"2", QCoreApplication::translate("SettingDetails", "AMD FSR 3.1: rebuilds a sharp picture from a smaller one, on every card. More FPS.")},
+            {"3", QCoreApplication::translate("SettingDetails", "AMD FSR 4: sharper than 3.1, for recent AMD Radeon cards (RX 9000).")},
+        };
+        return true;
+    }
+    if (key == "oot_texture_sharpness") {
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Auto: Cervin matches the textures to the upscaler.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Sharper: crisper textures; surfaces can shimmer when you move.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Custom: your own value, set in the next setting.")},
+        };
+        return true;
+    }
+    if (key == "oot_movie_upscale") {
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Automatic: the game's own upscaler on an RTX card, the fast one otherwise.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Bilinear: fast and a little soft. Videos never slow down.")},
+            {"2", QCoreApplication::translate("SettingDetails", "The game's own upscaler: the best look, slow without an RTX card.")},
+        };
+        return true;
+    }
+    if (key == "occlusion_speedup") {
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Off: the game checks every hidden object, as on the console.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Standard: skips the slowest checks. Safe.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Full: skips more of them; more FPS on AMD cards.")},
+        };
+        return true;
+    }
+    if (key == "dma_accuracy") {
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Default: follows the GPU mode.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Unsafe: faster memory copies; some games show broken graphics.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Safe: exact copies, a little slower. Fixes some games.")},
+        };
+        return true;
+    }
+    if (key == "gpu_fence_behavior") {
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Default: what most games need.")},
+            {"1", QCoreApplication::translate("SettingDetails", "Immediate: never waits; the fastest, can flicker or glitch.")},
+            {"2", QCoreApplication::translate("SettingDetails", "Balanced: waits when it matters. Fixes some flicker for little cost.")},
+            {"3", QCoreApplication::translate("SettingDetails", "Accurate: always waits like the console; the slowest, the most correct.")},
+        };
+        return true;
+    }
+    if (key == "frame_pacing_mode") {
+        details.choices = {
+            {"0", QCoreApplication::translate("SettingDetails", "Auto: follows the game's frame rate.")},
+            {"1", QCoreApplication::translate("SettingDetails", "30 FPS: spaces pictures for 30 FPS games.")},
+            {"2", QCoreApplication::translate("SettingDetails", "60 FPS: spaces pictures for 60 FPS games.")},
+            {"3", QCoreApplication::translate("SettingDetails", "90 FPS: for games unlocked to 90 FPS.")},
+            {"4", QCoreApplication::translate("SettingDetails", "120 FPS: for games unlocked to 120 FPS.")},
+        };
         return true;
     }
     return false;

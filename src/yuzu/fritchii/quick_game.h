@@ -41,12 +41,18 @@ class QuickGameBridge : public QObject {
     Q_PROPERTY(QVariantList actions READ Actions NOTIFY changed)
     /// The game's own options (Settings > Games), as Settings' rows.
     Q_PROPERTY(QVariantList options READ Options NOTIFY changed)
+    /// "This game's settings" (owner 2026-12-06): Settings' bridge (QuickSettingsBridge), with
+    /// gameOverrides, gameDuplicates, gameCandidates and the recommended settings of this game.
+    Q_PROPERTY(QObject* gameSettings READ GameSettings NOTIFY changed)
 
 public:
     /// Where the game's own options come from (Settings in Qt Quick): read them, change one.
     struct OptionSource {
         std::function<QVariantList(u64 program_id)> read;
         std::function<void(u64 program_id, int row, const QVariant& value)> write;
+        /// Tells Settings which game's page is open.
+        std::function<void(u64 program_id)> page_game;
+        QObject* settings = nullptr;
     };
     void SetOptionSource(OptionSource source);
     QuickGameBridge(QObject* parent, QMainWindow* window, HomeHooks hooks,
@@ -68,6 +74,7 @@ public:
     [[nodiscard]] QStringList Addons() const { return addons; }
     [[nodiscard]] QVariantList Actions() const { return actions; }
     [[nodiscard]] QVariantList Options() const { return options; }
+    [[nodiscard]] QObject* GameSettings() const { return option_source.settings; }
 
     Q_INVOKABLE void goBack();
     Q_INVOKABLE void play();

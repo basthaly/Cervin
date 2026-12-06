@@ -5,16 +5,32 @@ import QtQuick.Controls.Basic
 // The control of one setting row (as QuickSettingsBridge builds them: kind, options, current,
 // min, max, percent): a toggle, a segmented choice, a list, a slider or a number. Used by
 // Settings and by a game's page (its own options). `picked` gives the new value.
-Loader {
+// What the current choice does shows right under it, and each choice's text in the list
+// (owner 2026-12-06: the details were far from what you change).
+Column {
     id: control
     property var entry: ({})
     signal picked(var value)
+    spacing: 6
 
-    sourceComponent: entry.kind === "bool" ? toggleControl
+    Loader {
+        id: loader
+        x: control.width - width
+        sourceComponent: entry.kind === "bool" ? toggleControl
                    : entry.kind === "enum"
                      ? (entry.options.length <= 3 && entry.options.join("").length < 34 ? segControl : comboControl)
                    : entry.kind === "range" ? rangeControl
                    : numberControl
+    }
+    Text {
+        visible: text !== ""
+        width: Math.max(loader.width, 300)
+        text: control.entry.currentText || ""
+        color: Theme.textMuted
+        font.pixelSize: 12
+        wrapMode: Text.WordWrap
+        lineHeight: 1.15
+    }
 
     Component {
         id: toggleControl
@@ -36,6 +52,7 @@ Loader {
         Combo {
             implicitWidth: 300
             model: control.entry.options
+            descriptions: control.entry.choiceTexts || []
             currentIndex: control.entry.current
             onActivated: (index) => control.picked(index)
         }

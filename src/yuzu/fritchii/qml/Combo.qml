@@ -2,9 +2,12 @@
 import QtQuick
 import QtQuick.Controls.Basic
 
-// A drop-down list in the Cervin look.
+// A drop-down list in the Cervin look. `descriptions` (optional, in the list's order): a line
+// under each choice saying what it does (owner 2026-12-06).
 ComboBox {
     id: combo
+    property var descriptions: []
+    readonly property bool described: descriptions.length > 0
     implicitWidth: 250
     implicitHeight: 40
     font.pixelSize: 14
@@ -37,14 +40,32 @@ ComboBox {
         id: item
         required property int index
         required property string modelData
-        width: combo.width - 8
-        height: 38
-        contentItem: Text {
-            text: item.modelData
-            color: item.index === combo.currentIndex ? Theme.accentText : Theme.text
-            font.pixelSize: 14
-            verticalAlignment: Text.AlignVCenter
+        readonly property string about: combo.described ? (combo.descriptions[item.index] || "") : ""
+        width: combo.popup.width - 8
+        height: item.about !== "" ? itemColumn.implicitHeight + 16 : 38
+        contentItem: Column {
+            id: itemColumn
             leftPadding: 10
+            rightPadding: 10
+            spacing: 2
+            Text {
+                width: itemColumn.width - 20
+                height: item.about !== "" ? implicitHeight : 22
+                text: item.modelData
+                color: item.index === combo.currentIndex ? Theme.accentText : Theme.text
+                font.pixelSize: 14
+                font.weight: item.about !== "" ? Font.DemiBold : Font.Normal
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
+            Text {
+                visible: item.about !== ""
+                width: itemColumn.width - 20
+                text: item.about
+                color: Theme.textMuted
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+            }
         }
         background: Rectangle {
             radius: 8
@@ -53,13 +74,16 @@ ComboBox {
     }
     popup: Popup {
         y: combo.height + 6
-        width: combo.width
+        x: combo.described ? combo.width - width : 0
+        width: combo.described ? Math.max(combo.width, 460) : combo.width
         padding: 4
-        implicitHeight: contentItem.implicitHeight + 8
+        implicitHeight: Math.min(contentItem.implicitHeight + 8, combo.described ? 560 : 100000)
         contentItem: ListView {
             clip: true
             implicitHeight: contentHeight
             model: combo.popup.visible ? combo.delegateModel : null
+            currentIndex: combo.highlightedIndex
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
         }
         background: Rectangle {
             radius: 12

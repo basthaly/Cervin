@@ -4,6 +4,9 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <filesystem>
+
+#include <fmt/format.h>
 
 #include <QRegularExpression>
 #include <QTimer>
@@ -11,6 +14,7 @@
 #include <QQuickWidget>
 #include <QUrl>
 
+#include "common/fs/path_util.h"
 #include "common/game_presets.h"
 #include "common/logging.h"
 #include "common/settings.h"
@@ -235,21 +239,13 @@ QStringList QuickSettingsBridge::Categories() const {
             tr("Folders and games"), tr("Interface"), tr("Shortcuts")};
 }
 
-QStringList QuickSettingsBridge::Scopes() const {
-    QStringList list{tr("Global · all games")};
-    for (const auto& [name, id] : games) {
-        list.append(name);
-    }
-    return list;
-}
-
 QVariantList QuickSettingsBridge::Levels() const {
     if (category != Graphics) {
         return {};
     }
     int counts[3] = {0, 0, 0};
     for (const Entry& entry : entries) {
-        if (entry.category == Graphics && (scope == 0 || !entry.global_only)) {
+        if (entry.category == Graphics) {
             ++counts[entry.level];
         }
     }
@@ -265,39 +261,187 @@ bool QuickSettingsBridge::Classic() const {
     return false; // every page in Qt Quick since 2026-11-30
 }
 
-u64 QuickSettingsBridge::ScopeGame() const {
-    return scope > 0 && scope <= static_cast<int>(games.size())
-               ? games[static_cast<size_t>(scope - 1)].second
-               : 0;
-}
-
 void QuickSettingsBridge::SetGames(std::vector<std::pair<QString, u64>> games_) {
-    const u64 current = ScopeGame();
     games = std::move(games_);
-    scope = 0;
-    for (size_t i = 0; i < games.size(); ++i) {
-        if (games[i].second == current && current != 0) {
-            scope = static_cast<int>(i) + 1;
-        }
-    }
-    Rebuild();
-}
-
-void QuickSettingsBridge::ShowGame(u64 program_id) {
-    scope = 0;
-    for (size_t i = 0; i < games.size(); ++i) {
-        if (games[i].second == program_id) {
-            scope = static_cast<int>(i) + 1;
-        }
-    }
-    category = Graphics;
-    level = Essential;
-    search.clear();
-    Rebuild();
 }
 
 void QuickSettingsBridge::Reload() {
+    ScanOverrides();
     Rebuild();
+}
+
+void QuickSettingsBridge::ScanOverrides() {
+    overridden_in.assign(entries.size(), {});
+    if (!hooks.with_game_settings || Running()) {
+        return;
+    }
+    // Only the games that have a settings file: loading a game's settings creates one.
+    const std::filesystem::path folder =
+        Common::FS::GetEdenPath(Common::FS::EdenPath::ConfigDir) / "custom";
+    for (const auto& [name, program_id] : games) {
+        const auto file = folder / fmt::format("{:016X}.ini", program_id);
+        std::error_code error;
+        if (!std::filesystem::exists(file, error)) {
+            continue;
+        }
+        hooks.with_game_settings(program_id, [&] {
+            for (size_t i = 0; i < entries.size(); ++i) {
+                const Entry& entry = entries[i];
+                if (entry.category != Games && !entry.global_only &&
+                    entry.setting->Switchable() && !entry.setting->UsingGlobal() &&
+                    entry.setting->ToString() != entry.setting->ToStringGlobal()) {
+                    overridden_in[i].push_back(program_id);
+                }
+            }
+            return false;
+        });
+    }
+}
+
+void QuickSettingsBridge::SetPageGame(u64 program_id) {
+    if (program_id != page_game) {
+        game_added.clear();
+    }
+    page_game = program_id;
+    BuildGameSettings();
+    BuildRecommendations();
+    emit changed();
+}
+
+void QuickSettingsBridge::BuildGameSettings() {
+    game_overrides.clear();
+    game_duplicates.clear();
+    game_candidates.clear();
+    game_ready = false;
+    if (page_game == 0 || !hooks.with_game_settings || Running()) {
+        return;
+    }
+    // The game's values, with its settings loaded.
+    std::vector<std::optional<std::pair<std::string, std::string>>> own(entries.size());
+    hooks.with_game_settings(page_game, [&] {
+        game_ready = true;
+        for (size_t i = 0; i < entries.size(); ++i) {
+            Settings::BasicSetting* const setting = entries[i].setting;
+            if (setting->Switchable() && !setting->UsingGlobal()) {
+                own[i] = std::pair{setting->ToString(), setting->ToStringGlobal()};
+            }
+        }
+        return false;
+    });
+    if (!game_ready) {
+        return;
+    }
+    for (size_t i = 0; i < entries.size(); ++i) {
+        const Entry& entry = entries[i];
+        Settings::BasicSetting* const setting = entry.setting;
+        if (entry.category == Games || entry.global_only || !setting->Switchable()) {
+            continue;
+        }
+        const QString label = EntryLabel(entry);
+        if (label.isEmpty()) {
+            continue;
+        }
+        const QString description = EntryDescription(entry);
+        const QString first = description.section(QChar(10), 0, 0).trimmed();
+        QVariantMap row;
+        row[QStringLiteral("entry")] = static_cast<int>(i);
+        row[QStringLiteral("label")] = label;
+        row[QStringLiteral("description")] = first;
+        row[QStringLiteral("category")] = Categories().value(entry.category);
+        if (!own[i]) {
+            QVariantMap probe;
+            QStringList unused;
+            if (FillControl(probe, unused, setting, setting->ToStringGlobal())) {
+                game_candidates.append(row);
+            }
+            continue;
+        }
+        const auto& [value, global] = *own[i];
+        const bool added = std::find(game_added.begin(), game_added.end(),
+                                     static_cast<int>(i)) != game_added.end();
+        row[QStringLiteral("details")] =
+            description.trimmed() != first ? description.trimmed() : QString{};
+        row[QStringLiteral("globalText")] = ValueText(setting, global);
+        row[QStringLiteral("valueText")] = ValueText(setting, value);
+        row[QStringLiteral("enabled")] = true;
+        QStringList choice_values;
+        if (!FillControl(row, choice_values, setting, value)) {
+            continue;
+        }
+        AddGuide(row, setting, value);
+        if (value == global && !added) {
+            game_duplicates.append(row);
+        } else {
+            game_overrides.append(row);
+        }
+    }
+}
+
+void QuickSettingsBridge::setGameValue(int entry, const QVariant& value) {
+    if (entry < 0 || entry >= static_cast<int>(entries.size()) || page_game == 0) {
+        return;
+    }
+    Settings::BasicSetting* const setting = entries[static_cast<size_t>(entry)].setting;
+    QVariantMap probe;
+    QStringList choice_values;
+    FillControl(probe, choice_values, setting, setting->ToStringGlobal());
+    const std::optional<std::string> text = TextFor(setting, choice_values, value);
+    if (!text) {
+        return;
+    }
+    LOG_INFO(Frontend, "Settings: {} = {} ({:016X})", setting->GetLabel(), *text, page_game);
+    Write(setting, *text, false, page_game);
+    SetPageGame(page_game);
+}
+
+void QuickSettingsBridge::resetGameValue(int entry) {
+    if (entry < 0 || entry >= static_cast<int>(entries.size()) || page_game == 0) {
+        return;
+    }
+    Settings::BasicSetting* const setting = entries[static_cast<size_t>(entry)].setting;
+    LOG_INFO(Frontend, "Settings: {} follows the global value again ({:016X})",
+             setting->GetLabel(), page_game);
+    Write(setting, {}, true, page_game);
+    std::erase(game_added, entry);
+    SetPageGame(page_game);
+}
+
+void QuickSettingsBridge::cleanDuplicates() {
+    if (page_game == 0 || !hooks.with_game_settings || Running()) {
+        return;
+    }
+    std::vector<Settings::BasicSetting*> list;
+    for (const QVariant& row : game_duplicates) {
+        list.push_back(entries[static_cast<size_t>(row.toMap().value(QStringLiteral("entry")).toInt())].setting);
+    }
+    hooks.with_game_settings(page_game, [&] {
+        for (Settings::BasicSetting* const setting : list) {
+            setting->SetGlobal(true);
+        }
+        return true;
+    });
+    LOG_INFO(Frontend, "Settings: {} duplicate(s) cleaned ({:016X})", list.size(), page_game);
+    SetPageGame(page_game);
+}
+
+void QuickSettingsBridge::addGameSetting(int entry) {
+    if (entry < 0 || entry >= static_cast<int>(entries.size()) || page_game == 0) {
+        return;
+    }
+    Settings::BasicSetting* const setting = entries[static_cast<size_t>(entry)].setting;
+    game_added.push_back(entry);
+    Write(setting, setting->ToStringGlobal(), false, page_game);
+    SetPageGame(page_game);
+}
+
+void QuickSettingsBridge::openGamePage(const QString& program_id) {
+    const u64 id = program_id.toULongLong(nullptr, 16);
+    // After the QML handler that called this has returned (see openClassic).
+    QTimer::singleShot(0, this, [this, id] {
+        if (hooks.open_game_page) {
+            hooks.open_game_page(id);
+        }
+    });
 }
 
 void QuickSettingsBridge::SetCategory(int value) {
@@ -313,14 +457,6 @@ void QuickSettingsBridge::SetLevel(int value) {
 
 void QuickSettingsBridge::SetSearch(const QString& value) {
     search = value;
-    Rebuild();
-}
-
-void QuickSettingsBridge::SetScope(int value) {
-    scope = std::clamp(value, 0, static_cast<int>(games.size()));
-    if (scope > 0 && category != Graphics && category != Games) {
-        category = Graphics;
-    }
     Rebuild();
 }
 
@@ -457,22 +593,34 @@ void QuickSettingsBridge::AddGuide(QVariantMap& row, const Settings::BasicSettin
     // tearing..."): the panel shows the name apart, in bold.
     static const QRegularExpression name_prefix(QStringLiteral("^.{1,40}? ?: +"));
     QVariantList choices;
+    // Also beside the control (owner 2026-12-06: the details are far from what you change):
+    // the current choice's text under it, and each choice's text in the list ("choiceTexts",
+    // in the list's order).
+    QStringList choice_texts;
+    QString current_text;
     const auto add_choice = [&](const QString& label, std::string_view saved) {
+        QString body;
         for (const auto& [choice_value, text] : details.choices) {
-            if (choice_value != saved) {
-                continue;
+            if (choice_value == saved) {
+                body = text;
+                body.remove(name_prefix);
+                if (!body.isEmpty()) {
+                    body[0] = body[0].toUpper();
+                }
             }
-            QString body = text;
-            body.remove(name_prefix);
-            if (!body.isEmpty()) {
-                body[0] = body[0].toUpper();
-            }
-            QVariantMap choice;
-            choice[QStringLiteral("label")] = label;
-            choice[QStringLiteral("text")] = body;
-            choice[QStringLiteral("current")] = value == saved;
-            choices.append(choice);
         }
+        choice_texts.append(body);
+        if (value == saved) {
+            current_text = body;
+        }
+        if (body.isEmpty()) {
+            return;
+        }
+        QVariantMap choice;
+        choice[QStringLiteral("label")] = label;
+        choice[QStringLiteral("text")] = body;
+        choice[QStringLiteral("current")] = value == saved;
+        choices.append(choice);
     };
     if (setting->IsEnum()) {
         if (const auto it = enumerations->find(setting->EnumIndex()); it != enumerations->end()) {
@@ -486,6 +634,10 @@ void QuickSettingsBridge::AddGuide(QVariantMap& row, const Settings::BasicSettin
     }
     out[QStringLiteral("choices")] = choices;
     row[QStringLiteral("guide")] = out;
+    if (setting->IsEnum()) {
+        row[QStringLiteral("choiceTexts")] = choice_texts;
+    }
+    row[QStringLiteral("currentText")] = current_text;
 }
 
 std::optional<std::string> QuickSettingsBridge::TextFor(const Settings::BasicSetting* setting,
@@ -599,22 +751,12 @@ void QuickSettingsBridge::SetGameOption(u64 program_id, int row, const QVariant&
 }
 
 void QuickSettingsBridge::Rebuild() {
-    const u64 game = ScopeGame();
+    // Settings sets the global values only (owner 2026-12-06): a game's own values are on its
+    // page. Each row says which games have a value of their own (ScanOverrides).
     const bool running = Running();
     const QString query = search.trimmed();
-
-    // A game's own values: read with its settings loaded.
-    std::vector<std::pair<bool, std::string>> own(entries.size(), {false, {}});
-    if (game != 0 && hooks.with_game_settings && !running) {
-        hooks.with_game_settings(game, [&] {
-            for (size_t i = 0; i < entries.size(); ++i) {
-                Settings::BasicSetting* const setting = entries[i].setting;
-                if (setting->Switchable() && !setting->UsingGlobal()) {
-                    own[i] = {true, setting->ToString()};
-                }
-            }
-            return false;
-        });
+    if (overridden_in.size() != entries.size()) {
+        overridden_in.assign(entries.size(), {});
     }
 
     rows.clear();
@@ -625,16 +767,7 @@ void QuickSettingsBridge::Rebuild() {
     for (size_t i = 0; i < entries.size(); ++i) {
         const Entry& entry = entries[i];
         Settings::BasicSetting* const setting = entry.setting;
-        // A game's own options (Settings > Games) show in that game's scope even when they are
-        // global only (mkw_30fps...): there is one value, for every session of that game. The
-        // page was empty for Mario Kart World before (owner 2026-12-06).
         const bool game_option = entry.category == Games && entry.game != 0;
-        if (game != 0 && !game_option && (entry.global_only || !setting->Switchable())) {
-            continue;
-        }
-        if (game != 0 && game_option && entry.game != game) {
-            continue;
-        }
         const QString label = EntryLabel(entry);
         const QString description = EntryDescription(entry);
         if (label.isEmpty()) {
@@ -649,10 +782,8 @@ void QuickSettingsBridge::Rebuild() {
             continue;
         }
 
-        const std::string value = own[i].first ? own[i].second
-                                  : setting->Switchable() ? setting->ToStringGlobal()
-                                                          : setting->ToString();
-        const bool per_game = game != 0 && setting->Switchable();
+        const std::string value =
+            setting->Switchable() ? setting->ToStringGlobal() : setting->ToString();
         QVariantMap row;
         row[QStringLiteral("row")] = static_cast<int>(shown.size());
         row[QStringLiteral("label")] = label;
@@ -660,12 +791,23 @@ void QuickSettingsBridge::Rebuild() {
         const QString first = description.section(QChar(10), 0, 0).trimmed();
         row[QStringLiteral("description")] = first;
         row[QStringLiteral("details")] = description.trimmed() != first ? description.trimmed() : QString{};
-        row[QStringLiteral("overridden")] = own[i].first;
-        row[QStringLiteral("perGame")] = per_game;
-        row[QStringLiteral("enabled")] =
-            (!running || setting->RuntimeModifiable()) && (!per_game || !running);
-        // Headings: the game (in the global scope), then the part of its options.
-        const QString section = game_option && game == 0 ? GameName(entry.game) : QString{};
+        row[QStringLiteral("enabled")] = !running || setting->RuntimeModifiable();
+        // The games with a value of their own: {name, id} (the chip opens their page).
+        QVariantList games_list;
+        for (const u64 id : overridden_in[i]) {
+            QString name = GameName(id);
+            for (const auto& [title, program_id] : games) {
+                if (program_id == id) {
+                    name = title;
+                }
+            }
+            games_list.append(QVariantMap{
+                {QStringLiteral("name"), name},
+                {QStringLiteral("id"), QStringLiteral("%1").arg(id, 16, 16, QLatin1Char('0'))}});
+        }
+        row[QStringLiteral("overrideGames")] = games_list;
+        // Headings: the game, then the part of its options.
+        const QString section = game_option ? GameName(entry.game) : QString{};
         const QString group = game_option ? entry.group : QString{};
         row[QStringLiteral("section")] = section;
         row[QStringLiteral("group")] = group;
@@ -702,7 +844,7 @@ void QuickSettingsBridge::Rebuild() {
 }
 
 void QuickSettingsBridge::BuildRecommendations() {
-    const u64 game = ScopeGame();
+    const u64 game = page_game;
     std::vector<Recommendation> list;
     auto& v = Settings::values;
     using namespace Settings;
@@ -716,7 +858,7 @@ void QuickSettingsBridge::BuildRecommendations() {
         // in 7 minutes), Overclock plus forced maximum clocks cut the hitches from 49 to 16 a
         // minute; CPU "Accurate" brought nothing. Handheld mode is no longer pushed: those tests
         // ran in TV mode, smooth at 30 FPS. Kept in step with
-        // Settings::SetMarioKartWorldRecommendedSettings, applied at each start when they are on.
+        // Settings::SetMarioKartWorldRecommendedSettings (written once, never imposed at start).
         reco_title = tr("Recommended settings for Mario Kart World");
         list = {
             {&v.resolution_setup, Value(ResolutionSetup::Res1X), tr("The size the game is made for")},
@@ -788,9 +930,7 @@ void QuickSettingsBridge::BuildRecommendations() {
 }
 
 void QuickSettingsBridge::Write(Settings::BasicSetting* setting, const std::string& value,
-                                bool reset) {
-    const u64 game = ScopeGame();
-    // A global-only option shown in a game's scope (Settings > Games) is written globally.
+                                bool reset, u64 game) {
     if (game != 0 && setting->Switchable()) {
         if (!hooks.with_game_settings || Running()) {
             return;
@@ -827,8 +967,7 @@ void QuickSettingsBridge::setValue(int row, const QVariant& value) {
         return;
     }
     const std::string& text = *converted;
-    LOG_INFO(Frontend, "Settings: {} = {}{}", setting->GetLabel(), text,
-             ScopeGame() != 0 && setting->Switchable() ? " (this game)" : "");
+    LOG_INFO(Frontend, "Settings: {} = {}", setting->GetLabel(), text);
     Write(setting, text, false);
     if (setting == &UISettings::values.language && hooks.language_changed) {
         hooks.language_changed(QString::fromStdString(text));
@@ -845,7 +984,7 @@ void QuickSettingsBridge::resetToGlobal(int row) {
 }
 
 void QuickSettingsBridge::applyPreset(int index) {
-    if (index < 0 || index > 2 || ScopeGame() != 0 || Running()) {
+    if (index < 0 || index > 2 || Running()) {
         return;
     }
     using namespace Settings;
@@ -883,7 +1022,7 @@ void QuickSettingsBridge::pickNone() {
 }
 
 void QuickSettingsBridge::applyRecommended() {
-    const u64 game = ScopeGame();
+    const u64 game = page_game;
     if (game == 0 || !hooks.with_game_settings || Running()) {
         return;
     }
@@ -896,25 +1035,12 @@ void QuickSettingsBridge::applyRecommended() {
                 ++applied;
             }
         }
-        // Mario Kart World's recommended settings are applied again at each start while
-        // mkw_recommended is on, all of them: only when every one is ticked, else an unticked
-        // one would come back (the picked ones stay in the game's settings either way).
-        if (game == Settings::MarioKartWorldProgramId) {
-            auto& on = Settings::values.mkw_recommended;
-            if (applied == static_cast<int>(recommendations.size())) {
-                on.SetGlobal(false);
-                on.SetValue(true);
-            } else {
-                if (!on.UsingGlobal()) {
-                    on.SetValue(false);
-                }
-                on.SetGlobal(true);
-            }
-        }
+        // Written once into the game's settings, never applied again at each start (owner
+        // 2026-12-06: "il ne faut pas l'imposer"): the player can change any of them after.
         return true;
     });
     LOG_INFO(Frontend, "Settings: {} recommended settings applied to {:016X}", applied, game);
-    Rebuild();
+    SetPageGame(page_game);
 }
 
 void QuickSettingsBridge::openClassic() {

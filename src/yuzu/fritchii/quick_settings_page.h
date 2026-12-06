@@ -37,8 +37,6 @@ class QuickSettingsBridge : public QObject {
     Q_PROPERTY(int category READ Category WRITE SetCategory NOTIFY changed)
     Q_PROPERTY(int level READ Level WRITE SetLevel NOTIFY changed)
     Q_PROPERTY(QString search READ Search WRITE SetSearch NOTIFY changed)
-    Q_PROPERTY(QStringList scopes READ Scopes NOTIFY changed)
-    Q_PROPERTY(int scope READ Scope WRITE SetScope NOTIFY changed)
     Q_PROPERTY(bool running READ Running NOTIFY changed)
     Q_PROPERTY(bool classic READ Classic NOTIFY changed)
     Q_PROPERTY(QVariantList levels READ Levels NOTIFY changed)
@@ -48,6 +46,17 @@ class QuickSettingsBridge : public QObject {
     Q_PROPERTY(QVariantList reco READ Reco NOTIFY changed)
     /// The page's own block: players (controls), folders, shortcuts.
     Q_PROPERTY(QVariantMap extra READ Extra NOTIFY changed)
+    // A game's page, "This game's settings" (owner 2026-12-06: Settings only sets the global
+    // values; a game's own values are set on its page, which shows only what differs).
+    /// The settings the game plays with a value of its own, different from the global one.
+    Q_PROPERTY(QVariantList gameOverrides READ GameOverrides NOTIFY changed)
+    /// Its own values that are the same as the global one: they keep the game from following a
+    /// later change of the global value, mostly by mistake.
+    Q_PROPERTY(QVariantList gameDuplicates READ GameDuplicates NOTIFY changed)
+    /// The settings it could have a value of its own for.
+    Q_PROPERTY(QVariantList gameCandidates READ GameCandidates NOTIFY changed)
+    /// False while a game runs or when the game's settings could not be read.
+    Q_PROPERTY(bool gameReady READ GameReady NOTIFY changed)
 
 public:
     struct Hooks {
@@ -61,6 +70,7 @@ public:
         std::function<void(int player)> open_controls; ///< the classic Controls page
         std::function<void()> hotkeys_changed;      ///< save and apply the shortcuts
         std::function<void(const QString& locale)> language_changed;
+        std::function<void(u64 program_id)> open_game_page; ///< that game's page
         HotkeyRegistry* hotkeys = nullptr;
     };
 
@@ -71,8 +81,9 @@ public:
     [[nodiscard]] QQuickWidget* MakeView(QWidget* parent);
     /// The games the scope list offers: {name, program id}.
     void SetGames(std::vector<std::pair<QString, u64>> games);
-    /// Shows that game's settings (0: global), from its page.
-    void ShowGame(u64 program_id);
+    /// The game whose page is open: its settings for gameOverrides, gameDuplicates,
+    /// gameCandidates and the recommended settings.
+    void SetPageGame(u64 program_id);
     /// Reads the values again (opened, or a game started or stopped).
     void Reload();
     /// A game's own options (Settings > Games) for its page: rows as in `rows`, with the value
@@ -86,8 +97,6 @@ public:
     [[nodiscard]] int Category() const { return category; }
     [[nodiscard]] int Level() const { return level; }
     [[nodiscard]] QString Search() const { return search; }
-    [[nodiscard]] QStringList Scopes() const;
-    [[nodiscard]] int Scope() const { return scope; }
     [[nodiscard]] bool Running() const;
     [[nodiscard]] bool Classic() const;
     [[nodiscard]] QVariantList Levels() const;
@@ -96,11 +105,14 @@ public:
     [[nodiscard]] QString RecoTitle() const { return reco_title; }
     [[nodiscard]] QVariantList Reco() const { return reco; }
     [[nodiscard]] QVariantMap Extra() const { return extra; }
+    [[nodiscard]] QVariantList GameOverrides() const { return game_overrides; }
+    [[nodiscard]] QVariantList GameDuplicates() const { return game_duplicates; }
+    [[nodiscard]] QVariantList GameCandidates() const { return game_candidates; }
+    [[nodiscard]] bool GameReady() const { return game_ready; }
 
     void SetCategory(int value);
     void SetLevel(int value);
     void SetSearch(const QString& value);
-    void SetScope(int value);
 
     Q_INVOKABLE void setValue(int row, const QVariant& value);
     Q_INVOKABLE void resetToGlobal(int row);
@@ -118,6 +130,16 @@ public:
     Q_INVOKABLE void setShortcut(int id, int key, int modifiers);
     Q_INVOKABLE void clearShortcut(int id);
     Q_INVOKABLE void resetShortcut(int id);
+    /// The page game's own value of a setting (`entry`: a row's "entry").
+    Q_INVOKABLE void setGameValue(int entry, const QVariant& value);
+    /// The page game follows the global value of that setting again.
+    Q_INVOKABLE void resetGameValue(int entry);
+    /// Every duplicate of the page game follows the global value again.
+    Q_INVOKABLE void cleanDuplicates();
+    /// Gives the page game a value of its own for that setting, the global one to start with.
+    Q_INVOKABLE void addGameSetting(int entry);
+    /// Opens a game's page (from a "different in N games" chip).
+    Q_INVOKABLE void openGamePage(const QString& program_id);
 
 signals:
     void changed();
@@ -141,6 +163,11 @@ private:
     };
 
     void Rebuild();
+    /// Which games have a value of their own for which setting (the "different in N games"
+    /// chips): reads the games' settings files, so only when Settings opens.
+    void ScanOverrides();
+    /// gameOverrides, gameDuplicates and gameCandidates for page_game.
+    void BuildGameSettings();
     void BuildExtra();
     /// The choices of a text setting (network interface, language), as {values, texts}.
     [[nodiscard]] std::pair<QStringList, QStringList> Choices(const Settings::BasicSetting* setting) const;
@@ -161,10 +188,11 @@ private:
                                                      const QStringList& choices,
                                                      const QVariant& value) const;
     [[nodiscard]] static QString GameName(u64 program_id);
-    [[nodiscard]] u64 ScopeGame() const;
     [[nodiscard]] QString ValueText(const Settings::BasicSetting* setting,
                                     const std::string& value) const;
-    void Write(Settings::BasicSetting* setting, const std::string& value, bool reset);
+    /// Writes a global value, or (`game` not 0) a game's own value; `reset`: the game follows
+    /// the global value again.
+    void Write(Settings::BasicSetting* setting, const std::string& value, bool reset, u64 game = 0);
 
     Hooks hooks;
     std::vector<Entry> entries;
@@ -174,7 +202,14 @@ private:
     std::unique_ptr<ConfigurationShared::ComboboxTranslationMap> enumerations;
     int category = 0;
     int level = 0;
-    int scope = 0;
+    u64 page_game = 0;
+    bool game_ready = false;
+    QVariantList game_overrides;
+    QVariantList game_duplicates;
+    QVariantList game_candidates;
+    std::vector<int> game_added; ///< entries given a value of their own on this visit to the page
+    /// Entry index -> the games with a value of their own for it.
+    std::vector<std::vector<u64>> overridden_in;
     int preset = 3;
     QString search;
     QVariantList rows;

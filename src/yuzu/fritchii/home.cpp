@@ -491,9 +491,11 @@ QWidget* Home::MakePage() {
             home_view = view;
             page_stack->addWidget(home_view);
             HomeHooks game_hooks = hooks;
+            // The game page's "Settings" card: the global settings (owner 2026-12-06: the game's
+            // own values are set on its page now).
             game_hooks.open_game_settings_page = [this](u64 program_id) {
                 if (quick_settings != nullptr) {
-                    ShowSettingsView(program_id);
+                    ShowSettingsView();
                 } else {
                     for (const Game& game : games) {
                         if (game.program_id == program_id) {
@@ -532,6 +534,7 @@ QWidget* Home::MakePage() {
                               },
                           .hotkeys_changed = hooks.hotkeys_changed,
                           .language_changed = hooks.language_changed,
+                          .open_game_page = [this](u64 program_id) { ShowSettingsView(program_id); },
                           .hotkeys = hooks.hotkeys,
                       });
             if (QQuickWidget* const view_settings = quick_settings->MakeView(page)) {
@@ -545,6 +548,10 @@ QWidget* Home::MakePage() {
                         .write = [this](u64 program_id, int row, const QVariant& value) {
                             quick_settings->SetGameOption(program_id, row, value);
                         },
+                        .page_game = [this](u64 program_id) {
+                            quick_settings->SetPageGame(program_id);
+                        },
+                        .settings = quick_settings,
                     });
                 }
             } else {
@@ -1028,11 +1035,17 @@ void Home::ShowSettingsView(u64 program_id) {
         }
     }
     quick_settings->SetGames(std::move(list));
+    // A game's own settings are on its page (owner 2026-12-06).
     if (program_id != 0) {
-        quick_settings->ShowGame(program_id);
-    } else {
-        quick_settings->Reload();
+        for (const Game& game : games) {
+            if (game.program_id == program_id) {
+                OpenGame(game.path);
+                return;
+            }
+        }
+        return;
     }
+    quick_settings->Reload();
     library_button->setChecked(false);
     page_stack->setCurrentWidget(settings_view);
 }

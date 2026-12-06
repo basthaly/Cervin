@@ -154,26 +154,10 @@ Rectangle {
                         Text {
                             Layout.fillWidth: true
                             text: settings.running ? qsTr("A game is running: some settings wait until it stops.")
-                                  : settings.scope === 0 ? qsTr("For every game. Each game can change what it wants on its page. Changes apply right away.")
-                                  : qsTr("Only for %1. Everything else follows the global settings.").arg(settings.scopes[settings.scope])
+                                  : qsTr("For every game. A game can have values of its own: they are set on its page. Changes apply right away.")
                             color: Theme.textMuted
                             font.pixelSize: 14
                             wrapMode: Text.WordWrap
-                        }
-                    }
-                    ColumnLayout {
-                        spacing: 6
-                        Text {
-                            text: qsTr("Settings for")
-                            color: Theme.textFaint
-                            font.pixelSize: 12
-                            font.weight: Font.DemiBold
-                        }
-                        Combo {
-                            implicitWidth: 280
-                            model: settings.scopes
-                            currentIndex: settings.scope
-                            onActivated: (index) => settings.scope = index
                         }
                     }
                 }
@@ -615,141 +599,9 @@ Rectangle {
                     }
                 }
 
-                // Recommended settings for this game, one by one.
-                Rectangle {
-                    id: recoCard
-                    property bool open: false
-                    visible: settings.reco.length > 0 && settings.search === "" && settings.level === 0
-                    Layout.fillWidth: true
-                    radius: 16
-                    color: "#1a1630"
-                    border.color: Theme.accentLine
-                    implicitHeight: recoColumn.implicitHeight + 36
-                    ColumnLayout {
-                        id: recoColumn
-                        x: 20
-                        y: 18
-                        width: parent.width - 40
-                        spacing: 12
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 14
-                            Rectangle {
-                                implicitWidth: 38
-                                implicitHeight: 38
-                                radius: 11
-                                color: "#2b2640"
-                                Icon {
-                                    anchors.centerIn: parent
-                                    d: Theme.icons.spark
-                                    color: Theme.accentText
-                                    size: 19
-                                }
-                            }
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 2
-                                Text {
-                                    text: settings.recoTitle
-                                    color: Theme.text
-                                    font.pixelSize: 15
-                                    font.weight: Font.DemiBold
-                                }
-                                Text {
-                                    text: qsTr("Tested by Cervin. Keep the ones you want: untick the others.")
-                                    color: "#b9b4cc"
-                                    font.pixelSize: 13
-                                }
-                            }
-                            Item { Layout.fillWidth: true }
-                            GhostButton {
-                                text: recoCard.open ? qsTr("Hide") : qsTr("See the %n setting(s)", "", settings.reco.length)
-                                onClicked: recoCard.open = !recoCard.open
-                            }
-                        }
-                        ColumnLayout {
-                            visible: recoCard.open
-                            Layout.fillWidth: true
-                            spacing: 2
-                            RowLayout {
-                                Layout.fillWidth: true
-                                Layout.topMargin: 6
-                                spacing: 16
-                                Item { implicitWidth: 22 }
-                                Text { text: qsTr("Setting"); color: Theme.textFaint; font.pixelSize: 12; font.weight: Font.DemiBold; Layout.preferredWidth: 220 }
-                                Text { text: qsTr("Yours"); color: Theme.textFaint; font.pixelSize: 12; font.weight: Font.DemiBold; Layout.preferredWidth: 170 }
-                                Text { text: qsTr("Recommended"); color: Theme.textFaint; font.pixelSize: 12; font.weight: Font.DemiBold; Layout.preferredWidth: 170 }
-                                Text { text: qsTr("Why"); color: Theme.textFaint; font.pixelSize: 12; font.weight: Font.DemiBold; Layout.fillWidth: true }
-                            }
-                            Repeater {
-                                model: settings.reco
-                                delegate: Rectangle {
-                                    id: recoRow
-                                    required property int index
-                                    required property var modelData
-                                    Layout.fillWidth: true
-                                    implicitHeight: 44
-                                    radius: 10
-                                    color: rowArea.containsMouse ? "#221d38" : "transparent"
-                                    opacity: modelData.picked ? 1 : 0.55
-                                    RowLayout {
-                                        anchors.fill: parent
-                                        anchors.leftMargin: 4
-                                        spacing: 16
-                                        Rectangle {
-                                            implicitWidth: 22
-                                            implicitHeight: 22
-                                            radius: 7
-                                            color: recoRow.modelData.picked ? Theme.accent : "transparent"
-                                            border.color: recoRow.modelData.picked ? Theme.accent : "#4a4560"
-                                            border.width: 1.5
-                                            Icon {
-                                                anchors.centerIn: parent
-                                                visible: recoRow.modelData.picked
-                                                d: Theme.icons.check
-                                                color: Theme.accentInk
-                                                stroke: 2.4
-                                                size: 15
-                                            }
-                                        }
-                                        Text { text: recoRow.modelData.label; color: Theme.text; font.pixelSize: 14; font.weight: Font.Medium; Layout.preferredWidth: 220; elide: Text.ElideRight }
-                                        Text { text: recoRow.modelData.yours; color: Theme.textMuted; font.pixelSize: 13; Layout.preferredWidth: 170; elide: Text.ElideRight }
-                                        Text { text: recoRow.modelData.same ? qsTr("already set") : recoRow.modelData.recommended; color: recoRow.modelData.same ? Theme.textFaint : Theme.accentText; font.pixelSize: 13; font.weight: Font.DemiBold; Layout.preferredWidth: 170; elide: Text.ElideRight }
-                                        Text { text: recoRow.modelData.why; color: "#b9b4cc"; font.pixelSize: 13; Layout.fillWidth: true; elide: Text.ElideRight }
-                                    }
-                                    MouseArea {
-                                        id: rowArea
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: settings.togglePick(recoRow.index)
-                                    }
-                                }
-                            }
-                            RowLayout {
-                                Layout.fillWidth: true
-                                Layout.topMargin: 10
-                                spacing: 10
-                                Text {
-                                    text: qsTr("Unticked settings stay as they are.")
-                                    color: "#b9b4cc"
-                                    font.pixelSize: 12
-                                }
-                                Item { Layout.fillWidth: true }
-                                GhostButton { text: qsTr("Untick all"); onClicked: settings.pickNone() }
-                                PrimaryButton {
-                                    text: qsTr("Apply the selection (%1)").arg(settings.reco.filter((r) => r.picked).length)
-                                    enabled: !settings.running
-                                    onClicked: settings.applyRecommended()
-                                }
-                            }
-                        }
-                    }
-                }
-
                 // Presets (global graphics essentials).
                 RowLayout {
-                    visible: settings.scope === 0 && settings.category === 0 && settings.level === 0 && settings.search === ""
+                    visible: settings.category === 0 && settings.level === 0 && settings.search === ""
                     Layout.fillWidth: true
                     spacing: 12
                     Repeater {
@@ -868,13 +720,12 @@ Rectangle {
                                     title: rowBlock.modelData.label
                                     description: rowBlock.modelData.description
                                     details: rowBlock.modelData.details
-                                    showOverride: rowBlock.modelData.perGame
-                                    overridden: rowBlock.modelData.overridden
+                                    overrideGames: rowBlock.modelData.overrideGames || []
+                                    onOpenGame: (id) => settings.openGamePage(id)
                                     guide: rowBlock.modelData.guide || null
                                     locked: !rowBlock.modelData.enabled
                                     expanded: view.openDetails[rowBlock.modelData.label] === true
                                     onToggleDetails: view.toggleDetails(rowBlock.modelData.label)
-                                    onReset: settings.resetToGlobal(rowBlock.modelData.row)
 
                                     SettingControl {
                                         entry: rowBlock.modelData
@@ -887,9 +738,7 @@ Rectangle {
                 }
                 Text {
                     visible: settings.rows.length === 0 && Object.keys(settings.extra).length === 0
-                    text: settings.category === 1 && settings.scope > 0 && settings.search === ""
-                          ? qsTr("This game has no options of its own: its settings are in the other pages.")
-                          : qsTr("No setting matches.")
+                    text: qsTr("No setting matches.")
                     color: Theme.textFaint
                     font.pixelSize: 14
                 }

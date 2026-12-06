@@ -17,6 +17,8 @@ Rectangle {
     }
     color: Theme.ground
     property int tab: 0
+    // Settings' bridge, for this game's own settings (null until Settings has loaded).
+    readonly property var gs: game.gameSettings
 
     component Card: Rectangle {
         default property alias content: inner.data
@@ -35,11 +37,13 @@ Rectangle {
             width: parent.width - 40
             spacing: 10
             Text {
+                Layout.fillWidth: true
                 text: heading
                 visible: heading !== ""
                 color: Theme.text
                 font.pixelSize: 16
                 font.weight: Font.DemiBold
+                wrapMode: Text.WordWrap
             }
         }
     }
@@ -187,23 +191,46 @@ Rectangle {
                 }
             }
 
-            // This game's settings.
+            // This game's settings (owner 2026-12-06): only what differs from Settings, the
+            // duplicates, and a way to give the game a value of its own. Settings itself sets
+            // the global values only.
             RowLayout {
                 visible: view.tab === 0
                 Layout.fillWidth: true
                 spacing: 20
-                GridLayout {
+                ColumnLayout {
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
-                    columns: 2
-                    columnSpacing: 16
-                    rowSpacing: 16
+                    spacing: 16
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        radius: 14
+                        color: "#1a1630"
+                        border.color: Theme.accentLine
+                        implicitHeight: bannerRow.implicitHeight + 24
+                        RowLayout {
+                            id: bannerRow
+                            x: 16
+                            y: 12
+                            width: parent.width - 32
+                            spacing: 12
+                            Icon { d: Theme.icons.sliders; color: Theme.accentText; size: 18 }
+                            Text {
+                                Layout.fillWidth: true
+                                text: game.running ? qsTr("A game is running: close it to change this game's settings.")
+                                      : qsTr("You are setting %1 only. Everything it does not change follows your Settings.").arg(game.title)
+                                color: Theme.accentText
+                                font.pixelSize: 13
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+
                     // The game's own options, the same as in Settings > Games (owner 2026-12-06).
                     Card {
                         visible: game.options.length > 0
                         Layout.fillWidth: true
-                        Layout.columnSpan: 2
-                        Layout.alignment: Qt.AlignTop
                         heading: qsTr("This game's options")
                         Repeater {
                             model: game.options
@@ -243,25 +270,184 @@ Rectangle {
                         }
                         Note { text: qsTr("The same options as in Settings > Games: a change here shows there too.") }
                     }
+
+                    // What differs from Settings.
                     Card {
+                        id: ownCard
+                        property bool picking: false
                         Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignTop
-                        heading: qsTr("Picture")
-                        ChoiceBox { choice: 0 }
-                        ChoiceBox { choice: 1 }
-                        Note { text: qsTr("DLSS needs an NVIDIA RTX card. \"As in Settings\" follows your main settings.") }
+                        heading: qsTr("Different from your Settings (%1)").arg(view.gs ? view.gs.gameOverrides.length : 0)
+                        Repeater {
+                            model: view.gs ? view.gs.gameOverrides : []
+                            delegate: SettingRow {
+                                id: ownRow
+                                required property var modelData
+                                Layout.fillWidth: true
+                                Layout.leftMargin: -18
+                                Layout.rightMargin: -18
+                                title: modelData.label
+                                description: modelData.description
+                                details: modelData.details
+                                guide: modelData.guide || null
+                                globalText: modelData.globalText
+                                showBack: true
+                                locked: game.running
+                                expanded: view.openDetails["own:" + modelData.label] === true
+                                onToggleDetails: view.toggleDetails("own:" + modelData.label)
+                                onReset: view.gs.resetGameValue(ownRow.modelData.entry)
+                                SettingControl {
+                                    entry: ownRow.modelData
+                                    onPicked: (value) => view.gs.setGameValue(ownRow.modelData.entry, value)
+                                }
+                            }
+                        }
+                        Note {
+                            visible: view.gs !== null && view.gs.gameReady && view.gs.gameOverrides.length === 0
+                            text: qsTr("This game follows all your Settings.")
+                            font.pixelSize: 13
+                        }
+                        RowLayout {
+                            Layout.topMargin: 4
+                            spacing: 10
+                            PrimaryButton {
+                                text: ownCard.picking ? qsTr("Close the list") : qsTr("Change a setting for this game")
+                                icon: ownCard.picking ? "" : "plus"
+                                enabled: view.gs !== null && view.gs.gameReady
+                                onClicked: {
+                                    ownCard.picking = !ownCard.picking
+                                    pickSearch.text = ""
+                                }
+                            }
+                        }
+                        // The settings the game can have a value of its own for.
+                        ColumnLayout {
+                            visible: ownCard.picking
+                            Layout.fillWidth: true
+                            spacing: 6
+                            TextField {
+                                id: pickSearch
+                                Layout.fillWidth: true
+                                implicitHeight: 40
+                                leftPadding: 14
+                                placeholderText: qsTr("Search a setting: VSync, resolution, DLSS...")
+                                placeholderTextColor: Theme.textFaint
+                                color: Theme.text
+                                font.pixelSize: 13
+                                background: Rectangle {
+                                    radius: 10
+                                    color: "#17171b"
+                                    border.color: pickSearch.activeFocus ? Theme.accent : "#24242a"
+                                }
+                            }
+                            Repeater {
+                                model: {
+                                    const all = view.gs ? view.gs.gameCandidates : []
+                                    const query = pickSearch.text.trim().toLowerCase()
+                                    const found = query === "" ? all : all.filter((c) =>
+                                        c.label.toLowerCase().indexOf(query) >= 0 ||
+                                        c.description.toLowerCase().indexOf(query) >= 0)
+                                    return found.slice(0, 40)
+                                }
+                                delegate: Rectangle {
+                                    id: pickRow
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    implicitHeight: pickColumn.implicitHeight + 16
+                                    radius: 10
+                                    color: pickArea.containsMouse ? Theme.raised : "transparent"
+                                    border.color: Theme.line
+                                    ColumnLayout {
+                                        id: pickColumn
+                                        x: 14
+                                        width: parent.width - 28
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 2
+                                        RowLayout {
+                                            spacing: 8
+                                            Text {
+                                                text: pickRow.modelData.label
+                                                color: Theme.text
+                                                font.pixelSize: 14
+                                                font.weight: Font.DemiBold
+                                            }
+                                            Text {
+                                                text: pickRow.modelData.category
+                                                color: Theme.textFaint
+                                                font.pixelSize: 11
+                                            }
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            visible: text !== ""
+                                            text: pickRow.modelData.description
+                                            color: Theme.textMuted
+                                            font.pixelSize: 12
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+                                    MouseArea {
+                                        id: pickArea
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: {
+                                            const added = pickRow.modelData
+                                            ownCard.picking = false
+                                            if (view.openDetails["own:" + added.label] !== true) view.toggleDetails("own:" + added.label)
+                                            view.gs.addGameSetting(added.entry)
+                                        }
+                                    }
+                                }
+                            }
+                            Note { text: qsTr("The game starts with your Settings' value: change it in the list above.") }
+                        }
                     }
+
+                    // Own values that are the same as the global ones.
                     Card {
+                        visible: view.gs !== null && view.gs.gameDuplicates.length > 0
                         Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignTop
-                        heading: qsTr("Console")
-                        ChoiceBox { choice: 2 }
-                        ChoiceBox { choice: 3 }
-                        Note { text: qsTr("TV: the best picture. Handheld: lighter for small cards.") }
+                        heading: qsTr("Duplicates (%1)").arg(view.gs ? view.gs.gameDuplicates.length : 0)
+                        Note {
+                            text: qsTr("This game keeps its own value, the same as in your Settings: if you change your Settings later, it will not follow. Clean them up unless you want to freeze them.")
+                            color: Theme.warn
+                        }
+                        Repeater {
+                            model: view.gs ? view.gs.gameDuplicates : []
+                            delegate: RowLayout {
+                                id: dupRow
+                                required property var modelData
+                                Layout.fillWidth: true
+                                spacing: 12
+                                Text {
+                                    text: dupRow.modelData.label
+                                    color: Theme.text
+                                    font.pixelSize: 14
+                                    font.weight: Font.DemiBold
+                                }
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: dupRow.modelData.valueText
+                                    color: Theme.textMuted
+                                    font.pixelSize: 13
+                                    elide: Text.ElideRight
+                                }
+                                GhostButton {
+                                    text: qsTr("Follow Settings")
+                                    enabled: !game.running
+                                    onClicked: view.gs.resetGameValue(dupRow.modelData.entry)
+                                }
+                            }
+                        }
+                        GhostButton {
+                            text: qsTr("Clean them all up")
+                            enabled: !game.running
+                            onClicked: view.gs.cleanDuplicates()
+                        }
                     }
+
                     Card {
                         Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignTop
                         heading: qsTr("Shaders")
                         Note { text: qsTr("Shaders this game has already used are kept, so effects don't stutter the next time. Clear them only if the picture looks wrong after an update.") }
                         GhostButton { text: qsTr("Delete Shader Cache..."); enabled: !game.running; onClicked: game.deleteShaderCache() }
@@ -272,26 +458,94 @@ Rectangle {
                     Layout.maximumWidth: 340
                     Layout.alignment: Qt.AlignTop
                     spacing: 16
+                    // Recommended settings, one by one (moved from Settings, 2026-12-06).
                     Card {
-                        visible: game.running
+                        id: recoCard
+                        visible: view.gs !== null && view.gs.reco.length > 0
                         Layout.fillWidth: true
+                        Layout.maximumWidth: 340
                         accent: true
-                        heading: qsTr("A game is running")
-                        Note { text: qsTr("Close the game to change them here."); color: "#b9b4cc" }
+                        heading: view.gs ? view.gs.recoTitle : ""
+                        Note { text: qsTr("Tested by Cervin. Keep the ones you want: untick the others."); color: "#b9b4cc" }
+                        Repeater {
+                            model: view.gs ? view.gs.reco : []
+                            delegate: Rectangle {
+                                id: recoRow
+                                required property int index
+                                required property var modelData
+                                Layout.fillWidth: true
+                                implicitHeight: recoLine.implicitHeight + 12
+                                radius: 8
+                                color: recoArea.containsMouse ? "#221d38" : "transparent"
+                                opacity: modelData.picked ? 1 : 0.55
+                                RowLayout {
+                                    id: recoLine
+                                    x: 4
+                                    width: parent.width - 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 10
+                                    Rectangle {
+                                        implicitWidth: 18
+                                        implicitHeight: 18
+                                        radius: 5
+                                        color: recoRow.modelData.picked ? Theme.accent : "transparent"
+                                        border.color: recoRow.modelData.picked ? Theme.accent : "#4a4560"
+                                        border.width: 1.5
+                                        Icon {
+                                            anchors.centerIn: parent
+                                            visible: recoRow.modelData.picked
+                                            d: Theme.icons.check
+                                            color: Theme.accentInk
+                                            stroke: 2.4
+                                            size: 12
+                                        }
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 1
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: recoRow.modelData.label
+                                            color: Theme.text
+                                            font.pixelSize: 13
+                                            elide: Text.ElideRight
+                                        }
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: recoRow.modelData.same ? qsTr("already set")
+                                                  : recoRow.modelData.yours + "  →  " + recoRow.modelData.recommended
+                                            color: recoRow.modelData.same ? Theme.textFaint : Theme.accentText
+                                            font.pixelSize: 12
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+                                }
+                                MouseArea {
+                                    id: recoArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: view.gs.togglePick(recoRow.index)
+                                }
+                            }
+                        }
+                        RowLayout {
+                            Layout.topMargin: 4
+                            spacing: 8
+                            GhostButton { text: qsTr("Untick all"); onClicked: view.gs.pickNone() }
+                            PrimaryButton {
+                                text: qsTr("Apply (%1)").arg(view.gs ? view.gs.reco.filter((r) => r.picked).length : 0)
+                                enabled: !game.running
+                                onClicked: view.gs.applyRecommended()
+                            }
+                        }
                     }
                     Card {
-                        visible: game.recommended
                         Layout.fillWidth: true
-                        accent: true
-                        heading: qsTr("Recommended settings")
-                        Note { text: qsTr("Cervin has settings made for this game: smoother races, especially online."); color: "#b9b4cc" }
-                        PrimaryButton { text: qsTr("Recommended settings for this game..."); onClicked: game.openAllSettings() }
-                    }
-                    Card {
-                        Layout.fillWidth: true
-                        heading: qsTr("All the game's settings")
-                        Note { text: qsTr("Graphics, audio, controls and more, for this game only. Everything else follows your Settings.") }
-                        GhostButton { text: qsTr("Open"); onClicked: game.openAllSettings() }
+                        Layout.maximumWidth: 340
+                        heading: qsTr("Your Settings")
+                        Note { text: qsTr("Everything this game does not change follows your Settings, for every game.") }
+                        GhostButton { text: qsTr("Open Settings"); onClicked: game.openAllSettings() }
                     }
                 }
             }

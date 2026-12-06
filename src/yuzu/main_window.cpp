@@ -2597,6 +2597,18 @@ void MainWindow::BootGame(const QString& filename, Service::AM::FrontendAppletPa
                                           ? Common::FS::PathToUTF8String(file_path.filename())
                                           : fmt::format("{:016X}", title_id);
         QtConfig per_game_config(config_file_name, Config::ConfigType::PerGameConfig);
+        // Cervin (owner 2026-12-06: "il ne faut pas l'imposer"): Mario Kart World's recommended
+        // settings, when still on, are written into its own settings once and turned off; they
+        // are no longer applied over the player's settings at every start.
+        if (title_id == Settings::MarioKartWorldProgramId &&
+            Settings::values.mkw_recommended.GetValue()) {
+            Settings::SetMarioKartWorldRecommendedSettings(Settings::values, false);
+            Settings::values.mkw_recommended.SetValue(false);
+            Settings::values.mkw_recommended.SetGlobal(true);
+            per_game_config.SaveAllValues();
+            LOG_INFO(Config, "MKW recommended settings written into its own settings, no longer "
+                             "applied at each start");
+        }
         QtCommon::system->HIDCore().ReloadInputDevices();
         QtCommon::system->ApplySettings();
     }

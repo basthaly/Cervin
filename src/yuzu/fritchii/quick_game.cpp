@@ -180,6 +180,9 @@ void QuickGameBridge::Reload() {
 
     // The game's own options (owner 2026-12-06: at hand on its page too).
     options = option_source.read ? option_source.read(game.program_id) : QVariantList{};
+    if (option_source.page_game) {
+        option_source.page_game(game.program_id);
+    }
 
     addons.clear();
     for (const QString& line : game.addons.split(QChar(10))) {
@@ -325,6 +328,7 @@ void QuickGameBridge::manageSaves() {
 
 void QuickGameBridge::SetOptionSource(OptionSource source) {
     option_source = std::move(source);
+    emit changed();
 }
 
 void QuickGameBridge::setOption(int row, const QVariant& value) {
