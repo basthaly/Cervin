@@ -6,6 +6,7 @@
 #include <condition_variable>
 #include <mutex>
 #include <new>
+#include <optional>
 
 #include <cstdlib>
 
@@ -117,6 +118,20 @@ void DeviceMemory::TrimZeroPages(std::stop_token stop) {
                            static_cast<double>(phases.longest_call_us) / 1e3, phases.guest_calls,
                            static_cast<double>(phases.longest_guest_us) / 1e3);
     };
+    // Cervin (owner 2026-12-06, an MKW session): past the boot's heap clears, a pass only when
+    // RAM runs short. Mid-race passes took ~1.2 s each, lined up with freezes (40-48k page faults
+    // in a gap) and trimmed ~300 MiB the game used again, with 7 GB of RAM still free.
+    // CERVIN_ZERO_TRIM_LATE=1: every pass as before.
+    static const bool late_passes = [] {
+        const char* const value = std::getenv("CERVIN_ZERO_TRIM_LATE");
+        return value != nullptr && value[0] == '1';
+    }();
+    constexpr auto BootPhase = std::chrono::seconds{180};
+    constexpr u64 ShortOfRam = u64{6} << 30;
+    // The emulator starts this thread once, at launch: the boot phase runs from the first pass
+    // that trimmed a game's heap clears.
+    std::optional<std::chrono::steady_clock::time_point> game_start;
+    bool told_late = false;
     while (true) {
         {
             std::unique_lock lock{mutex};
@@ -124,6 +139,21 @@ void DeviceMemory::TrimZeroPages(std::stop_token stop) {
         }
         if (stop.stop_requested()) {
             return;
+        }
+        if (!late_passes && game_start &&
+            std::chrono::steady_clock::now() - *game_start > BootPhase) {
+            const u64 available = Common::GetProcessMemoryUsage().available_physical;
+            if (available == 0 || available >= ShortOfRam) {
+                if (!told_late) {
+                    told_late = true;
+                    LOG_INFO(HW_Memory,
+                             "Zero-page passes now only when under {} MiB of RAM is free ({} MiB "
+                             "now; CERVIN_ZERO_TRIM_LATE=1 keeps them)",
+                             ShortOfRam >> 20, available >> 20);
+                }
+                interval = std::chrono::seconds{60};
+                continue;
+            }
         }
         // Busy: over 32 MiB mapped, unmapped or protected in the last half second. At most 10
         // waits (5 s), then the pass runs anyway.
@@ -182,6 +212,9 @@ void DeviceMemory::TrimZeroPages(std::stop_token stop) {
             }
             interval = (std::min)(interval * 2, std::chrono::seconds{max_interval});
             continue;
+        }
+        if (!game_start) {
+            game_start = start;
         }
         // The game mapped through every wait (a fight spawning and killing every frame): don't
         // come back in 5 s, or the next pass lands in it again (fable52_answer_backdraw (b) 1).

@@ -16,6 +16,15 @@ Rectangle {
         openDetails = open
     }
     color: Theme.ground
+    // Over a running game (owner 2026-12-06): Escape goes back to it.
+    focus: true
+    Keys.onEscapePressed: event => {
+        if (settings.inGame) {
+            settings.goBack()
+        } else {
+            event.accepted = false
+        }
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -37,6 +46,11 @@ Rectangle {
                 anchors.margins: 18
                 anchors.topMargin: 28
                 spacing: 12
+                GhostButton {
+                    visible: settings.inGame
+                    text: "‹  " + qsTr("Back to the game")
+                    onClicked: settings.goBack()
+                }
                 Text {
                     text: qsTr("Settings")
                     color: Theme.text

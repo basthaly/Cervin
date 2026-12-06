@@ -408,6 +408,8 @@ private slots:
     void OnMenuInstallToNAND();
     void OnMenuRecentFile();
     void OnConfigure();
+    /// Cervin: Settings in Qt Quick (over a running game too); the classic dialog without them.
+    void OnSettingsPage();
     /// Asks whether Ocarina of Time runs at 60 or 30 FPS (Settings::values.oot_30fps).
     void AskOotFrameRate();
     void OnConfigureTas();

@@ -90,9 +90,15 @@ public:
     void OnEmulationStarting();
     /// The library's game with that program ID (as last listed), for the in-game menu.
     [[nodiscard]] std::optional<HomeGame> FindGame(u64 program_id) const;
-    /// The Qt Quick Settings (global, or for that game); the classic dialog without them.
-    void OpenSettingsPage(u64 program_id = 0) {
-        ShowSettingsView(program_id);
+    /// The Qt Quick Settings (global, or for that game); the classic dialog without them. Over a
+    /// running game they open over it (owner 2026-12-06: the in-game Settings were the old ones).
+    void OpenSettingsPage(u64 program_id = 0);
+    /// A game is stopping: Settings opened over it close.
+    void OnEmulationStopping();
+    /// Test hook (CERVIN_TEST_SETTINGS_OVERLAY): Settings as over a game, without one.
+    QWidget* TestSettingsOverlay() {
+        ShowSettingsOverlay();
+        return settings_overlay;
     }
 
 protected:
@@ -149,6 +155,13 @@ private:
     QWidget* game_view = nullptr;
     class QuickSettingsBridge* quick_settings = nullptr;
     QWidget* settings_view = nullptr;
+    /// Settings over a running game: a window of its own over the main window's centre (a Qt
+    /// Quick view can't be drawn over the game's render surface), with its own view.
+    QWidget* settings_overlay = nullptr;
+    void ShowSettingsOverlay();
+    void CloseSettingsOverlay();
+    void PlaceSettingsOverlay();
+    [[nodiscard]] bool SettingsOverlayShown() const;
     QWidget* settings_sub = nullptr; ///< ShowSettingsSubPage's page, while it shows
     QToolButton* library_button = nullptr;
     QToolButton* settings_button = nullptr;

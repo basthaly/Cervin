@@ -79,6 +79,7 @@
 #include "fritchii/max_resolution.h"
 #include "fritchii/occlusion_offer.h"
 #include "fritchii/fritchii_ui.h"
+#include "fritchii/home.h"
 #include "fritchii/perf_overlay.h"
 #include "fritchii/quick_menu.h"
 #include "fritchii/switches_window.h"
@@ -2114,7 +2115,7 @@ void MainWindow::ConnectMenuEvents() {
     ui->menu_Emulation->insertAction(ui->action_Configure, action_prepare_shaders_now);
     ui->menu_Emulation->insertSeparator(ui->action_Configure);
     connect_menu(action_prepare_shaders_now, &MainWindow::OnPrepareShadersNow);
-    connect_menu(ui->action_Configure, &MainWindow::OnConfigure);
+    connect_menu(ui->action_Configure, &MainWindow::OnSettingsPage);
     connect_menu(ui->action_Configure_Current_Game, &MainWindow::OnConfigurePerGame);
 
     // View
@@ -4319,6 +4320,14 @@ void MainWindow::OnConfigureControls(int player) {
     g_controls_player = player;
     OnConfigure();
     g_controls_player = -1;
+}
+
+void MainWindow::OnSettingsPage() {
+    if (fritchii_home != nullptr) {
+        fritchii_home->OpenSettingsPage();
+    } else {
+        OnConfigure();
+    }
 }
 
 void MainWindow::OnConfigure() {

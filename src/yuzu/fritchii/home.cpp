@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "yuzu/fritchii/home.h"
+#include "common/logging.h"
 
 #include <algorithm>
 #include <optional>
@@ -362,11 +363,7 @@ QWidget* Home::MakeRail() {
     settings_button = RailButton(QStringLiteral("sliders"), tr("Settings"));
     settings_button->setProperty("cervinRailItem", QStringLiteral("settings"));
     connect(settings_button, &QToolButton::clicked, this, [this] {
-        if (quick_settings != nullptr && !hooks.emulation_running()) {
-            ShowSettingsView();
-        } else {
-            hooks.open_settings();
-        }
+        OpenSettingsPage();
         SyncRail();
     });
 
@@ -517,13 +514,29 @@ QWidget* Home::MakePage() {
                           .save = hooks.save_settings,
                           .emulation_running = hooks.emulation_running,
                           .with_game_settings = hooks.with_game_settings,
-                          .open_classic = [this] { hooks.open_settings(); },
-                          .back = [this] { ShowHomeView(); },
+                          // Over a game, a classic window opens once Settings stepped aside
+                          // (they would hide it).
+                          .open_classic =
+                              [this] {
+                                  CloseSettingsOverlay();
+                                  hooks.open_settings();
+                              },
+                          .back =
+                              [this] {
+                                  if (SettingsOverlayShown()) {
+                                      CloseSettingsOverlay();
+                                  } else {
+                                      ShowHomeView();
+                                  }
+                              },
                           .add_folder = hooks.add_folder,
                           .games_changed = hooks.games_changed,
                           .open_controls =
                               [this](int player) {
-                                  if (!hooks.controls_page) {
+                                  // A controller page can't stay open in a game (see
+                                  // OnEmulationStarting): the classic window there.
+                                  if (!hooks.controls_page || SettingsOverlayShown()) {
+                                      CloseSettingsOverlay();
                                       hooks.open_controls(player);
                                       return;
                                   }
@@ -534,7 +547,13 @@ QWidget* Home::MakePage() {
                               },
                           .hotkeys_changed = hooks.hotkeys_changed,
                           .language_changed = hooks.language_changed,
-                          .open_game_page = [this](u64 program_id) { ShowSettingsView(program_id); },
+                          // A game's settings don't change while a game runs.
+                          .open_game_page =
+                              [this](u64 program_id) {
+                                  if (!SettingsOverlayShown()) {
+                                      ShowSettingsView(program_id);
+                                  }
+                              },
                           .hotkeys = hooks.hotkeys,
                       });
             if (QQuickWidget* const view_settings = quick_settings->MakeView(page)) {
@@ -1050,6 +1069,105 @@ void Home::ShowSettingsView(u64 program_id) {
     page_stack->setCurrentWidget(settings_view);
 }
 
+void Home::OpenSettingsPage(u64 program_id) {
+    if (quick_settings == nullptr) {
+        hooks.open_settings();
+        return;
+    }
+    if (hooks.emulation_running()) {
+        // The game in the main window: Settings over it. In a window of its own, the main
+        // window shows the home screen and Settings take their usual place.
+        if (hooks.single_window()) {
+            ShowSettingsOverlay();
+            return;
+        }
+        program_id = 0;
+    }
+    if (list_mode || !page->isVisible()) {
+        list_mode = false;
+        game_list->hide();
+        placeholder->hide();
+        rail->show();
+        page->show();
+    }
+    ShowSettingsView(program_id);
+}
+
+bool Home::SettingsOverlayShown() const {
+    return settings_overlay != nullptr && settings_overlay->isVisible();
+}
+
+void Home::ShowSettingsOverlay() {
+    if (settings_overlay == nullptr) {
+        settings_overlay = new QWidget(window, Qt::Tool | Qt::FramelessWindowHint |
+                                                   Qt::NoDropShadowWindowHint);
+        settings_overlay->setObjectName(QStringLiteral("CervinSettingsOverlay"));
+        auto* const layout = new QVBoxLayout(settings_overlay);
+        layout->setContentsMargins(0, 0, 0, 0);
+        QQuickWidget* const view = quick_settings->MakeView(settings_overlay);
+        if (view == nullptr) {
+            delete settings_overlay;
+            settings_overlay = nullptr;
+            hooks.open_settings();
+            return;
+        }
+        layout->addWidget(view);
+        window->installEventFilter(this);
+    }
+    std::vector<std::pair<QString, u64>> list;
+    for (const Game& game : games) {
+        if (game.program_id != 0) {
+            list.emplace_back(game.title, game.program_id);
+        }
+    }
+    quick_settings->SetGames(std::move(list));
+    quick_settings->SetInGame(true);
+    quick_settings->Reload();
+    PlaceSettingsOverlay();
+    settings_overlay->show();
+    settings_overlay->raise();
+    settings_overlay->activateWindow();
+    if (QWidget* const view = settings_overlay->findChild<QQuickWidget*>()) {
+        view->setFocus();
+    }
+    LOG_INFO(Frontend, "Settings: opened over the running game");
+}
+
+void Home::CloseSettingsOverlay() {
+    if (!SettingsOverlayShown()) {
+        return;
+    }
+    settings_overlay->hide();
+    quick_settings->SetInGame(false);
+    // The keys go back to the game.
+    window->activateWindow();
+    if (QWidget* const central = window->centralWidget()) {
+        for (QWidget* const child : central->findChildren<QWidget*>()) {
+            if (child->isVisible() && child->focusPolicy() != Qt::NoFocus &&
+                child->inherits("GRenderWindow")) {
+                child->setFocus();
+                break;
+            }
+        }
+    }
+}
+
+void Home::PlaceSettingsOverlay() {
+    if (settings_overlay == nullptr) {
+        return;
+    }
+    QWidget* const central = window->centralWidget();
+    if (central == nullptr) {
+        settings_overlay->setGeometry(window->geometry());
+        return;
+    }
+    settings_overlay->setGeometry(QRect(central->mapToGlobal(QPoint(0, 0)), central->size()));
+}
+
+void Home::OnEmulationStopping() {
+    CloseSettingsOverlay();
+}
+
 void Home::ShowSettingsSubPage(QWidget* sub) {
     CloseSettingsSubPage();
     settings_sub = sub;
@@ -1393,6 +1511,15 @@ bool Home::eventFilter(QObject* watched, QEvent* event) {
     // home page instead, unless the player asked for the full list.
     if (event->type() == QEvent::Show && (watched == game_list || watched == placeholder)) {
         QTimer::singleShot(0, this, &Home::Restore);
+    }
+    // Settings over a game follow the main window.
+    if (watched == window && SettingsOverlayShown() &&
+        (event->type() == QEvent::Move || event->type() == QEvent::Resize ||
+         event->type() == QEvent::WindowStateChange)) {
+        QTimer::singleShot(0, this, &Home::PlaceSettingsOverlay);
+    }
+    if (watched == window && event->type() == QEvent::Hide) {
+        CloseSettingsOverlay();
     }
     // Cervin: the grid's width changed: lay the cards out again (once the resizing settles).
     if (event->type() == QEvent::Resize && scroll != nullptr && watched == scroll->viewport() &&

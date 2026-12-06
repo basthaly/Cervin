@@ -39,6 +39,8 @@ class QuickSettingsBridge : public QObject {
     Q_PROPERTY(int level READ Level WRITE SetLevel NOTIFY changed)
     Q_PROPERTY(QString search READ Search WRITE SetSearch NOTIFY changed)
     Q_PROPERTY(bool running READ Running NOTIFY changed)
+    /// Shown over a running game (Escape menu): a "Back to the game" button.
+    Q_PROPERTY(bool inGame READ InGame NOTIFY changed)
     Q_PROPERTY(bool classic READ Classic NOTIFY changed)
     Q_PROPERTY(QVariantList levels READ Levels NOTIFY changed)
     Q_PROPERTY(QVariantList rows READ Rows NOTIFY changed)
@@ -110,6 +112,13 @@ public:
     [[nodiscard]] int Level() const { return level; }
     [[nodiscard]] QString Search() const { return search; }
     [[nodiscard]] bool Running() const;
+    [[nodiscard]] bool InGame() const {
+        return in_game;
+    }
+    void SetInGame(bool value) {
+        in_game = value;
+        emit changed();
+    }
     [[nodiscard]] bool Classic() const;
     [[nodiscard]] QVariantList Levels() const;
     [[nodiscard]] QVariantList Rows() const { return rows; }
@@ -250,6 +259,7 @@ private:
     int level = 0;
     u64 page_game = 0;
     bool game_ready = false;
+    bool in_game = false;
     QVariantList game_all;
     QVariantList game_symptoms;
     QVariantList game_duplicates;

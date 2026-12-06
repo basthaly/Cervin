@@ -8909,12 +8909,12 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
 <context>
     <name>FritchiiUi::Home</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/home.cpp" line="+709"/>
+        <location filename="../../src/yuzu/fritchii/home.cpp" line="+728"/>
         <source>Library</source>
         <translation>Bibliothèque</translation>
     </message>
     <message>
-        <location line="-347"/>
+        <location line="-365"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
@@ -8924,7 +8924,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Accueil</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+13"/>
         <source>Multiplayer</source>
         <translation>Multijoueur</translation>
     </message>
@@ -8934,26 +8934,26 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Menu</translation>
     </message>
     <message>
-        <location line="+258"/>
+        <location line="+280"/>
         <location line="+311"/>
-        <location line="+225"/>
+        <location line="+324"/>
         <source>Delete Shader Cache...</source>
         <translation>Supprimer le cache des shaders...</translation>
     </message>
     <message>
-        <location line="-579"/>
+        <location line="-678"/>
         <source>Saves</source>
         <translation>Sauvegardes</translation>
     </message>
     <message>
         <location line="+71"/>
         <location line="+276"/>
-        <location line="+225"/>
+        <location line="+324"/>
         <source>Play</source>
         <translation>Jouer</translation>
     </message>
     <message>
-        <location line="-581"/>
+        <location line="-680"/>
         <source>Search a game</source>
         <translation>Chercher un jeu</translation>
     </message>
@@ -9080,7 +9080,7 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Dernière partie %1</translation>
     </message>
     <message>
-        <location line="+138"/>
+        <location line="+237"/>
         <source>No favourites yet: right click a game in the detailed list to add it.</source>
         <translation>Pas encore de favoris : fais un clic droit sur un jeu dans la liste détaillée pour l&apos;ajouter.</translation>
     </message>
@@ -9205,8 +9205,8 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Sans limite (accéléré)</translation>
     </message>
     <message>
-        <location line="-350"/>
-        <location line="+373"/>
+        <location line="-449"/>
+        <location line="+472"/>
         <source>As in Settings</source>
         <translation>Comme les Paramètres</translation>
     </message>
@@ -11837,7 +11837,7 @@ ou clique pour parcourir</translation>
     </message>
     <message>
         <location line="+8"/>
-        <location filename="../../src/yuzu/main_window.cpp" line="+2303"/>
+        <location filename="../../src/yuzu/main_window.cpp" line="+2304"/>
         <source>&amp;Pause</source>
         <translation>&amp;Pause</translation>
     </message>
@@ -11993,7 +11993,7 @@ ou clique pour parcourir</translation>
     </message>
     <message>
         <location line="+11"/>
-        <location filename="../../src/yuzu/main_window.cpp" line="+3587"/>
+        <location filename="../../src/yuzu/main_window.cpp" line="+3595"/>
         <source>&amp;Start</source>
         <translation>&amp;Démarrer</translation>
     </message>
@@ -12095,7 +12095,7 @@ ou clique pour parcourir</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../../src/yuzu/main_window.cpp" line="-5430"/>
+        <location filename="../../src/yuzu/main_window.cpp" line="-5438"/>
         <location filename="../../src/qt_common/config/shared_translation.h" line="+30"/>
         <source>None</source>
         <translation>Aucun</translation>
@@ -12236,12 +12236,12 @@ Change à tout moment avec le bouton 60 FPS / 30 FPS en bas de la fenêtre.</tra
     </message>
     <message>
         <location line="+3"/>
-        <location line="+5000"/>
+        <location line="+5008"/>
         <source>60 FPS</source>
         <translation>60 FPS</translation>
     </message>
     <message>
-        <location line="-4999"/>
+        <location line="-5007"/>
         <source>30 FPS (lower-end PCs)</source>
         <translation>30 FPS (PC modestes)</translation>
     </message>
@@ -12322,7 +12322,7 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
     </message>
     <message>
         <location line="+115"/>
-        <location line="+4340"/>
+        <location line="+4348"/>
         <source>Ocarina of Time frame rate. Click to switch between 60 FPS and 30 FPS (lower-end PCs); it takes effect at once.</source>
         <translation>Fréquence d&apos;images d&apos;Ocarina of Time. Clique pour basculer entre 60 FPS et 30 FPS (PC modestes) ; l&apos;effet est immédiat.</translation>
     </message>
@@ -12347,7 +12347,7 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
         <translation>Mario Kart World : prendra effet au prochain lancement du jeu</translation>
     </message>
     <message>
-        <location line="-4287"/>
+        <location line="-4295"/>
         <source>&amp;Clear Recent Files</source>
         <translation>&amp;Effacer les fichiers récents</translation>
     </message>
@@ -12406,25 +12406,25 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
     </message>
     <message>
         <location line="+290"/>
-        <location line="+3015"/>
+        <location line="+3023"/>
         <source>(64-bit)</source>
         <translation>(64-bit)</translation>
     </message>
     <message>
-        <location line="-3015"/>
-        <location line="+3015"/>
+        <location line="-3023"/>
+        <location line="+3023"/>
         <source>(32-bit)</source>
         <translation>(32-bit)</translation>
     </message>
     <message>
-        <location line="-3014"/>
-        <location line="+3016"/>
+        <location line="-3022"/>
+        <location line="+3024"/>
         <source>%1 %2</source>
         <comment>%1 is the title name. %2 indicates if the title is 64-bit or 32-bit</comment>
         <translation>%1 %2</translation>
     </message>
     <message>
-        <location line="-2904"/>
+        <location line="-2912"/>
         <source>Closing software...</source>
         <translation>Fermeture du logiciel...</translation>
     </message>
@@ -12619,13 +12619,13 @@ La préparation se fait pendant que Cervin est en pause (Émulation &gt; Pause, 
     </message>
     <message>
         <location line="+53"/>
-        <location line="+2493"/>
+        <location line="+2501"/>
         <location line="+26"/>
         <source>NX Archive</source>
         <translation>Archive NX</translation>
     </message>
     <message>
-        <location line="-2518"/>
+        <location line="-2526"/>
         <source>Wait for the NX metadata edit to finish before starting a game.</source>
         <translation>Attends la fin de la modification des métadonnées NX avant de lancer un jeu.</translation>
     </message>
@@ -12836,7 +12836,7 @@ N&apos;utilise cette fonction que pour installer des mises à jour et des DLC.</
         <translation>Impossible d&apos;ouvrir l&apos;URL « %1 ».</translation>
     </message>
     <message>
-        <location line="+350"/>
+        <location line="+358"/>
         <source>Restore Settings</source>
         <translation>Restaurer les paramètres</translation>
     </message>
@@ -13373,7 +13373,7 @@ Pour en créer, ferme le jeu, fais un clic droit dessus dans la liste des jeux e
         <translation>Vitesse : %1%</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+356"/>
+        <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="+366"/>
         <location filename="../../src/yuzu/main_window.cpp" line="+3"/>
         <source>Game: %1 FPS</source>
         <translation>Jeu : %1 FPS</translation>
@@ -13781,7 +13781,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
         <translation>Null</translation>
     </message>
     <message>
-        <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="-295"/>
+        <location filename="../../src/yuzu/fritchii/main_window_fritchii.cpp" line="-305"/>
         <source>Delete Shader Cache</source>
         <translation>Supprimer le cache des shaders</translation>
     </message>
@@ -13811,7 +13811,7 @@ Veux-tu passer outre et quitter quand même ?</translation>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location line="+194"/>
+        <location line="+204"/>
         <source>the game</source>
         <translation>le jeu</translation>
     </message>
@@ -20649,7 +20649,12 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
 <context>
     <name>SettingsView</name>
     <message>
-        <location filename="../../src/yuzu/fritchii/qml/SettingsView.qml" line="+41"/>
+        <location filename="../../src/yuzu/fritchii/qml/SettingsView.qml" line="+51"/>
+        <source>Back to the game</source>
+        <translation>Retour au jeu</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>

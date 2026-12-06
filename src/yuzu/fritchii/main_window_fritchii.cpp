@@ -154,7 +154,15 @@ void MainWindow::SetUpFritchiiUi() {
                           ui->menu_Help},
         // Cervin: the home page's quick settings read and write the game's own settings, as
         // OpenPerGameConfiguration does, while no game runs.
-        .save_settings = [this] { OnSaveConfig(); },
+        .save_settings =
+            [this] {
+                OnSaveConfig();
+                // Settings over a running game: the change reaches it, as the classic dialog's OK.
+                if (emulation_running && QtCommon::system) {
+                    UpdateStatusButtons();
+                    QtCommon::system->ApplySettings();
+                }
+            },
         .games_changed =
             [this] {
                 game_list->PopulateAsync(UISettings::values.game_dirs);
@@ -218,6 +226,8 @@ void MainWindow::SetUpFritchiiUi() {
                                          game_list_placeholder, std::move(home));
     connect(this, &MainWindow::EmulationStarting, fritchii_home,
             &FritchiiUi::Home::OnEmulationStarting);
+    connect(this, &MainWindow::EmulationStopping, fritchii_home,
+            &FritchiiUi::Home::OnEmulationStopping);
 
     // In-game controls: Escape and its menu only (owner 2026-11-30: the strip at the top of the
     // game is gone); a hint says so for a few seconds when a game starts (below).
@@ -444,6 +454,30 @@ void MainWindow::SetUpFritchiiUi() {
                 });
             }
             QTimer::singleShot(13500, this, &QWidget::close);
+        });
+    }
+    // Cervin test hook: CERVIN_TEST_SETTINGS_OVERLAY=<file.png>: Settings as they open over a
+    // game (no game needed), then Back to the game: <file> and quits.
+    if (const char* shot = std::getenv("CERVIN_TEST_SETTINGS_OVERLAY"); shot && shot[0] != 0) {
+        const QString file = QString::fromLocal8Bit(shot);
+        QTimer::singleShot(8000, this, [this, file] {
+            resize(1440, 900);
+            QWidget* const overlay = fritchii_home->TestSettingsOverlay();
+            QTimer::singleShot(1500, this, [this, file, overlay] {
+                if (overlay != nullptr) {
+                    overlay->grab().save(file);
+                    LOG_INFO(Frontend, "Test: overlay {}x{} shown={}", overlay->width(),
+                             overlay->height(), overlay->isVisible());
+                }
+                if (auto* const bridge = findChild<FritchiiUi::QuickSettingsBridge*>()) {
+                    bridge->goBack();
+                }
+                QTimer::singleShot(500, this, [this, overlay] {
+                    LOG_INFO(Frontend, "Test: after Back, overlay shown={}",
+                             overlay != nullptr && overlay->isVisible());
+                    close();
+                });
+            });
         });
     }
     // Cervin test hook: CERVIN_TEST_QUICK_SETTINGS=<file.png>: the Qt Quick Settings (global, then
