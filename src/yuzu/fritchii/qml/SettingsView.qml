@@ -807,81 +807,69 @@ Rectangle {
                         width: parent.width - 16
                         Repeater {
                             model: settings.rows
-                            delegate: SettingRow {
-                                id: settingRow
+                            delegate: Column {
+                                id: rowBlock
                                 required property var modelData
+                                required property int index
                                 width: rows.width
-                                title: modelData.label
-                                description: modelData.description
-                                details: modelData.details
-                                showOverride: modelData.perGame
-                                overridden: modelData.overridden
-                                enabled: modelData.enabled
-                                opacity: modelData.enabled ? 1 : 0.5
-                                onReset: settings.resetToGlobal(modelData.row)
 
-                                Loader {
-                                    sourceComponent: settingRow.modelData.kind === "bool" ? toggleControl
-                                                   : settingRow.modelData.kind === "enum"
-                                                     ? (settingRow.modelData.options.length <= 3 && settingRow.modelData.options.join("").length < 34 ? segControl : comboControl)
-                                                   : settingRow.modelData.kind === "range" ? rangeControl
-                                                   : numberControl
-                                }
-                                Component {
-                                    id: toggleControl
-                                    Toggle {
-                                        checked: settingRow.modelData.current
-                                        onToggled: (on) => settings.setValue(settingRow.modelData.row, on)
+                                // Settings > Games (owner 2026-12-06): each game under its name,
+                                // its options in parts.
+                                Item {
+                                    visible: rowBlock.modelData.sectionStart === true
+                                    width: parent.width
+                                    height: visible ? sectionTitle.implicitHeight + (rowBlock.index > 0 ? 34 : 14) : 0
+                                    Rectangle {
+                                        visible: rowBlock.index > 0
+                                        x: 18
+                                        y: 8
+                                        width: parent.width - 36
+                                        height: 1
+                                        color: Theme.line
+                                    }
+                                    Text {
+                                        id: sectionTitle
+                                        x: 18
+                                        anchors.bottom: parent.bottom
+                                        text: rowBlock.modelData.section || ""
+                                        color: Theme.text
+                                        font.pixelSize: 19
+                                        font.weight: Font.Bold
+                                        font.letterSpacing: -0.2
                                     }
                                 }
-                                Component {
-                                    id: segControl
-                                    Segmented {
-                                        options: settingRow.modelData.options
-                                        current: settingRow.modelData.current
-                                        onPicked: (index) => settings.setValue(settingRow.modelData.row, index)
+                                Item {
+                                    visible: rowBlock.modelData.groupStart === true
+                                    width: parent.width
+                                    height: visible ? groupTitle.implicitHeight + 16 : 0
+                                    Text {
+                                        id: groupTitle
+                                        x: 18
+                                        anchors.bottom: parent.bottom
+                                        anchors.bottomMargin: 2
+                                        text: (rowBlock.modelData.group || "").toUpperCase()
+                                        color: Theme.accentText
+                                        font.pixelSize: 11
+                                        font.weight: Font.DemiBold
+                                        font.letterSpacing: 1.1
                                     }
                                 }
-                                Component {
-                                    id: comboControl
-                                    Combo {
-                                        implicitWidth: 300
-                                        model: settingRow.modelData.options
-                                        currentIndex: settingRow.modelData.current
-                                        onActivated: (index) => settings.setValue(settingRow.modelData.row, index)
-                                    }
-                                }
-                                Component {
-                                    id: rangeControl
-                                    Row {
-                                        spacing: 12
-                                        Slider {
-                                            id: slider
-                                            width: 220
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            from: settingRow.modelData.min
-                                            to: settingRow.modelData.max
-                                            stepSize: 1
-                                            value: settingRow.modelData.current
-                                            onPressedChanged: if (!pressed) settings.setValue(settingRow.modelData.row, Math.round(value))
-                                        }
-                                        Text {
-                                            anchors.verticalCenter: parent.verticalCenter
-                                            text: Math.round(slider.value) + (settingRow.modelData.percent ? " %" : "")
-                                            color: Theme.text
-                                            font.pixelSize: 14
-                                            font.weight: Font.DemiBold
-                                        }
-                                    }
-                                }
-                                Component {
-                                    id: numberControl
-                                    SpinBox {
-                                        from: -999999
-                                        to: 999999
-                                        editable: true
-                                        value: settingRow.modelData.current
-                                        onValueModified: settings.setValue(settingRow.modelData.row, value)
+
+                                SettingRow {
+                                    id: settingRow
+                                    width: parent.width
+                                    title: rowBlock.modelData.label
+                                    description: rowBlock.modelData.description
+                                    details: rowBlock.modelData.details
+                                    showOverride: rowBlock.modelData.perGame
+                                    overridden: rowBlock.modelData.overridden
+                                    enabled: rowBlock.modelData.enabled
+                                    opacity: rowBlock.modelData.enabled ? 1 : 0.5
+                                    onReset: settings.resetToGlobal(rowBlock.modelData.row)
+
+                                    SettingControl {
+                                        entry: rowBlock.modelData
+                                        onPicked: (value) => settings.setValue(rowBlock.modelData.row, value)
                                     }
                                 }
                             }
@@ -890,7 +878,9 @@ Rectangle {
                 }
                 Text {
                     visible: settings.rows.length === 0 && Object.keys(settings.extra).length === 0
-                    text: qsTr("No setting matches.")
+                    text: settings.category === 1 && settings.scope > 0 && settings.search === ""
+                          ? qsTr("This game has no options of its own: its settings are in the other pages.")
+                          : qsTr("No setting matches.")
                     color: Theme.textFaint
                     font.pixelSize: 14
                 }

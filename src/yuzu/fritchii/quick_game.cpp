@@ -178,6 +178,9 @@ void QuickGameBridge::Reload() {
         choices.append(entry);
     }
 
+    // The game's own options (owner 2026-12-06: at hand on its page too).
+    options = option_source.read ? option_source.read(game.program_id) : QVariantList{};
+
     addons.clear();
     for (const QString& line : game.addons.split(QChar(10))) {
         if (!line.trimmed().isEmpty()) {
@@ -318,6 +321,19 @@ void QuickGameBridge::manageSaves() {
     QTimer::singleShot(0, this, [=, this] {
         ShowSavesWindow(window, hooks.emulation_running);
     });
+}
+
+void QuickGameBridge::SetOptionSource(OptionSource source) {
+    option_source = std::move(source);
+}
+
+void QuickGameBridge::setOption(int row, const QVariant& value) {
+    if (!option_source.write || !option_source.read) {
+        return;
+    }
+    option_source.write(game.program_id, row, value);
+    options = option_source.read(game.program_id);
+    emit changed();
 }
 
 void QuickGameBridge::runAction(int index) {

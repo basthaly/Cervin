@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import QtQuick
+import QtQuick.Controls.Basic
+
+// The control of one setting row (as QuickSettingsBridge builds them: kind, options, current,
+// min, max, percent): a toggle, a segmented choice, a list, a slider or a number. Used by
+// Settings and by a game's page (its own options). `picked` gives the new value.
+Loader {
+    id: control
+    property var entry: ({})
+    signal picked(var value)
+
+    sourceComponent: entry.kind === "bool" ? toggleControl
+                   : entry.kind === "enum"
+                     ? (entry.options.length <= 3 && entry.options.join("").length < 34 ? segControl : comboControl)
+                   : entry.kind === "range" ? rangeControl
+                   : numberControl
+
+    Component {
+        id: toggleControl
+        Toggle {
+            checked: control.entry.current
+            onToggled: (on) => control.picked(on)
+        }
+    }
+    Component {
+        id: segControl
+        Segmented {
+            options: control.entry.options
+            current: control.entry.current
+            onPicked: (index) => control.picked(index)
+        }
+    }
+    Component {
+        id: comboControl
+        Combo {
+            implicitWidth: 300
+            model: control.entry.options
+            currentIndex: control.entry.current
+            onActivated: (index) => control.picked(index)
+        }
+    }
+    Component {
+        id: rangeControl
+        Row {
+            spacing: 12
+            Slider {
+                id: slider
+                width: 220
+                anchors.verticalCenter: parent.verticalCenter
+                from: control.entry.min
+                to: control.entry.max
+                stepSize: 1
+                value: control.entry.current
+                onPressedChanged: if (!pressed) control.picked(Math.round(value))
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Math.round(slider.value) + (control.entry.percent ? " %" : "")
+                color: Theme.text
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+            }
+        }
+    }
+    Component {
+        id: numberControl
+        SpinBox {
+            from: -999999
+            to: 999999
+            editable: true
+            value: control.entry.current
+            onValueModified: control.picked(value)
+        }
+    }
+}

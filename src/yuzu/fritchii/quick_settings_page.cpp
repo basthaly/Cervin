@@ -44,6 +44,15 @@ QuickSettingsBridge::QuickSettingsBridge(QObject* parent, Hooks hooks_)
     : QObject(parent), hooks{std::move(hooks_)} {
     translations = ConfigurationShared::InitializeTranslations(this);
     enumerations = ConfigurationShared::ComboboxEnumeration(this);
+    // The classic dialog fills VSync from the card's present modes, so the shared list has no
+    // names for it: the row was missing and the recommendations said "3" (owner 2026-12-06).
+    enumerations->try_emplace(
+        Settings::EnumMetadata<Settings::VSyncMode>::Index(),
+        ConfigurationShared::ComboboxTranslations{
+            {static_cast<u32>(Settings::VSyncMode::Immediate), tr("Off (Immediate)")},
+            {static_cast<u32>(Settings::VSyncMode::Mailbox), tr("Mailbox")},
+            {static_cast<u32>(Settings::VSyncMode::Fifo), tr("On (FIFO)")},
+            {static_cast<u32>(Settings::VSyncMode::FifoRelaxed), tr("FIFO Relaxed")}});
 
     auto& v = Settings::values;
     auto& ui = UISettings::values;
@@ -69,14 +78,25 @@ QuickSettingsBridge::QuickSettingsBridge(QObject* parent, Hooks hooks_)
     add(v.renderer_backend, Graphics, Essential, true);
     add(v.vulkan_device, Graphics, Essential, true);
     add(v.fullscreen_mode, Graphics, Essential, true);
-    // Games (owner 2026-11-30: apart from the settings for every game): Ocarina of Time, then
-    // Mario Kart World. A game's page shows only its own.
-    for (Settings::BasicSetting* const setting : std::initializer_list<Settings::BasicSetting*>{
-             &v.oot_30fps, &v.oot_anti_aliasing, &v.oot_high_refresh_cap, &v.oot_dlss_jitter,
-             &v.oot_texture_sharpness, &v.oot_lod_bias_custom, &v.oot_movie_upscale,
-             &v.occlusion_speedup, &v.mkw_30fps, &v.mkw_dynamic_fps}) {
-        add(*setting, Games, Essential);
-    }
+    // Games (owner 2026-11-30: apart from the settings for every game): each game under its
+    // name, its options in parts (owner 2026-12-06: "c'est rangé tout en bordel"). A game's
+    // scope, and the game's page, show only its own.
+    const auto game_option = [this](Settings::BasicSetting& setting, u64 game,
+                                    const QString& group) {
+        entries.push_back({&setting, Games, Essential, false, {}, {}, game, group});
+    };
+    const QString frame_rate = tr("Frame rate");
+    const QString picture = tr("Picture");
+    game_option(v.oot_30fps, OcarinaOfTime, frame_rate);
+    game_option(v.oot_high_refresh_cap, OcarinaOfTime, frame_rate);
+    game_option(v.oot_anti_aliasing, OcarinaOfTime, picture);
+    game_option(v.oot_dlss_jitter, OcarinaOfTime, picture);
+    game_option(v.oot_texture_sharpness, OcarinaOfTime, picture);
+    game_option(v.oot_lod_bias_custom, OcarinaOfTime, picture);
+    game_option(v.oot_movie_upscale, OcarinaOfTime, tr("Videos"));
+    game_option(v.occlusion_speedup, OcarinaOfTime, tr("Performance"));
+    game_option(v.mkw_30fps, Settings::MarioKartWorldProgramId, frame_rate);
+    game_option(v.mkw_dynamic_fps, Settings::MarioKartWorldProgramId, frame_rate);
     // Graphics, advanced.
     add(v.nvidia_dlss_preset, Graphics, Advanced);
     add(v.anti_aliasing, Graphics, Advanced);
@@ -320,6 +340,196 @@ QString QuickSettingsBridge::ValueText(const Settings::BasicSetting* setting,
     return QString::fromStdString(value);
 }
 
+QString QuickSettingsBridge::EntryLabel(const Entry& entry) const {
+    if (!entry.label.isEmpty()) {
+        return entry.label;
+    }
+    const auto translation = translations->find(entry.setting->Id());
+    return translation != translations->end() ? Label(translation->second.first)
+                                              : QString::fromStdString(entry.setting->GetLabel());
+}
+
+QString QuickSettingsBridge::EntryDescription(const Entry& entry) const {
+    if (!entry.description.isEmpty()) {
+        return entry.description;
+    }
+    const auto translation = translations->find(entry.setting->Id());
+    return translation != translations->end() ? translation->second.second : QString{};
+}
+
+QString QuickSettingsBridge::GameName(u64 program_id) {
+    if (program_id == OcarinaOfTime) {
+        return QStringLiteral("The Legend of Zelda: Ocarina of Time");
+    }
+    if (program_id == Settings::MarioKartWorldProgramId) {
+        return QStringLiteral("Mario Kart World");
+    }
+    return QStringLiteral("%1").arg(program_id, 16, 16, QLatin1Char('0')).toUpper();
+}
+
+bool QuickSettingsBridge::FillControl(QVariantMap& row, QStringList& choice_values,
+                                      const Settings::BasicSetting* setting,
+                                      const std::string& value) const {
+    if (const auto [values, texts] = Choices(setting); !values.isEmpty()) {
+        // A text setting with a list of its own (network interface, language).
+        choice_values = values;
+        row[QStringLiteral("kind")] = QStringLiteral("enum");
+        row[QStringLiteral("options")] = texts;
+        row[QStringLiteral("current")] =
+            (std::max)(0, static_cast<int>(values.indexOf(QString::fromStdString(value))));
+        return true;
+    }
+    if (setting->IsEnum()) {
+        QStringList options;
+        int current = 0;
+        if (const auto it = enumerations->find(setting->EnumIndex()); it != enumerations->end()) {
+            const u32 number = static_cast<u32>(std::strtoul(value.c_str(), nullptr, 10));
+            for (size_t j = 0; j < it->second.size(); ++j) {
+                options.append(it->second[j].second);
+                if (it->second[j].first == number) {
+                    current = static_cast<int>(j);
+                }
+            }
+        }
+        if (options.isEmpty()) {
+            return false;
+        }
+        row[QStringLiteral("kind")] = QStringLiteral("enum");
+        row[QStringLiteral("options")] = options;
+        row[QStringLiteral("current")] = current;
+        return true;
+    }
+    if (value == "true" || value == "false") {
+        row[QStringLiteral("kind")] = QStringLiteral("bool");
+        row[QStringLiteral("current")] = value == "true";
+        return true;
+    }
+    if (setting->Ranged() && setting->IsIntegral()) {
+        row[QStringLiteral("kind")] = QStringLiteral("range");
+        row[QStringLiteral("current")] = std::atoi(value.c_str());
+        row[QStringLiteral("min")] = std::atoi(setting->MinVal().c_str());
+        row[QStringLiteral("max")] = std::atoi(setting->MaxVal().c_str());
+        row[QStringLiteral("percent")] =
+            (setting->Specialization() & Settings::Specialization::Percentage) != 0;
+        return true;
+    }
+    if (setting->IsIntegral()) {
+        row[QStringLiteral("kind")] = QStringLiteral("number");
+        row[QStringLiteral("current")] = std::atoi(value.c_str());
+        return true;
+    }
+    return false;
+}
+
+std::optional<std::string> QuickSettingsBridge::TextFor(const Settings::BasicSetting* setting,
+                                                        const QStringList& choices,
+                                                        const QVariant& value) const {
+    if (!choices.isEmpty()) {
+        const int index = value.toInt();
+        if (index < 0 || index >= choices.size()) {
+            return std::nullopt;
+        }
+        return choices[index].toStdString();
+    }
+    if (setting->IsEnum()) {
+        const auto it = enumerations->find(setting->EnumIndex());
+        const int index = value.toInt();
+        if (it == enumerations->end() || index < 0 ||
+            index >= static_cast<int>(it->second.size())) {
+            return std::nullopt;
+        }
+        return std::to_string(it->second[static_cast<size_t>(index)].first);
+    }
+    if (value.typeId() == QMetaType::Bool) {
+        return value.toBool() ? "true" : "false";
+    }
+    return std::to_string(value.toInt());
+}
+
+QVariantList QuickSettingsBridge::GameOptions(u64 program_id) {
+    option_entries.clear();
+    option_values.clear();
+    const bool running = Running();
+    std::vector<std::pair<bool, std::string>> own(entries.size(), {false, {}});
+    if (hooks.with_game_settings && !running) {
+        hooks.with_game_settings(program_id, [&] {
+            for (size_t i = 0; i < entries.size(); ++i) {
+                Settings::BasicSetting* const setting = entries[i].setting;
+                if (entries[i].game == program_id && setting->Switchable() &&
+                    !setting->UsingGlobal()) {
+                    own[i] = {true, setting->ToString()};
+                }
+            }
+            return false;
+        });
+    }
+    QVariantList list;
+    QString last_group;
+    for (size_t i = 0; i < entries.size(); ++i) {
+        const Entry& entry = entries[i];
+        if (entry.category != Games || entry.game != program_id) {
+            continue;
+        }
+        Settings::BasicSetting* const setting = entry.setting;
+        const std::string value = own[i].first ? own[i].second
+                                  : setting->Switchable() ? setting->ToStringGlobal()
+                                                          : setting->ToString();
+        const QString description = EntryDescription(entry);
+        QVariantMap row;
+        row[QStringLiteral("row")] = static_cast<int>(option_entries.size());
+        row[QStringLiteral("label")] = EntryLabel(entry);
+        const QString first = description.section(QChar(10), 0, 0).trimmed();
+        row[QStringLiteral("description")] = first;
+        row[QStringLiteral("details")] = description.trimmed() != first ? description.trimmed() : QString{};
+        row[QStringLiteral("group")] = entry.group;
+        row[QStringLiteral("groupStart")] = entry.group != last_group;
+        row[QStringLiteral("enabled")] = !running || (setting->RuntimeModifiable() && !own[i].first);
+        QStringList choice_values;
+        if (!FillControl(row, choice_values, setting, value)) {
+            continue;
+        }
+        last_group = entry.group;
+        list.append(row);
+        option_entries.push_back(static_cast<int>(i));
+        option_values.push_back(choice_values);
+    }
+    return list;
+}
+
+void QuickSettingsBridge::SetGameOption(u64 program_id, int row, const QVariant& value) {
+    if (row < 0 || row >= static_cast<int>(option_entries.size())) {
+        return;
+    }
+    Settings::BasicSetting* const setting = entries[static_cast<size_t>(option_entries[row])].setting;
+    const std::optional<std::string> text =
+        TextFor(setting, option_values[static_cast<size_t>(row)], value);
+    if (!text) {
+        return;
+    }
+    // The game's own value when it has one (set from its scope in Settings), else the global
+    // one: the page and Settings > Games then always agree.
+    bool own = false;
+    if (setting->Switchable() && hooks.with_game_settings && !Running()) {
+        hooks.with_game_settings(program_id, [&] {
+            own = !setting->UsingGlobal();
+            if (own) {
+                setting->LoadString(*text);
+            }
+            return own;
+        });
+    }
+    LOG_INFO(Frontend, "Settings: {} = {} (from the game's page{})", setting->GetLabel(), *text,
+             own ? ", this game" : "");
+    if (!own) {
+        Settings::SetConfiguringGlobal(true);
+        setting->LoadString(*text);
+        if (hooks.save) {
+            hooks.save();
+        }
+    }
+    Rebuild();
+}
+
 void QuickSettingsBridge::Rebuild() {
     const u64 game = ScopeGame();
     const bool running = Running();
@@ -342,27 +552,23 @@ void QuickSettingsBridge::Rebuild() {
     rows.clear();
     shown.clear();
     row_values.clear();
+    QString last_section;
+    QString last_group;
     for (size_t i = 0; i < entries.size(); ++i) {
         const Entry& entry = entries[i];
         Settings::BasicSetting* const setting = entry.setting;
-        if (game != 0 && (entry.global_only || !setting->Switchable())) {
+        // A game's own options (Settings > Games) show in that game's scope even when they are
+        // global only (mkw_30fps...): there is one value, for every session of that game. The
+        // page was empty for Mario Kart World before (owner 2026-12-06).
+        const bool game_option = entry.category == Games && entry.game != 0;
+        if (game != 0 && !game_option && (entry.global_only || !setting->Switchable())) {
             continue;
         }
-        // A game's own settings (oot_..., mkw_...) only on that game's page.
-        const std::string& key = setting->GetLabel();
-        if (game != 0 && (((key.starts_with("oot_") || key == "occlusion_speedup") &&
-                           game != OcarinaOfTime) ||
-                          (key.starts_with("mkw_") && game != Settings::MarioKartWorldProgramId))) {
+        if (game != 0 && game_option && entry.game != game) {
             continue;
         }
-        const auto translation = translations->find(setting->Id());
-        const QString label = !entry.label.isEmpty() ? entry.label
-                              : translation != translations->end()
-                                  ? Label(translation->second.first)
-                                  : QString::fromStdString(setting->GetLabel());
-        const QString description = !entry.description.isEmpty() ? entry.description
-                                    : translation != translations->end() ? translation->second.second
-                                                                         : QString{};
+        const QString label = EntryLabel(entry);
+        const QString description = EntryDescription(entry);
         if (label.isEmpty()) {
             continue;
         }
@@ -378,6 +584,7 @@ void QuickSettingsBridge::Rebuild() {
         const std::string value = own[i].first ? own[i].second
                                   : setting->Switchable() ? setting->ToStringGlobal()
                                                           : setting->ToString();
+        const bool per_game = game != 0 && setting->Switchable();
         QVariantMap row;
         row[QStringLiteral("row")] = static_cast<int>(shown.size());
         row[QStringLiteral("label")] = label;
@@ -386,52 +593,23 @@ void QuickSettingsBridge::Rebuild() {
         row[QStringLiteral("description")] = first;
         row[QStringLiteral("details")] = description.trimmed() != first ? description.trimmed() : QString{};
         row[QStringLiteral("overridden")] = own[i].first;
-        row[QStringLiteral("perGame")] = game != 0;
+        row[QStringLiteral("perGame")] = per_game;
         row[QStringLiteral("enabled")] =
-            (!running || setting->RuntimeModifiable()) && (game == 0 || !running);
+            (!running || setting->RuntimeModifiable()) && (!per_game || !running);
+        // Headings: the game (in the global scope), then the part of its options.
+        const QString section = game_option && game == 0 ? GameName(entry.game) : QString{};
+        const QString group = game_option ? entry.group : QString{};
+        row[QStringLiteral("section")] = section;
+        row[QStringLiteral("group")] = group;
+        row[QStringLiteral("sectionStart")] = !section.isEmpty() && section != last_section;
+        row[QStringLiteral("groupStart")] =
+            !group.isEmpty() && (group != last_group || section != last_section);
         QStringList choice_values;
-        if (const auto [values, texts] = Choices(setting); !values.isEmpty()) {
-            // A text setting with a list of its own (network interface, language).
-            choice_values = values;
-            row[QStringLiteral("kind")] = QStringLiteral("enum");
-            row[QStringLiteral("options")] = texts;
-            row[QStringLiteral("current")] =
-                (std::max)(0, static_cast<int>(values.indexOf(QString::fromStdString(value))));
-        } else if (setting->IsEnum()) {
-            QStringList options;
-            int current = 0;
-            if (const auto it = enumerations->find(setting->EnumIndex());
-                it != enumerations->end()) {
-                const u32 number = static_cast<u32>(std::strtoul(value.c_str(), nullptr, 10));
-                for (size_t j = 0; j < it->second.size(); ++j) {
-                    options.append(it->second[j].second);
-                    if (it->second[j].first == number) {
-                        current = static_cast<int>(j);
-                    }
-                }
-            }
-            if (options.isEmpty()) {
-                continue;
-            }
-            row[QStringLiteral("kind")] = QStringLiteral("enum");
-            row[QStringLiteral("options")] = options;
-            row[QStringLiteral("current")] = current;
-        } else if (value == "true" || value == "false") {
-            row[QStringLiteral("kind")] = QStringLiteral("bool");
-            row[QStringLiteral("current")] = value == "true";
-        } else if (setting->Ranged() && setting->IsIntegral()) {
-            row[QStringLiteral("kind")] = QStringLiteral("range");
-            row[QStringLiteral("current")] = std::atoi(value.c_str());
-            row[QStringLiteral("min")] = std::atoi(setting->MinVal().c_str());
-            row[QStringLiteral("max")] = std::atoi(setting->MaxVal().c_str());
-            row[QStringLiteral("percent")] =
-                (setting->Specialization() & Settings::Specialization::Percentage) != 0;
-        } else if (setting->IsIntegral()) {
-            row[QStringLiteral("kind")] = QStringLiteral("number");
-            row[QStringLiteral("current")] = std::atoi(value.c_str());
-        } else {
+        if (!FillControl(row, choice_values, setting, value)) {
             continue; // text and device lists stay in the classic dialog
         }
+        last_section = section;
+        last_group = group;
         rows.append(row);
         shown.push_back(static_cast<int>(i));
         row_values.push_back(choice_values);
@@ -464,16 +642,24 @@ void QuickSettingsBridge::BuildRecommendations() {
     const bool amd = card.contains(QStringLiteral("AMD"), Qt::CaseInsensitive) ||
                      card.contains(QStringLiteral("Radeon"), Qt::CaseInsensitive);
     if (game == MarioKartWorldProgramId) {
+        // Reviewed 2026-12-06 from the owner's tests (Lakitu hunt, then the lag logs of v1.1.19):
+        // GPU clocks on Normal made the game's dynamic resolution churn (7 s of image creation
+        // in 7 minutes), Overclock plus forced maximum clocks cut the hitches from 49 to 16 a
+        // minute; CPU "Accurate" brought nothing. Handheld mode is no longer pushed: those tests
+        // ran in TV mode, smooth at 30 FPS. Kept in step with
+        // Settings::SetMarioKartWorldRecommendedSettings, applied at each start when they are on.
         reco_title = tr("Recommended settings for Mario Kart World");
         list = {
             {&v.resolution_setup, Value(ResolutionSetup::Res1X), tr("The size the game is made for")},
             {&v.gpu_accuracy, Value(GpuAccuracy::Low), tr("Faster, tested on this game")},
+            {&v.gpu_clock, Value(GpuClock::Overclock), tr("The game's dynamic resolution stops churning")},
+            {&v.renderer_force_max_clock, "true", tr("Less waiting when the game reads the graphics card")},
+            {&v.cpu_accuracy, Value(CpuAccuracy::Auto), tr("Accurate is slower and fixes nothing here")},
             {&v.use_asynchronous_shaders, "true", tr("Fewer stutters the first time")},
             {&v.astc_recompression, Value(AstcRecompression::Bc3), tr("The game fills video memory fast")},
             {&v.vram_usage_mode, Value(VramUsageMode::Conservative), tr("Avoids running out of memory in a race")},
             {&v.use_reactive_flushing, "false", tr("Less waiting for the processor")},
             {&v.vsync_mode, Value(VSyncMode::FifoRelaxed), tr("No tearing, little delay")},
-            {&v.use_docked_mode, Value(ConsoleMode::Handheld), tr("Smaller picture, more FPS")},
             {&v.scaling_filter, Value(ScalingFilter::ScaleForce), tr("More natural upscaling")},
             {&v.anti_aliasing, Value(AntiAliasing::Fxaa), tr("Softer edges, cheap")},
         };
@@ -535,7 +721,8 @@ void QuickSettingsBridge::BuildRecommendations() {
 void QuickSettingsBridge::Write(Settings::BasicSetting* setting, const std::string& value,
                                 bool reset) {
     const u64 game = ScopeGame();
-    if (game != 0) {
+    // A global-only option shown in a game's scope (Settings > Games) is written globally.
+    if (game != 0 && setting->Switchable()) {
         if (!hooks.with_game_settings || Running()) {
             return;
         }
@@ -565,29 +752,14 @@ void QuickSettingsBridge::setValue(int row, const QVariant& value) {
         return;
     }
     Settings::BasicSetting* const setting = entries[static_cast<size_t>(shown[row])].setting;
-    std::string text;
-    const QStringList& choices = row_values[static_cast<size_t>(row)];
-    if (!choices.isEmpty()) {
-        const int index = value.toInt();
-        if (index < 0 || index >= choices.size()) {
-            return;
-        }
-        text = choices[index].toStdString();
-    } else if (setting->IsEnum()) {
-        const auto it = enumerations->find(setting->EnumIndex());
-        const int index = value.toInt();
-        if (it == enumerations->end() || index < 0 ||
-            index >= static_cast<int>(it->second.size())) {
-            return;
-        }
-        text = std::to_string(it->second[static_cast<size_t>(index)].first);
-    } else if (value.typeId() == QMetaType::Bool) {
-        text = value.toBool() ? "true" : "false";
-    } else {
-        text = std::to_string(value.toInt());
+    const std::optional<std::string> converted =
+        TextFor(setting, row_values[static_cast<size_t>(row)], value);
+    if (!converted) {
+        return;
     }
+    const std::string& text = *converted;
     LOG_INFO(Frontend, "Settings: {} = {}{}", setting->GetLabel(), text,
-             ScopeGame() != 0 ? " (this game)" : "");
+             ScopeGame() != 0 && setting->Switchable() ? " (this game)" : "");
     Write(setting, text, false);
     if (setting == &UISettings::values.language && hooks.language_changed) {
         hooks.language_changed(QString::fromStdString(text));
@@ -655,9 +827,20 @@ void QuickSettingsBridge::applyRecommended() {
                 ++applied;
             }
         }
+        // Mario Kart World's recommended settings are applied again at each start while
+        // mkw_recommended is on, all of them: only when every one is ticked, else an unticked
+        // one would come back (the picked ones stay in the game's settings either way).
         if (game == Settings::MarioKartWorldProgramId) {
-            Settings::values.mkw_recommended.SetGlobal(false);
-            Settings::values.mkw_recommended.SetValue(true);
+            auto& on = Settings::values.mkw_recommended;
+            if (applied == static_cast<int>(recommendations.size())) {
+                on.SetGlobal(false);
+                on.SetValue(true);
+            } else {
+                if (!on.UsingGlobal()) {
+                    on.SetValue(false);
+                }
+                on.SetGlobal(true);
+            }
         }
         return true;
     });

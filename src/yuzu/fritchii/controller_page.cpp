@@ -6,14 +6,19 @@
 #include <QCheckBox>
 #include <QLabel>
 #include <QPushButton>
+#include <QQuickWidget>
 #include <QScrollArea>
+#include <QStackedLayout>
 #include <QTimer>
+
+#include <cstdlib>
 
 #include "common/logging.h"
 #include "common/settings.h"
 #include "yuzu/configuration/configure_input_player.h"
 #include "yuzu/configuration/input_profiles.h"
 #include "yuzu/fritchii/fritchii_ui.h"
+#include "yuzu/fritchii/quick_controller.h"
 
 namespace FritchiiUi {
 
@@ -25,6 +30,40 @@ ControllerPage::ControllerPage(QWidget* parent, int player_,
       save{std::move(save_)}, close{std::move(close_)} {
     setObjectName(QStringLiteral("CervinControllerPage"));
     setAttribute(Qt::WA_StyledBackground);
+
+    page = new ConfigureInputPlayer(nullptr, static_cast<std::size_t>(player), nullptr,
+                                    input_subsystem, profiles.get(), hid_core, powered_on);
+    connect(page, &ConfigureInputPlayer::Connected, page, &ConfigureInputPlayer::ConnectPlayer);
+    connect(page, &ConfigureInputPlayer::RefreshInputDevices, page,
+            &ConfigureInputPlayer::UpdateInputDeviceCombobox);
+    connect(page, &ConfigureInputPlayer::RefreshInputProfiles, page,
+            &ConfigureInputPlayer::UpdateInputProfiles, Qt::QueuedConnection);
+
+    // The page in Qt Quick (owner 2026-12-06), over the classic one that stays the source of
+    // truth: visible but covered, so it can grab the keyboard and mouse while a button waits
+    // for an input. Its live preview is lifted above the view.
+    if (!std::getenv("CERVIN_CLASSIC_CONTROLLER_PAGE")) {
+        auto* const bridge = new QuickControllerBridge(
+            this, page, player,
+            {.save = [this] { Save(); },
+             .cancel = [this] { close(); }});
+        if (QQuickWidget* const view = bridge->MakeView(this)) {
+            auto* const stack = new QStackedLayout(this);
+            stack->setStackingMode(QStackedLayout::StackAll);
+            stack->addWidget(page);
+            stack->addWidget(view);
+            stack->setCurrentWidget(view);
+            view->raise();
+            if (auto* const preview = page->findChild<QWidget*>(QStringLiteral("controllerFrame"))) {
+                preview->setParent(this);
+                preview->hide();
+                bridge->SetPreview(preview);
+            }
+            return;
+        }
+        delete bridge;
+    }
+
     auto* column = new QVBoxLayout(this);
     column->setContentsMargins(28, 20, 28, 20);
     column->setSpacing(14);
@@ -57,13 +96,6 @@ ControllerPage::ControllerPage(QWidget* parent, int player_,
     // The classic player page, scrolled when the window is small. Its own "Connect Controller"
     // box only reports a click (the classic Controls page connected the player); here it
     // connects the player itself, so there is one box, not two (owner 2026-11-30 screenshot).
-    page = new ConfigureInputPlayer(nullptr, static_cast<std::size_t>(player), nullptr,
-                                    input_subsystem, profiles.get(), hid_core, powered_on);
-    connect(page, &ConfigureInputPlayer::Connected, page, &ConfigureInputPlayer::ConnectPlayer);
-    connect(page, &ConfigureInputPlayer::RefreshInputDevices, page,
-            &ConfigureInputPlayer::UpdateInputDeviceCombobox);
-    connect(page, &ConfigureInputPlayer::RefreshInputProfiles, page,
-            &ConfigureInputPlayer::UpdateInputProfiles, Qt::QueuedConnection);
     auto* scroll = new QScrollArea(this);
     scroll->setObjectName(QStringLiteral("CervinControllerScroll"));
     scroll->setWidgetResizable(true);

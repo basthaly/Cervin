@@ -151,14 +151,19 @@ QWidget* MakeMkwBanner(QWidget* parent, const ConfigurationShared::ComboboxTrans
          OnOff(false), ConfigurePerGame::tr("Less waiting on the processor")},
         {ConfigurePerGame::tr("VSync"), VSyncName(v.vsync_mode.GetValue()),
          VSyncName(VSyncMode::FifoRelaxed), ConfigurePerGame::tr("No tearing, little lag")},
-        {ConfigurePerGame::tr("Console mode"), ValueName(names, v.use_docked_mode.GetValue()),
-         ValueName(names, ConsoleMode::Handheld),
-         ConfigurePerGame::tr("A smaller picture, more FPS")},
         {ConfigurePerGame::tr("Screen filter"), ValueName(names, v.scaling_filter.GetValue()),
          ValueName(names, ScalingFilter::ScaleForce),
          ConfigurePerGame::tr("More natural when stretching")},
         {ConfigurePerGame::tr("Anti-aliasing"), ValueName(names, v.anti_aliasing.GetValue()),
          ValueName(names, AntiAliasing::Fxaa), ConfigurePerGame::tr("Softer edges, cheap")},
+        {ConfigurePerGame::tr("GPU clocks"), ValueName(names, v.gpu_clock.GetValue()),
+         ValueName(names, GpuClock::Overclock),
+         ConfigurePerGame::tr("The game's dynamic resolution stops churning")},
+        {ConfigurePerGame::tr("Force maximum clocks"), OnOff(v.renderer_force_max_clock.GetValue()),
+         OnOff(true), ConfigurePerGame::tr("Less waiting when the game reads the graphics card")},
+        {ConfigurePerGame::tr("CPU accuracy"), ValueName(names, v.cpu_accuracy.GetValue()),
+         ValueName(names, CpuAccuracy::Auto),
+         ConfigurePerGame::tr("Accurate is slower and fixes nothing here")},
     };
     int changes = 0;
     QString table = QStringLiteral("<table cellspacing='0' cellpadding='4'><tr><th align='left'>%1"

@@ -21,9 +21,15 @@ inline void SetMarioKartWorldRecommendedSettings(Values& settings, bool global) 
     session(settings.vram_usage_mode, VramUsageMode::Conservative);
     session(settings.use_reactive_flushing, false);
     session(settings.vsync_mode, VSyncMode::FifoRelaxed);
-    session(settings.use_docked_mode, ConsoleMode::Handheld);
     session(settings.scaling_filter, ScalingFilter::ScaleForce);
     session(settings.anti_aliasing, AntiAliasing::Fxaa);
+    // Owner's lag logs, 2026-12-05/06 (v1.1.19): GPU clocks on Normal made the game's dynamic
+    // resolution churn and recreate its images; Overclock with the GPU kept at its maximum clock
+    // cut the hitches from 49 to 16 a minute. CPU "Accurate" brought nothing in that test.
+    // Handheld mode is no longer forced: those tests ran in TV mode, smooth at 30 FPS.
+    session(settings.gpu_clock, GpuClock::Overclock);
+    session(settings.renderer_force_max_clock, true);
+    session(settings.cpu_accuracy, CpuAccuracy::Auto);
 }
 
 inline bool ApplyMarioKartWorldPreset(Values& settings, u64 program_id, bool accepted) {

@@ -537,6 +537,16 @@ QWidget* Home::MakePage() {
             if (QQuickWidget* const view_settings = quick_settings->MakeView(page)) {
                 settings_view = view_settings;
                 page_stack->addWidget(settings_view);
+                if (quick_game != nullptr) {
+                    quick_game->SetOptionSource({
+                        .read = [this](u64 program_id) {
+                            return quick_settings->GameOptions(program_id);
+                        },
+                        .write = [this](u64 program_id, int row, const QVariant& value) {
+                            quick_settings->SetGameOption(program_id, row, value);
+                        },
+                    });
+                }
             } else {
                 delete quick_settings;
                 quick_settings = nullptr;

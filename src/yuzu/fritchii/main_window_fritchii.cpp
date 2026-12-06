@@ -205,8 +205,9 @@ void MainWindow::SetUpFritchiiUi() {
                             v.gpu_accuracy.GetValue(), v.use_asynchronous_shaders.GetValue(),
                             v.astc_recompression.GetValue(), v.vram_usage_mode.GetValue(),
                             v.use_reactive_flushing.GetValue(), v.vsync_mode.GetValue(),
-                            v.use_docked_mode.GetValue(), v.scaling_filter.GetValue(),
-                            v.anti_aliasing.GetValue());
+                            v.scaling_filter.GetValue(),
+                            v.anti_aliasing.GetValue(), v.gpu_clock.GetValue(),
+                            v.renderer_force_max_clock.GetValue(), v.cpu_accuracy.GetValue());
                     };
                     if (mkw_preset) {
                         Settings::SetMarioKartWorldRecommendedSettings(v, false);
@@ -462,12 +463,24 @@ void MainWindow::SetUpFritchiiUi() {
     // for Mario Kart World as <file>-game.png) and quits.
     if (const char* shot = std::getenv("CERVIN_TEST_QUICK_SETTINGS"); shot && shot[0] != 0) {
         const QString file = QString::fromLocal8Bit(shot);
-        QTimer::singleShot(8000, this, [this, file] {
+        // CERVIN_TEST_QUICK_SETTINGS_CATEGORY=<n>: that page instead of Graphics (1: Games).
+        const auto category = [this] {
+            const char* value = std::getenv("CERVIN_TEST_QUICK_SETTINGS_CATEGORY");
+            if (value == nullptr || value[0] == 0) {
+                return;
+            }
+            if (auto* const bridge = findChild<FritchiiUi::QuickSettingsBridge*>()) {
+                bridge->SetCategory(std::atoi(value));
+            }
+        };
+        QTimer::singleShot(8000, this, [this, file, category] {
             resize(1440, 900);
             fritchii_home->OpenSettingsPage();
-            QTimer::singleShot(1500, this, [this, file] {
+            category();
+            QTimer::singleShot(1500, this, [this, file, category] {
                 grab().save(file);
                 fritchii_home->OpenSettingsPage(Settings::MarioKartWorldProgramId);
+                category();
                 QTimer::singleShot(1500, this, [this, file] {
                     grab().save(QString(file).replace(QStringLiteral(".png"),
                                                       QStringLiteral("-game.png")));
@@ -494,10 +507,26 @@ void MainWindow::SetUpFritchiiUi() {
                         break;
                     }
                     // The Qt Quick home screen: its first game.
+                    // CERVIN_TEST_GAME_MATCH=<text>: the first game whose entry holds that text.
                     if (auto* const bridge = findChild<FritchiiUi::QuickHomeBridge*>();
                         bridge != nullptr && !bridge->Games().isEmpty()) {
-                        bridge->openGame(
-                            bridge->Games().first().toMap().value(QStringLiteral("path")).toString());
+                        QVariantMap pick = bridge->Games().first().toMap();
+                        if (const char* match = std::getenv("CERVIN_TEST_GAME_MATCH"); match && match[0]) {
+                            bool found = false;
+                            for (const QVariant& entry : bridge->Games()) {
+                                const QVariantMap map = entry.toMap();
+                                for (const QVariant& value : map) {
+                                    found = found || value.toString().contains(
+                                                         QString::fromLocal8Bit(match),
+                                                         Qt::CaseInsensitive);
+                                }
+                                if (found) {
+                                    pick = map;
+                                    break;
+                                }
+                            }
+                        }
+                        bridge->openGame(pick.value(QStringLiteral("path")).toString());
                     }
                     QTimer::singleShot(1500, this, [this, file] {
                         grab().save(QString(file).replace(QStringLiteral(".png"),

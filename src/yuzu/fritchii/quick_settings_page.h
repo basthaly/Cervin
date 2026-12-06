@@ -4,6 +4,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -74,6 +75,12 @@ public:
     void ShowGame(u64 program_id);
     /// Reads the values again (opened, or a game started or stopped).
     void Reload();
+    /// A game's own options (Settings > Games) for its page: rows as in `rows`, with the value
+    /// the game plays with. Empty for a game without options of its own.
+    [[nodiscard]] QVariantList GameOptions(u64 program_id);
+    /// Changes one of GameOptions' rows: the game's own value when it has one, else the global
+    /// value (the same one Settings > Games shows).
+    void SetGameOption(u64 program_id, int row, const QVariant& value);
 
     [[nodiscard]] QStringList Categories() const;
     [[nodiscard]] int Category() const { return category; }
@@ -123,6 +130,8 @@ private:
         bool global_only; ///< not shown for a game
         QString label;       ///< for settings without a translation of their own
         QString description;
+        u64 game = 0;        ///< Games: the game the option belongs to
+        QString group;       ///< Games: the part of that game's options (frame rate, picture...)
     };
     struct Recommendation {
         Settings::BasicSetting* setting;
@@ -136,6 +145,17 @@ private:
     /// The choices of a text setting (network interface, language), as {values, texts}.
     [[nodiscard]] std::pair<QStringList, QStringList> Choices(const Settings::BasicSetting* setting) const;
     void BuildRecommendations();
+    [[nodiscard]] QString EntryLabel(const Entry& entry) const;
+    [[nodiscard]] QString EntryDescription(const Entry& entry) const;
+    /// Puts the setting's control in `row` (kind, options, current; `choice_values` for a text
+    /// setting with a list). False when it has no control in Qt Quick.
+    bool FillControl(QVariantMap& row, QStringList& choice_values,
+                     const Settings::BasicSetting* setting, const std::string& value) const;
+    /// The text a control's value stands for, or nothing when it is out of range.
+    [[nodiscard]] std::optional<std::string> TextFor(const Settings::BasicSetting* setting,
+                                                     const QStringList& choices,
+                                                     const QVariant& value) const;
+    [[nodiscard]] static QString GameName(u64 program_id);
     [[nodiscard]] u64 ScopeGame() const;
     [[nodiscard]] QString ValueText(const Settings::BasicSetting* setting,
                                     const std::string& value) const;
@@ -158,6 +178,8 @@ private:
     std::vector<Recommendation> recommendations;
     QVariantMap extra;
     std::vector<QStringList> row_values;   ///< a text setting's choices, by row
+    std::vector<int> option_entries;       ///< GameOptions' rows
+    std::vector<QStringList> option_values;
     std::vector<std::pair<std::string, std::string>> shortcut_ids; ///< {group, action}, by id
     QString shortcut_conflict;
 };

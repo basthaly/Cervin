@@ -191,6 +191,49 @@ Rectangle {
                     columns: 2
                     columnSpacing: 16
                     rowSpacing: 16
+                    // The game's own options, the same as in Settings > Games (owner 2026-12-06).
+                    Card {
+                        visible: game.options.length > 0
+                        Layout.fillWidth: true
+                        Layout.columnSpan: 2
+                        Layout.alignment: Qt.AlignTop
+                        heading: qsTr("This game's options")
+                        Repeater {
+                            model: game.options
+                            delegate: ColumnLayout {
+                                id: optionBlock
+                                required property var modelData
+                                required property int index
+                                Layout.fillWidth: true
+                                spacing: 0
+                                Text {
+                                    visible: optionBlock.modelData.groupStart === true
+                                    text: (optionBlock.modelData.group || "").toUpperCase()
+                                    color: Theme.accentText
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
+                                    font.letterSpacing: 1.1
+                                    topPadding: optionBlock.index > 0 ? 12 : 2
+                                    bottomPadding: 2
+                                }
+                                SettingRow {
+                                    Layout.fillWidth: true
+                                    Layout.leftMargin: -18
+                                    Layout.rightMargin: -18
+                                    title: optionBlock.modelData.label
+                                    description: optionBlock.modelData.description
+                                    details: optionBlock.modelData.details
+                                    enabled: optionBlock.modelData.enabled
+                                    opacity: optionBlock.modelData.enabled ? 1 : 0.5
+                                    SettingControl {
+                                        entry: optionBlock.modelData
+                                        onPicked: (value) => game.setOption(optionBlock.modelData.row, value)
+                                    }
+                                }
+                            }
+                        }
+                        Note { text: qsTr("The same options as in Settings > Games: a change here shows there too.") }
+                    }
                     Card {
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignTop

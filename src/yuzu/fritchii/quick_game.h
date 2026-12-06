@@ -39,8 +39,16 @@ class QuickGameBridge : public QObject {
     Q_PROPERTY(QVariantList choices READ Choices NOTIFY changed)
     Q_PROPERTY(QStringList addons READ Addons NOTIFY changed)
     Q_PROPERTY(QVariantList actions READ Actions NOTIFY changed)
+    /// The game's own options (Settings > Games), as Settings' rows.
+    Q_PROPERTY(QVariantList options READ Options NOTIFY changed)
 
 public:
+    /// Where the game's own options come from (Settings in Qt Quick): read them, change one.
+    struct OptionSource {
+        std::function<QVariantList(u64 program_id)> read;
+        std::function<void(u64 program_id, int row, const QVariant& value)> write;
+    };
+    void SetOptionSource(OptionSource source);
     QuickGameBridge(QObject* parent, QMainWindow* window, HomeHooks hooks,
                     std::function<void()> back);
 
@@ -59,6 +67,7 @@ public:
     [[nodiscard]] QVariantList Choices() const { return choices; }
     [[nodiscard]] QStringList Addons() const { return addons; }
     [[nodiscard]] QVariantList Actions() const { return actions; }
+    [[nodiscard]] QVariantList Options() const { return options; }
 
     Q_INVOKABLE void goBack();
     Q_INVOKABLE void play();
@@ -69,6 +78,7 @@ public:
     Q_INVOKABLE void openAllSettings();
     Q_INVOKABLE void manageSaves();
     Q_INVOKABLE void runAction(int index);
+    Q_INVOKABLE void setOption(int row, const QVariant& value);
 
 signals:
     void changed();
@@ -87,6 +97,8 @@ private:
     QVariantList choices;
     QStringList addons;
     QVariantList actions;
+    QVariantList options;
+    OptionSource option_source;
     std::vector<QPointer<QAction>> action_list;
     QMenu* menu = nullptr; ///< the game list's menu, kept alive for its entries
 };

@@ -234,6 +234,8 @@ add_executable(yuzu
     fritchii/quick_status.cpp
     fritchii/controller_page.cpp
     fritchii/quick_form.cpp
+    fritchii/quick_controller.cpp
+    fritchii/quick_controller.h
     fritchii/quick_room.cpp
     fritchii/quick_room.h
     fritchii/quick_rooms.cpp
@@ -391,7 +393,9 @@ set(CERVIN_QML_FILES
     fritchii/qml/RailView.qml
     fritchii/qml/LoadingView.qml
     fritchii/qml/StatusBarView.qml
-    fritchii/qml/FormView.qml)
+    fritchii/qml/FormView.qml
+    fritchii/qml/SettingControl.qml
+    fritchii/qml/ControllerView.qml)
 set_source_files_properties(fritchii/qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 foreach(qml_file IN LISTS CERVIN_QML_FILES)
     get_filename_component(qml_name "${qml_file}" NAME)
