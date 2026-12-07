@@ -75,6 +75,7 @@ bool FindDetails(std::string_view key, SettingDetails& details) {
         details.choices = {
             {"0", QCoreApplication::translate("SettingDetails", "Off: only the game's own pictures.")},
             {"1", QCoreApplication::translate("SettingDetails", "Cervin: a picture halfway between two of the game's when the screen has a spare refresh (30 FPS on 60 Hz, 60 FPS on 120 Hz). The HUD and fast motion can show small flaws.")},
+            {"2", QCoreApplication::translate("SettingDetails", "NVIDIA Smooth Motion: your NVIDIA driver makes the in-between pictures with its own AI, for Cervin only (RTX 40 or 50, a recent driver). Usually cleaner than Cervin's. Cervin turns it on in the driver's settings for you; restart Cervin after choosing it.")},
         };
         return true;
     }

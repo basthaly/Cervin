@@ -227,6 +227,131 @@ Result Run(bool apply) {
     return result;
 }
 
+/// NVIDIA Smooth Motion (the driver's frame generation), in Cervin.exe's profile. Setting ids as
+/// NVIDIA Profile Inspector names them (CustomSettingNames.xml, driver 571.86 and later): "Smooth
+/// Motion - Enable" and "Smooth Motion - Enabled APIs" (bits: 1 DX12, 2 DX11, 4 Vulkan).
+constexpr std::uint32_t SmoothMotionEnableId = 0xB0D384C0;
+constexpr std::uint32_t SmoothMotionApisId = 0xB0CC0875;
+constexpr std::uint32_t SmoothMotionAllApis = 7;
+
+enum class SmoothState { NoNvidia, Unchanged, Changed, Failed };
+
+struct SmoothResult {
+    SmoothState state = SmoothState::NoNvidia;
+    int error = 0;
+};
+
+/// Writes Smooth Motion on or off in Cervin.exe's profile, only when it differs (creates the
+/// profile only to turn it on).
+SmoothResult RunSmoothMotion(bool on) {
+    SmoothResult result;
+    Api api;
+    if (!api.Open()) {
+        return result;
+    }
+    const auto create_session = api.Get<int (*)(Session*)>(IdCreateSession);
+    const auto destroy_session = api.Get<int (*)(Session)>(IdDestroySession);
+    const auto load = api.Get<int (*)(Session)>(IdLoadSettings);
+    const auto save = api.Get<int (*)(Session)>(IdSaveSettings);
+    const auto find_app =
+        api.Get<int (*)(Session, std::uint16_t*, ProfileHandle*, Application*)>(
+            IdFindApplicationByName);
+    const auto find_profile =
+        api.Get<int (*)(Session, std::uint16_t*, ProfileHandle*)>(IdFindProfileByName);
+    const auto create_profile =
+        api.Get<int (*)(Session, Profile*, ProfileHandle*)>(IdCreateProfile);
+    const auto create_app = api.Get<int (*)(Session, ProfileHandle, Application*)>(
+        IdCreateApplication);
+    const auto set_setting = api.Get<int (*)(Session, ProfileHandle, Setting*)>(IdSetSetting);
+    const auto get_setting =
+        api.Get<int (*)(Session, ProfileHandle, std::uint32_t, Setting*)>(IdGetSetting);
+    if (!create_session || !destroy_session || !load || !save || !find_app || !find_profile ||
+        !create_profile || !create_app || !set_setting || !get_setting) {
+        return result;
+    }
+    Session session = nullptr;
+    if (create_session(&session) != 0) {
+        return result;
+    }
+    result.state = SmoothState::Failed;
+    auto* const app = new Application{};
+    auto* const setting = new Setting{};
+    auto* const profile = new Profile{};
+    const auto read = [&](ProfileHandle handle, std::uint32_t id, std::uint32_t& value) {
+        std::memset(setting, 0, sizeof(*setting));
+        setting->version = Version<Setting>();
+        if (get_setting(session, handle, id, setting) != 0) {
+            return false;
+        }
+        value = setting->u32CurrentValue;
+        return true;
+    };
+    const auto write = [&](ProfileHandle handle, std::uint32_t id, std::uint32_t value) {
+        std::memset(setting, 0, sizeof(*setting));
+        setting->version = Version<Setting>();
+        setting->settingId = id;
+        setting->settingType = 0;
+        setting->u32CurrentValue = value;
+        return set_setting(session, handle, setting);
+    };
+    do {
+        if ((result.error = load(session)) != 0) {
+            break;
+        }
+        Unicode exe{};
+        CopyName(exe, L"cervin.exe");
+        ProfileHandle handle = nullptr;
+        app->version = Version<Application>();
+        const bool app_found = find_app(session, exe, &handle, app) == 0 && handle != nullptr;
+        std::uint32_t enabled = 0;
+        std::uint32_t apis = SmoothMotionAllApis; // absent: every API allowed
+        const bool has_enable = app_found && read(handle, SmoothMotionEnableId, enabled);
+        if (app_found) {
+            read(handle, SmoothMotionApisId, apis);
+        }
+        const bool now_on = has_enable && enabled != 0 && (apis & 4) != 0;
+        if (now_on == on) {
+            result.state = SmoothState::Unchanged;
+            break;
+        }
+        if (!app_found) {
+            // Only reached to turn it on: Cervin's own profile, as for the shader cache.
+            Unicode name{};
+            CopyName(name, L"Cervin");
+            if (find_profile(session, name, &handle) != 0 || handle == nullptr) {
+                profile->version = Version<Profile>();
+                CopyName(profile->profileName, L"Cervin");
+                if ((result.error = create_profile(session, profile, &handle)) != 0) {
+                    break;
+                }
+            }
+            std::memset(app, 0, sizeof(*app));
+            app->version = Version<Application>();
+            CopyName(app->appName, L"cervin.exe");
+            CopyName(app->userFriendlyName, L"Cervin");
+            if ((result.error = create_app(session, handle, app)) != 0) {
+                break;
+            }
+        }
+        if ((result.error = write(handle, SmoothMotionEnableId, on ? 1 : 0)) != 0) {
+            break;
+        }
+        if (on && (apis & 4) == 0 &&
+            (result.error = write(handle, SmoothMotionApisId, apis | 4)) != 0) {
+            break;
+        }
+        if ((result.error = save(session)) != 0) {
+            break;
+        }
+        result.state = SmoothState::Changed;
+    } while (false);
+    delete profile;
+    delete setting;
+    delete app;
+    destroy_session(session);
+    return result;
+}
+
 QString AnswerPath() {
     return QString::fromStdString(
         Common::FS::PathToUTF8String(Common::FS::GetEdenPath(Common::FS::EdenPath::ConfigDir) /
@@ -291,6 +416,30 @@ void OfferNvidiaShaderCache([[maybe_unused]] QWidget* parent) {
                     "Unlimited.")
             .arg(applied.error));
 #endif
+}
+
+bool SyncNvidiaSmoothMotion(bool on) {
+#ifdef _WIN32
+    if (const char* value = std::getenv("CERVIN_NVIDIA_SMOOTH_MOTION"); value && value[0] == '0') {
+        return false;
+    }
+    const SmoothResult result = RunSmoothMotion(on);
+    switch (result.state) {
+    case SmoothState::NoNvidia:
+        return false;
+    case SmoothState::Unchanged:
+        LOG_INFO(Frontend, "NVIDIA Smooth Motion for Cervin.exe: {} (unchanged)", on ? "on" : "off");
+        return false;
+    case SmoothState::Changed:
+        LOG_INFO(Frontend, "NVIDIA Smooth Motion for Cervin.exe turned {}", on ? "on" : "off");
+        return true;
+    case SmoothState::Failed:
+        LOG_WARNING(Frontend, "NVIDIA Smooth Motion for Cervin.exe: not changed (NVAPI error {})",
+                    result.error);
+        return false;
+    }
+#endif
+    return false;
 }
 
 } // namespace FritchiiUi

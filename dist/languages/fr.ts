@@ -310,6 +310,10 @@ Cela bannirait à la fois son nom d&apos;utilisateur du forum et son adresse IP.
 <context>
     <name>ConfigurationShared</name>
     <message>
+        <source>NVIDIA Smooth Motion (RTX 40/50)</source>
+        <translation>NVIDIA Smooth Motion (RTX 40/50)</translation>
+    </message>
+    <message>
         <location filename="../../src/qt_common/config/shared_translation.cpp" line="+522"/>
         <source>Cervin (all games)</source>
         <translation>Cervin (tous les jeux)</translation>
@@ -11728,6 +11732,18 @@ ou clique pour parcourir</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>NVIDIA Smooth Motion is now off for Cervin. Restart Cervin for it to take effect.</source>
+        <translation>NVIDIA Smooth Motion est maintenant désactivé pour Cervin. Relance Cervin pour que ce soit pris en compte.</translation>
+    </message>
+    <message>
+        <source>NVIDIA Smooth Motion is now on for Cervin, in your NVIDIA driver&apos;s settings (for Cervin only). Restart Cervin for it to take effect.</source>
+        <translation>NVIDIA Smooth Motion est maintenant activé pour Cervin, dans les réglages de ton pilote NVIDIA (pour Cervin seulement). Relance Cervin pour qu&apos;il s&apos;applique.</translation>
+    </message>
+    <message>
+        <source>NVIDIA Smooth Motion</source>
+        <translation>NVIDIA Smooth Motion</translation>
+    </message>
+    <message>
         <location filename="../../src/yuzu/main.ui" line="+53"/>
         <source>&amp;File</source>
         <translation>&amp;Fichier</translation>
@@ -18521,6 +18537,10 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
 </context>
 <context>
     <name>SettingDetails</name>
+    <message>
+        <source>NVIDIA Smooth Motion: your NVIDIA driver makes the in-between pictures with its own AI, for Cervin only (RTX 40 or 50, a recent driver). Usually cleaner than Cervin&apos;s. Cervin turns it on in the driver&apos;s settings for you; restart Cervin after choosing it.</source>
+        <translation>NVIDIA Smooth Motion : ton pilote NVIDIA fabrique les images intermédiaires avec sa propre IA, pour Cervin seulement (RTX 40 ou 50, pilote récent). En général plus propre que celle de Cervin. Cervin l&apos;active pour toi dans les réglages du pilote ; relance Cervin après l&apos;avoir choisi.</translation>
+    </message>
     <message>
         <location filename="../../src/yuzu/fritchii/setting_details.cpp" line="+17"/>
         <source>Off: each picture shows as soon as it is ready. The quickest response, but the picture can tear (a horizontal cut line) and the screen no longer caps the frame rate.</source>

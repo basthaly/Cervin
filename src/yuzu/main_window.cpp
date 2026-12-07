@@ -81,6 +81,7 @@
 #include "fritchii/fritchii_ui.h"
 #include "fritchii/home.h"
 #include "fritchii/perf_overlay.h"
+#include "fritchii/nvidia_cache.h"
 #include "fritchii/quick_menu.h"
 #include "fritchii/switches_window.h"
 #include "util/overlay_dialog.h"
@@ -2457,6 +2458,10 @@ bool MainWindow::LoadROM(const QString& filename, Service::AM::FrontendAppletPar
     if (!QtCommon::Content::CheckGameFirmware(params.program_id))
         return false;
 
+    // Cervin: NVIDIA Smooth Motion as the game's settings ask (written only when it differs).
+    FritchiiUi::SyncNvidiaSmoothMotion(Settings::values.frame_generation.GetValue() ==
+                                       Settings::FrameGeneration::NvidiaSmoothMotion);
+
     /** Exec */
     const Core::SystemResultStatus result{
         QtCommon::system->Load(*render_window, filename.toStdString(), params)};
@@ -4002,6 +4007,19 @@ void MainWindow::OnExit() {
 void MainWindow::OnSaveConfig() {
     QtCommon::system->ApplySettings();
     config->SaveAllValues();
+    // Cervin (owner 2026-12-07): Frame generation > NVIDIA Smooth Motion lives in the driver's
+    // profile for Cervin.exe; the driver reads it when Cervin starts.
+    if (FritchiiUi::SyncNvidiaSmoothMotion(Settings::values.frame_generation.GetValue() ==
+                                           Settings::FrameGeneration::NvidiaSmoothMotion)) {
+        const bool on = Settings::values.frame_generation.GetValue() ==
+                        Settings::FrameGeneration::NvidiaSmoothMotion;
+        QMessageBox::information(
+            this, tr("NVIDIA Smooth Motion"),
+            on ? tr("NVIDIA Smooth Motion is now on for Cervin, in your NVIDIA driver's settings "
+                    "(for Cervin only). Restart Cervin for it to take effect.")
+               : tr("NVIDIA Smooth Motion is now off for Cervin. Restart Cervin for it to take "
+                    "effect."));
+    }
     // Cervin (owner 2026-11-30): Mario Kart World's 30 FPS mode switches the running game too.
     (void)FileSys::SwitchMkw30FpsLive(*QtCommon::system, Settings::values.mkw_30fps.GetValue());
 }
