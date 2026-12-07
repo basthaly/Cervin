@@ -177,6 +177,11 @@ inline std::atomic<long long> g_display_refresh_ns{0};
 /// Ocarina of Time's high refresh rate cap only stays at or below the display rate with FIFO.
 inline std::atomic<int> g_present_mode{-1};
 
+/// steady_clock time (ns since its epoch) of the last present that NVIDIA DLSS Frame Generation
+/// doubled, 0 = never. While recent, Ocarina of Time's high refresh rate cap halves: the made-up
+/// frames fill the display's other refreshes.
+inline std::atomic<long long> g_frame_gen_present_ns{0};
+
 /// True while the game presents as fast as it can on purpose (Ocarina of Time's high refresh
 /// rate with no frame period). With Mailbox the host frame pacer then holds no frames: holding
 /// one per refresh capped the game at the display rate.

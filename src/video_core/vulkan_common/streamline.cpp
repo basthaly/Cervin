@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <optional>
@@ -20,6 +21,7 @@
 #include "common/fs/path_util.h"
 #include "common/logging.h"
 #include "common/settings.h"
+#include "video_core/nx2_perf.h"
 #include "video_core/vulkan_common/streamline.h"
 #include "video_core/vulkan_common/streamline_api.h"
 
@@ -953,6 +955,11 @@ void FrameGenPresentEnd(const FrameGenFrame& frame) {
     ++frames.frames;
     if (frames.mode == sl::DLSSGMode::eOn) {
         ++frames.frames_on;
+        VideoCommon::Nx2Perf::g_frame_gen_present_ns.store(
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now().time_since_epoch())
+                .count(),
+            std::memory_order_relaxed);
     }
     // What DLSS-G reports: right away the first time it is on, then every 600 frames.
     const bool first = !frames.status_logged && frames.frames_on >= 30;

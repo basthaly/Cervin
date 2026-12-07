@@ -2253,12 +2253,27 @@ private:
         if (ns > 0 && fifo && display > 0) {
             ns = (std::max)(ns, display);
         }
+        // NVIDIA DLSS Frame Generation doubles every frame: at most half the display's rate, so
+        // real and made-up frames together match it (more and the display drops some unevenly).
+        const long long frame_gen_ns =
+            VideoCommon::Nx2Perf::g_frame_gen_present_ns.load(std::memory_order_relaxed);
+        const bool frame_gen =
+            frame_gen_ns != 0 && display > 0 &&
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now().time_since_epoch())
+                        .count() -
+                    frame_gen_ns <
+                1'000'000'000LL;
+        if (frame_gen) {
+            ns = (std::max)(ns, 2 * display);
+        }
         ns = (std::max)(ns, 0LL);
         // One line per new decision (the display rate in whole Hz: it is measured again every
         // 2 s), at most 16 a session.
         const long long display_hz = display > 0 ? (1'000'000'000LL + display / 2) / display : 0;
         const long long cap_hz = ns > 0 ? (1'000'000'000LL + ns / 2) / ns : 0;
-        const long long key = (static_cast<long long>(cap) << 40) | (display_hz << 24) |
+        const long long key = (static_cast<long long>(frame_gen) << 48) |
+                              (static_cast<long long>(cap) << 40) | (display_hz << 24) |
                               (static_cast<long long>(mode + 1) << 20) | cap_hz;
         if (key != std::exchange(m_oot_cap_key, key) && m_oot_cap_logs < 16) {
             ++m_oot_cap_logs;
@@ -2269,8 +2284,9 @@ private:
             const std::string display_text =
                 display_hz > 0 ? fmt::format("{} Hz", display_hz) : std::string{"unknown"};
             if (ns > 0) {
-                LOG_INFO(Service, "High refresh: capped at {} Hz (display {}, vsync {}){}",
+                LOG_INFO(Service, "High refresh: capped at {} Hz (display {}, vsync {}){}{}",
                          cap_hz, display_text, mode_name,
+                         frame_gen ? ", half the display for NVIDIA DLSS Frame Generation" : "",
                          hz != 0 && fifo && display > 0 &&
                                  1'000'000'000LL / hz * 100 < display * 98
                              ? ": the cap is above the display rate and FIFO shows one frame "
