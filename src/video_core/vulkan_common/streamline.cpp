@@ -182,14 +182,16 @@ std::string VersionText(const std::filesystem::path& path) {
                      : fmt::format("{}.{}.{}.{}", v[0], v[1], v[2], v[3]);
 }
 
-/// The NVIDIA app keeps every DLSS it downloads under ProgramData; pick the newest.
-std::filesystem::path FindAppModel() {
+/// The NVIDIA app keeps every DLSS it downloads under ProgramData; pick the newest. `model` is
+/// the NGX model folder: "dlss" (super resolution) or "dlssg" (frame generation).
+std::filesystem::path FindAppModel(const wchar_t* model = L"dlss",
+                                   u32 min_major = MIN_DLSS_MAJOR) {
     const wchar_t* const program_data = _wgetenv(L"ProgramData");
     if (!program_data) {
         return {};
     }
     const std::filesystem::path root =
-        std::filesystem::path{program_data} / L"NVIDIA" / L"NGX" / L"models" / L"dlss" / L"versions";
+        std::filesystem::path{program_data} / L"NVIDIA" / L"NGX" / L"models" / model / L"versions";
     std::filesystem::path best_path;
     Version best{};
     std::error_code ec;
@@ -201,7 +203,7 @@ std::filesystem::path FindAppModel() {
                 continue;
             }
             const std::optional<Version> version = ReadVersion(file.path());
-            if (version && (*version)[0] >= MIN_DLSS_MAJOR && *version > best) {
+            if (version && (*version)[0] >= min_major && *version > best) {
                 best = *version;
                 best_path = file.path();
             }
@@ -538,6 +540,48 @@ bool Start() {
         } else if (files.model.empty()) {
             LOG_WARNING(Render_Vulkan, "No nvngx_dlss.dll in {} and no DLSS from the NVIDIA app",
                         Common::FS::PathToUTF8String(files.folder));
+        }
+    }
+
+    // DLSS Frame Generation's model (nvngx_dlssg.dll; NGX said "DLSS-G is not available" without
+    // it, 2026-12-07): the loader's folder's, else the NVIDIA app's newest, copied beside the app's
+    // DLSS under the name NGX loads.
+    if (FrameGenWanted()) {
+        std::error_code ec;
+        const std::filesystem::path loader_folder{state.plugin_dir};
+        if (!std::filesystem::is_regular_file(loader_folder / L"nvngx_dlssg.dll", ec)) {
+            const std::filesystem::path source = FindAppModel(L"dlssg", 0);
+            const std::filesystem::path dir = UserFolder() / L"nvidia-app";
+            const std::filesystem::path target = dir / L"nvngx_dlssg.dll";
+            if (source.empty()) {
+                LOG_WARNING(Render_Vulkan, "DLSS Frame Generation: no nvngx_dlssg.dll in {} and no "
+                                           "frame generation model from the NVIDIA app",
+                            Common::FS::PathToUTF8String(loader_folder));
+            } else if (!IsSignedByNvidia(source)) {
+                LOG_WARNING(Render_Vulkan, "The NVIDIA app's frame generation model {} is not "
+                                           "signed by NVIDIA",
+                            Common::FS::PathToUTF8String(source));
+            } else {
+                const bool current = std::filesystem::is_regular_file(target, ec) &&
+                                     std::filesystem::file_size(target, ec) ==
+                                         std::filesystem::file_size(source, ec) &&
+                                     ReadVersion(target) == ReadVersion(source);
+                if (!current) {
+                    std::filesystem::create_directories(dir, ec);
+                    std::filesystem::copy_file(source, target,
+                                               std::filesystem::copy_options::overwrite_existing,
+                                               ec);
+                }
+                if (std::filesystem::is_regular_file(target, ec) && IsSignedByNvidia(target)) {
+                    state.model_dir = dir.wstring();
+                    LOG_INFO(Render_Vulkan, "Using the NVIDIA app's frame generation model {}",
+                             VersionText(target));
+                } else {
+                    LOG_WARNING(Render_Vulkan, "Could not copy the NVIDIA app's frame generation "
+                                               "model to {}",
+                                Common::FS::PathToUTF8String(target));
+                }
+            }
         }
     }
 

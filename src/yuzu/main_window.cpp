@@ -4029,13 +4029,19 @@ void MainWindow::OnSaveConfig() {
                     "(for Cervin only). Restart Cervin for it to take effect.")
                : tr("NVIDIA Smooth Motion is now off for Cervin. Restart Cervin for it to take "
                     "effect."));
-    } else if (smooth_motion_failed && Settings::values.frame_generation.GetValue() ==
-                                           Settings::FrameGeneration::NvidiaSmoothMotion) {
-        QMessageBox::warning(
+    } else if (static bool told = false;
+               !told && smooth_motion_failed &&
+               Settings::values.frame_generation.GetValue() ==
+                   Settings::FrameGeneration::NvidiaSmoothMotion) {
+        // The driver keeps Smooth Motion private (the NVIDIA app writes it through settings NVAPI
+        // can neither read nor write, 2026-12-07): Cervin can't tell whether it is on. Once a run.
+        told = true;
+        QMessageBox::information(
             this, tr("NVIDIA Smooth Motion"),
-            tr("Your NVIDIA driver did not let Cervin turn on Smooth Motion. Turn it on yourself: "
-               "NVIDIA app > Graphics > Program settings > add Cervin.exe > Smooth Motion: On, "
-               "then restart Cervin."));
+            tr("Your NVIDIA driver doesn't let Cervin turn Smooth Motion on or check it. If you "
+               "haven't yet: NVIDIA app > Graphics > Program settings > add Cervin.exe > Smooth "
+               "Motion: On, then restart Cervin. Cervin's FPS counter doesn't count the driver's "
+               "frames: use the NVIDIA overlay (Alt+R) to see them."));
     }
     // Cervin: DLSS Frame Generation (Streamline) is loaded when the game starts.
     if (QtCommon::system->IsPoweredOn()) {

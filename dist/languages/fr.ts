@@ -11748,8 +11748,8 @@ ou clique pour parcourir</translation>
         <translation>NVIDIA Smooth Motion</translation>
     </message>
     <message>
-        <source>Your NVIDIA driver did not let Cervin turn on Smooth Motion. Turn it on yourself: NVIDIA app &gt; Graphics &gt; Program settings &gt; add Cervin.exe &gt; Smooth Motion: On, then restart Cervin.</source>
-        <translation>Ton pilote NVIDIA n&apos;a pas laissé Cervin activer Smooth Motion. Active-le toi-même : app NVIDIA &gt; Graphismes &gt; Paramètres du programme &gt; ajoute Cervin.exe &gt; Smooth Motion : activé, puis relance Cervin.</translation>
+        <source>Your NVIDIA driver doesn&apos;t let Cervin turn Smooth Motion on or check it. If you haven&apos;t yet: NVIDIA app &gt; Graphics &gt; Program settings &gt; add Cervin.exe &gt; Smooth Motion: On, then restart Cervin. Cervin&apos;s FPS counter doesn&apos;t count the driver&apos;s frames: use the NVIDIA overlay (Alt+R) to see them.</source>
+        <translation>Ton pilote NVIDIA ne laisse pas Cervin activer ni vérifier Smooth Motion. Si ce n&apos;est pas déjà fait : app NVIDIA &gt; Graphismes &gt; Paramètres du programme &gt; ajoute Cervin.exe &gt; Mouvement fluide : activé, puis relance Cervin. Le compteur de FPS de Cervin ne compte pas les images du pilote : utilise l&apos;overlay NVIDIA (Alt+R) pour les voir.</translation>
     </message>
     <message>
         <source>NVIDIA DLSS Frame Generation</source>
