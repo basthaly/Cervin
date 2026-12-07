@@ -65,6 +65,21 @@ constexpr VkExtent3D CaptureImageExtent{
 
 constexpr VkFormat CaptureFormat = VK_FORMAT_A8B8G8R8_UNORM_PACK32;
 
+/// The surface the swapchain gets: with DLSS Frame Generation, made again through Streamline (it
+/// finds the window that way, and only once the device is attached).
+VkSurfaceKHR SurfaceForSwapchain(vk::SurfaceKHR& surface, const vk::Instance& instance,
+                                 const Core::Frontend::EmuWindow::WindowSystemInfo& info) {
+#ifdef EGLANTINE_STREAMLINE
+    if (info.type == Core::Frontend::WindowSystemType::Windows) {
+        if (const VkSurfaceKHR remade = Streamline::RecreateSurface(*instance, info.render_surface)) {
+            surface = vk::SurfaceKHR(remade, *instance, instance.Dispatch());
+            LOG_INFO(Render_Vulkan, "DLSS Frame Generation: window surface made through Streamline");
+        }
+    }
+#endif
+    return *surface;
+}
+
 std::string GetReadableVersion(u32 version) {
     return fmt::format("{}.{}.{}", VK_VERSION_MAJOR(version), VK_VERSION_MINOR(version),
                        VK_VERSION_PATCH(version));
@@ -156,7 +171,7 @@ try
     , memory_allocator(device)
     , state_tracker()
     , scheduler(device, state_tracker)
-    , swapchain(*surface,
+    , swapchain(SurfaceForSwapchain(surface, instance, render_window.GetWindowInfo()),
                 device,
                 scheduler,
                render_window.GetFramebufferLayout().width,
@@ -259,6 +274,14 @@ void RendererVulkan::Composite(std::span<const Tegra::FramebufferConfig> framebu
                                render_window.GetFramebufferLayout(),
                                present_manager.SwapchainImageCount(),
                                swapchain.GetImageViewFormat());
+#ifdef EGLANTINE_STREAMLINE
+    // DLSS Frame Generation: this frame's DLSS evaluation (if exactly one) and where the game is.
+    {
+        const auto& screen = render_window.GetFramebufferLayout().screen;
+        frame->frame_gen = Streamline::TakeFrame(screen.left, screen.top, screen.GetWidth(),
+                                                 screen.GetHeight());
+    }
+#endif
 
     if (trace) {
         scheduler.MarkFrameEnd(++trace_frame);

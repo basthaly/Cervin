@@ -314,6 +314,10 @@ Cela bannirait à la fois son nom d&apos;utilisateur du forum et son adresse IP.
         <translation>NVIDIA Smooth Motion (RTX 40/50)</translation>
     </message>
     <message>
+        <source>NVIDIA DLSS Frame Generation (RTX 40/50)</source>
+        <translation>NVIDIA DLSS Frame Generation (RTX 40/50)</translation>
+    </message>
+    <message>
         <location filename="../../src/qt_common/config/shared_translation.cpp" line="+522"/>
         <source>Cervin (all games)</source>
         <translation>Cervin (tous les jeux)</translation>
@@ -11744,6 +11748,18 @@ ou clique pour parcourir</translation>
         <translation>NVIDIA Smooth Motion</translation>
     </message>
     <message>
+        <source>Your NVIDIA driver did not let Cervin turn on Smooth Motion. Turn it on yourself: NVIDIA app &gt; Graphics &gt; Program settings &gt; add Cervin.exe &gt; Smooth Motion: On, then restart Cervin.</source>
+        <translation>Ton pilote NVIDIA n&apos;a pas laissé Cervin activer Smooth Motion. Active-le toi-même : app NVIDIA &gt; Graphismes &gt; Paramètres du programme &gt; ajoute Cervin.exe &gt; Smooth Motion : activé, puis relance Cervin.</translation>
+    </message>
+    <message>
+        <source>NVIDIA DLSS Frame Generation</source>
+        <translation>NVIDIA DLSS Frame Generation</translation>
+    </message>
+    <message>
+        <source>Restart the game for NVIDIA DLSS Frame Generation to take effect.</source>
+        <translation>Relance le jeu pour que NVIDIA DLSS Frame Generation soit pris en compte.</translation>
+    </message>
+    <message>
         <location filename="../../src/yuzu/main.ui" line="+53"/>
         <source>&amp;File</source>
         <translation>&amp;Fichier</translation>
@@ -18540,6 +18556,10 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
     <message>
         <source>NVIDIA Smooth Motion: your NVIDIA driver makes the in-between pictures with its own AI, for Cervin only (RTX 40 or 50, a recent driver). Usually cleaner than Cervin&apos;s. Cervin turns it on in the driver&apos;s settings for you; restart Cervin after choosing it.</source>
         <translation>NVIDIA Smooth Motion : ton pilote NVIDIA fabrique les images intermédiaires avec sa propre IA, pour Cervin seulement (RTX 40 ou 50, pilote récent). En général plus propre que celle de Cervin. Cervin l&apos;active pour toi dans les réglages du pilote ; relance Cervin après l&apos;avoir choisi.</translation>
+    </message>
+    <message>
+        <source>NVIDIA DLSS Frame Generation: NVIDIA&apos;s frame generation, fed with the depth and motion of the game&apos;s own DLSS. Only in Switch 2 games that use DLSS, with NVIDIA DLSS on (RTX 40 or 50). Usually the cleanest; experimental. Takes effect when the game starts; v-sync is replaced by mailbox (a G-SYNC screen still syncs).</source>
+        <translation>NVIDIA DLSS Frame Generation : la génération d&apos;images de NVIDIA, nourrie avec la profondeur et le mouvement du DLSS du jeu. Seulement dans les jeux Switch 2 qui utilisent DLSS, avec NVIDIA DLSS activé (RTX 40 ou 50). En général la plus propre ; expérimentale. Prend effet au lancement du jeu ; la synchro verticale passe en mailbox (un écran G-SYNC reste synchronisé).</translation>
     </message>
     <message>
         <location filename="../../src/yuzu/fritchii/setting_details.cpp" line="+17"/>

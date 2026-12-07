@@ -49,15 +49,64 @@ bool Start();
 [[nodiscard]] std::vector<std::string> InstanceExtensions();
 [[nodiscard]] std::vector<std::string> DeviceExtensions();
 
+/// Queues DLSS Frame Generation wants in the graphics family, after the renderer's own (0 when
+/// it isn't loaded).
+[[nodiscard]] u32 ExtraGraphicsQueues();
+
 /// Hands the renderer's device to Streamline and routes the swapchain calls through it, as
 /// Streamline's manual hooking needs. Stops Streamline and returns false when DLSS can't run.
+/// `first_extra_queue` is the graphics family's first queue made for Streamline (ExtraGraphicsQueues
+/// of them); `extra_queues_made` is false when the family had too few.
 bool AttachDevice(VkInstance instance, VkPhysicalDevice physical, VkDevice device,
-                  u32 graphics_family, vk::DeviceDispatch& dld);
+                  u32 graphics_family, u32 first_extra_queue, bool extra_queues_made,
+                  vk::DeviceDispatch& dld);
 
 /// Whether DLSS can run on the attached device.
 [[nodiscard]] bool IsDlssAvailable();
 
 /// Shuts Streamline down; call before the device is destroyed.
 void Stop();
+
+// NVIDIA DLSS Frame Generation (sl.dlss_g, RTX 40/50). Loaded when Graphics > Frame generation is
+// "NVIDIA DLSS Frame Generation" and NVIDIA DLSS is on, at the renderer's start. It makes a frame
+// between two of the game's frames that went through DLSS (the depth and motion it was given).
+
+/// Whether DLSS Frame Generation is loaded on the attached device.
+[[nodiscard]] bool IsFrameGenLoaded();
+
+/// Frame generation is loaded and v-sync must be off (Vulkan has no v-sync with it; CERVIN_DLSS_FG_VSYNC=1
+/// keeps the setting's present mode anyway).
+[[nodiscard]] bool FrameGenNeedsVsyncOff();
+
+/// Streamline finds the window from its own vkCreateWin32SurfaceKHR, which works only once the
+/// device is attached: makes the window's surface again through it. Null when not needed or failed.
+[[nodiscard]] VkSurfaceKHR RecreateSurface(VkInstance instance, void* hwnd);
+
+/// The next Streamline frame index (DLSS evaluations and presented frames share them).
+[[nodiscard]] u32 NewFrameIndex();
+
+/// A DLSS evaluation recorded for this frame index (the GPU thread, when it records it).
+void NoteDlssEvaluation(u32 index);
+
+/// What a presented frame tells frame generation.
+struct FrameGenFrame {
+    u32 index{};    ///< Streamline frame index
+    bool dlss{};    ///< Exactly one DLSS evaluation fed this frame (its depth and motion)
+    bool valid{};   ///< Frame generation was loaded when the frame was made
+    u32 left{}, top{}, width{}, height{}; ///< Where the game is in the backbuffer
+};
+
+/// At the frame's composition (the GPU thread): the DLSS evaluations since the last frame.
+[[nodiscard]] FrameGenFrame TakeFrame(u32 left, u32 top, u32 width, u32 height);
+
+/// Present thread, before the copy into the swapchain image is submitted: Reflex's sleep, the
+/// latency markers, the frame's options; tags the game's area on `cmdbuf` (being recorded).
+void FrameGenBeforeSubmit(const FrameGenFrame& frame, VkCommandBuffer cmdbuf);
+void FrameGenAfterSubmit(const FrameGenFrame& frame);
+void FrameGenPresentStart(const FrameGenFrame& frame);
+void FrameGenPresentEnd(const FrameGenFrame& frame);
+
+/// Turns generation off until the next frame that asks for it (before the swapchain is remade).
+void FrameGenOff();
 
 } // namespace Vulkan::Streamline

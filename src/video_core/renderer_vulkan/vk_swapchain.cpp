@@ -23,6 +23,9 @@
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 #include "vulkan/vulkan_core.h"
+#ifdef EGLANTINE_STREAMLINE
+#include "video_core/vulkan_common/streamline.h"
+#endif
 
 namespace Vulkan {
 
@@ -44,6 +47,18 @@ VkSurfaceFormatKHR ChooseSwapSurfaceFormat(vk::Span<VkSurfaceFormatKHR> formats)
 
 static VkPresentModeKHR ChooseSwapPresentMode(bool has_imm, bool has_mailbox,
                                               bool has_fifo_relaxed) {
+#ifdef EGLANTINE_STREAMLINE
+    // DLSS Frame Generation has no v-sync on Vulkan (Streamline's guide): mailbox, else immediate.
+    // A G-SYNC display, or v-sync forced in the NVIDIA control panel, still syncs.
+    if (Streamline::FrameGenNeedsVsyncOff()) {
+        if (has_mailbox) {
+            return VK_PRESENT_MODE_MAILBOX_KHR;
+        }
+        if (has_imm) {
+            return VK_PRESENT_MODE_IMMEDIATE_KHR;
+        }
+    }
+#endif
     // Mailbox doesn't lock the application like FIFO (vsync)
     // FIFO present mode locks the framerate to the monitor's refresh rate
     Settings::VSyncMode setting = [has_imm, has_mailbox]() {
@@ -239,7 +254,12 @@ u64 Swapchain::Present(VkSemaphore render_semaphore) {
     const auto present_queue{device.GetPresentQueue()};
     // Ids for vkWaitForPresentKHR (the host frame pacer). They only have to increase per
     // swapchain, so one counter serves every swapchain this object creates.
-    const u64 present_id = device.IsKhrPresentWaitSupported() ? ++next_present_id : 0;
+    bool present_ids = device.IsKhrPresentWaitSupported();
+#ifdef EGLANTINE_STREAMLINE
+    // DLSS Frame Generation presents on its own swapchain: no ids (the host pacer is off then).
+    present_ids = present_ids && !Streamline::IsFrameGenLoaded();
+#endif
+    const u64 present_id = present_ids ? ++next_present_id : 0;
     const VkPresentIdKHR present_id_info{
         .sType = VK_STRUCTURE_TYPE_PRESENT_ID_KHR,
         .pNext = nullptr,

@@ -324,9 +324,16 @@ bool StreamlineDlssUpscaler::Upscale(const Inputs& in) {
     options.ultraPerformancePreset = preset;
     options.ultraQualityPreset = preset;
 
+    // One index sequence with the presented frames: DLSS Frame Generation matches the frame it
+    // presents with this evaluation's constants, depth and motion.
+    const u32 frame_token_index = Streamline::NewFrameIndex();
+    const bool frame_gen = Streamline::IsFrameGenLoaded();
+    if (frame_gen) {
+        Streamline::NoteDlssEvaluation(frame_token_index);
+    }
     scheduler.RequestOutsideRenderPassOperationContext();
     scheduler.Record([this, in, reset, options, options_changed, requested = settings.quality,
-                      preset_setting = settings.preset, index = frame_index++,
+                      preset_setting = settings.preset, index = frame_token_index, frame_gen,
                       output_image_handle = *output_image,
                       output_view_handle = *output_view](vk::CommandBuffer cmdbuf) {
         const Streamline::Api& api = Streamline::GetApi();
@@ -538,7 +545,29 @@ bool StreamlineDlssUpscaler::Upscale(const Inputs& in) {
             },
             [&] {
                 api_result = api.set_constants(constants, *frame, viewport);
-                return api_result == sl::Result::eOk;
+                if (api_result != sl::Result::eOk) {
+                    return false;
+                }
+                if (frame_gen) {
+                    // DLSS Frame Generation reads them at the present, after the game has
+                    // reused them: Streamline copies them here, on this command buffer.
+                    const sl::ResourceTag generation_tags[] = {
+                        sl::ResourceTag{&depth, sl::kBufferTypeDepth,
+                                        sl::ResourceLifecycle::eOnlyValidNow, &render_area},
+                        sl::ResourceTag{&motion, sl::kBufferTypeMotionVectors,
+                                        sl::ResourceLifecycle::eOnlyValidNow, &render_area},
+                    };
+                    const sl::Result tag_result = api.set_tag_for_frame(
+                        *frame, viewport, generation_tags,
+                        static_cast<uint32_t>(std::size(generation_tags)),
+                        reinterpret_cast<sl::CommandBuffer*>(*cmdbuf));
+                    if (tag_result != sl::Result::eOk && !frame_gen_tag_warned.exchange(true)) {
+                        LOG_WARNING(Render_Vulkan,
+                                    "DLSS Frame Generation: tagging depth and motion failed ({})",
+                                    static_cast<int>(tag_result));
+                    }
+                }
+                return true;
             },
             [&] {
                 api_result = api.evaluate_feature(sl::kFeatureDLSS, *frame, inputs, std::size(inputs),

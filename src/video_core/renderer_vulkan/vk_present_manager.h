@@ -20,6 +20,9 @@
 #include "video_core/renderer_vulkan/vk_host_pacer.h"
 #include "video_core/vulkan_common/vulkan_memory_allocator.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
+#ifdef EGLANTINE_STREAMLINE
+#include "video_core/vulkan_common/streamline.h"
+#endif
 
 namespace Core::Frontend {
 class EmuWindow;
@@ -46,6 +49,10 @@ struct Frame {
     std::chrono::steady_clock::time_point queued_at; ///< When it reached the present queue
     /// Cervin: frame generation already waited on render_ready (a semaphore is waited once).
     bool render_ready_consumed{};
+#ifdef EGLANTINE_STREAMLINE
+    /// DLSS Frame Generation: the frame's Streamline index and the game's area (Composite).
+    Streamline::FrameGenFrame frame_gen{};
+#endif
 };
 
 class PresentManager {

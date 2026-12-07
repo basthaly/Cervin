@@ -143,6 +143,11 @@
 
 // These are wrappers to avoid the calls to CreateDirectory and CreateFile because of the Windows
 // defines.
+// Cervin: DLSS Frame Generation loads with the game's renderer. What the running game started
+// with, and the choice the user was last told about (restart the game).
+static bool g_boot_dlss_frame_gen = false;
+static std::optional<bool> g_dlss_frame_gen_told;
+
 static FileSys::VirtualDir VfsFilesystemCreateDirectoryWrapper(const std::string& path,
                                                                FileSys::OpenMode mode) {
     return QtCommon::vfs->CreateDirectory(path, mode);
@@ -2461,6 +2466,9 @@ bool MainWindow::LoadROM(const QString& filename, Service::AM::FrontendAppletPar
     // Cervin: NVIDIA Smooth Motion as the game's settings ask (written only when it differs).
     FritchiiUi::SyncNvidiaSmoothMotion(Settings::values.frame_generation.GetValue() ==
                                        Settings::FrameGeneration::NvidiaSmoothMotion);
+    g_boot_dlss_frame_gen =
+        Settings::values.frame_generation.GetValue() == Settings::FrameGeneration::NvidiaDlss;
+    g_dlss_frame_gen_told.reset();
 
     /** Exec */
     const Core::SystemResultStatus result{
@@ -4009,8 +4017,10 @@ void MainWindow::OnSaveConfig() {
     config->SaveAllValues();
     // Cervin (owner 2026-12-07): Frame generation > NVIDIA Smooth Motion lives in the driver's
     // profile for Cervin.exe; the driver reads it when Cervin starts.
+    bool smooth_motion_failed = false;
     if (FritchiiUi::SyncNvidiaSmoothMotion(Settings::values.frame_generation.GetValue() ==
-                                           Settings::FrameGeneration::NvidiaSmoothMotion)) {
+                                               Settings::FrameGeneration::NvidiaSmoothMotion,
+                                           &smooth_motion_failed)) {
         const bool on = Settings::values.frame_generation.GetValue() ==
                         Settings::FrameGeneration::NvidiaSmoothMotion;
         QMessageBox::information(
@@ -4019,6 +4029,24 @@ void MainWindow::OnSaveConfig() {
                     "(for Cervin only). Restart Cervin for it to take effect.")
                : tr("NVIDIA Smooth Motion is now off for Cervin. Restart Cervin for it to take "
                     "effect."));
+    } else if (smooth_motion_failed && Settings::values.frame_generation.GetValue() ==
+                                           Settings::FrameGeneration::NvidiaSmoothMotion) {
+        QMessageBox::warning(
+            this, tr("NVIDIA Smooth Motion"),
+            tr("Your NVIDIA driver did not let Cervin turn on Smooth Motion. Turn it on yourself: "
+               "NVIDIA app > Graphics > Program settings > add Cervin.exe > Smooth Motion: On, "
+               "then restart Cervin."));
+    }
+    // Cervin: DLSS Frame Generation (Streamline) is loaded when the game starts.
+    if (QtCommon::system->IsPoweredOn()) {
+        const bool dlss_frame_gen =
+            Settings::values.frame_generation.GetValue() == Settings::FrameGeneration::NvidiaDlss;
+        if (dlss_frame_gen != g_boot_dlss_frame_gen && g_dlss_frame_gen_told != dlss_frame_gen) {
+            g_dlss_frame_gen_told = dlss_frame_gen;
+            QMessageBox::information(
+                this, tr("NVIDIA DLSS Frame Generation"),
+                tr("Restart the game for NVIDIA DLSS Frame Generation to take effect."));
+        }
     }
     // Cervin (owner 2026-11-30): Mario Kart World's 30 FPS mode switches the running game too.
     (void)FileSys::SwitchMkw30FpsLive(*QtCommon::system, Settings::values.mkw_30fps.GetValue());

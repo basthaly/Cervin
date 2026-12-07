@@ -93,7 +93,7 @@ private:
     Settings::DlssPreset model_preset{}; ///< The model that draws (Auto resolved)
     u64 video_memory{}; ///< The main heap's size, 0 if unknown
     Settings::NvidiaDlssQuality evaluated_mode{}; ///< Recorded on the scheduler's worker
-    u32 frame_index{};
+    std::atomic<bool> frame_gen_tag_warned{};
     vk::Image output_image;
     vk::ImageView output_view;
     vk::Sampler point_sampler;

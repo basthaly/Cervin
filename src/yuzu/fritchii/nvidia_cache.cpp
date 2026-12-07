@@ -418,7 +418,10 @@ void OfferNvidiaShaderCache([[maybe_unused]] QWidget* parent) {
 #endif
 }
 
-bool SyncNvidiaSmoothMotion(bool on) {
+bool SyncNvidiaSmoothMotion(bool on, bool* failed) {
+    if (failed) {
+        *failed = false;
+    }
 #ifdef _WIN32
     if (const char* value = std::getenv("CERVIN_NVIDIA_SMOOTH_MOTION"); value && value[0] == '0') {
         return false;
@@ -436,6 +439,9 @@ bool SyncNvidiaSmoothMotion(bool on) {
     case SmoothState::Failed:
         LOG_WARNING(Frontend, "NVIDIA Smooth Motion for Cervin.exe: not changed (NVAPI error {})",
                     result.error);
+        if (failed) {
+            *failed = true;
+        }
         return false;
     }
 #endif

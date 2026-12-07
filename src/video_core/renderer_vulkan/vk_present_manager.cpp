@@ -182,6 +182,14 @@ PresentManager::PresentManager(const vk::Instance& instance_,
     }
 
     present_wait_enabled = use_present_thread && device.IsKhrPresentWaitSupported();
+#ifdef EGLANTINE_STREAMLINE
+    // DLSS Frame Generation paces its frames and the game's itself (Reflex), on Streamline's own
+    // swapchain: the host pacer would hold frames it is timing.
+    if (present_wait_enabled && Streamline::IsFrameGenLoaded()) {
+        present_wait_enabled = false;
+        LOG_INFO(Render_Vulkan, "Host pacing: off, DLSS Frame Generation paces the frames");
+    }
+#endif
     LOG_INFO(Render_Vulkan, "Host pacing: present wait {}",
              present_wait_enabled ? "supported" : "unavailable, frames are not paced");
     // What the driver offers for a pacer later (probe only, nothing uses them): AMD's Windows
@@ -700,6 +708,11 @@ void PresentManager::DrainShown() {
 }
 
 void PresentManager::RecreateSwapchain(Frame* frame) {
+#ifdef EGLANTINE_STREAMLINE
+    // Streamline's guide: frame generation off while the swapchain changes (the next frame that
+    // went through DLSS turns it on again).
+    Streamline::FrameGenOff();
+#endif
     // Nothing may wait on the old swapchain while it is replaced: its queued ids count as lost.
     std::unique_lock wl{present_wait_mutex, std::defer_lock};
     if (present_wait_enabled) {
@@ -800,6 +813,12 @@ void PresentManager::CopyToSwapchainImpl(Frame* frame) {
         DiscardFrame(frame);
         return;
     }
+
+#ifdef EGLANTINE_STREAMLINE
+    // DLSS Frame Generation: Reflex's sleep, the latency markers and the frame's options (the
+    // area the game fills is a tag with no image: no command buffer needed).
+    Streamline::FrameGenBeforeSubmit(frame->frame_gen, VK_NULL_HANDLE);
+#endif
 
     while (swapchain.AcquireNextImage(!use_present_thread)) {
         RecreateSwapchain(frame);
@@ -952,6 +971,9 @@ void PresentManager::CopyToSwapchainImpl(Frame* frame) {
             break;
         }
     }
+#ifdef EGLANTINE_STREAMLINE
+    Streamline::FrameGenAfterSubmit(frame->frame_gen);
+#endif
 
     // FRITCHII_PACE_FIX 2: the host pacer's hold, now that the copy is on the GPU.
     if (deferred_hold) {
@@ -965,7 +987,13 @@ void PresentManager::CopyToSwapchainImpl(Frame* frame) {
     }
 
     // Present
+#ifdef EGLANTINE_STREAMLINE
+    Streamline::FrameGenPresentStart(frame->frame_gen);
+#endif
     last_present_id = swapchain.Present(render_semaphore);
+#ifdef EGLANTINE_STREAMLINE
+    Streamline::FrameGenPresentEnd(frame->frame_gen);
+#endif
 }
 
 } // namespace Vulkan

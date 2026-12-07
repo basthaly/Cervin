@@ -1150,7 +1150,8 @@ Device::Device(VkInstance instance_, vk::PhysicalDevice physical_, VkSurfaceKHR 
 #ifdef EGLANTINE_STREAMLINE
     if (streamline_extensions) {
         streamline_attached =
-            Streamline::AttachDevice(instance, physical, *logical, graphics_family, dld);
+            Streamline::AttachDevice(instance, physical, *logical, graphics_family,
+                                     StreamlineFirstQueue(), StreamlineQueues() != 0, dld);
     } else if (Streamline::WantsDevice()) {
         Streamline::Stop();
     }
@@ -3401,9 +3402,39 @@ bool Device::PrefersDescriptorSets() const {
     return prefers;
 }
 
+u32 Device::StreamlineFirstQueue() const {
+    return WantsSideQueue() ? 2 : 1;
+}
+
+u32 Device::StreamlineQueues() const {
+#ifdef EGLANTINE_STREAMLINE
+    // DLSS Frame Generation's queues, after ours in the graphics family, where it has room. Not
+    // kept: each game's renderer starts Streamline with its own settings.
+    const u32 wanted = Streamline::ExtraGraphicsQueues();
+    if (wanted == 0) {
+        return 0;
+    }
+    const auto families = physical.GetQueueFamilyProperties();
+    const u32 needed = StreamlineFirstQueue() + wanted;
+    if (graphics_family >= families.size() || families[graphics_family].queueCount < needed ||
+        needed > 16) {
+        LOG_WARNING(Render_Vulkan, "DLSS Frame Generation wants {} queues in the graphics family, "
+                                   "which has {}",
+                    needed,
+                    graphics_family < families.size() ? families[graphics_family].queueCount : 0);
+        return 0;
+    }
+    return wanted;
+#else
+    return 0;
+#endif
+}
+
 std::vector<VkDeviceQueueCreateInfo> Device::GetDeviceQueueCreateInfos() const {
     static constexpr float QUEUE_PRIORITY = 1.0f;
-    static constexpr std::array<float, 2> QUEUE_PRIORITIES{1.0f, 1.0f};
+    static constexpr std::array<float, 16> QUEUE_PRIORITIES{
+        1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f,
+        1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
 
     ::Common::unordered_set<u32> unique_queue_families{graphics_family, present_family};
     std::vector<VkDeviceQueueCreateInfo> queue_cis;
@@ -3422,6 +3453,11 @@ std::vector<VkDeviceQueueCreateInfo> Device::GetDeviceQueueCreateInfos() const {
         // FRITCHII_READ_SIDE_COPY >= 2: the side queue is the graphics family's second.
         if (queue_family == graphics_family && WantsSideQueue()) {
             ci.queueCount = 2;
+            ci.pQueuePriorities = QUEUE_PRIORITIES.data();
+        }
+        // DLSS Frame Generation: Streamline's queues after ours.
+        if (queue_family == graphics_family && StreamlineQueues() != 0) {
+            ci.queueCount = StreamlineFirstQueue() + StreamlineQueues();
             ci.pQueuePriorities = QUEUE_PRIORITIES.data();
         }
     }

@@ -363,6 +363,11 @@ public:
     /// queues or more). Decided once, before the device is made.
     bool WantsSideQueue() const;
 
+    /// DLSS Frame Generation (Streamline): its first queue in the graphics family, and how many
+    /// it gets there (0 when not loaded, or the family has too few).
+    u32 StreamlineFirstQueue() const;
+    u32 StreamlineQueues() const;
+
     /// FRITCHII_SIM_LINK_HOG: the queue family the copy load gets. Decided once, before the
     /// device is made.
     [[nodiscard]] std::optional<u32> LinkHogFamily() const;
