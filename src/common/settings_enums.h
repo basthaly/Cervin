@@ -176,6 +176,8 @@ ENUM(OotRefreshCap, Display, Hz90, Hz120, Hz144, Hz165, Unlimited);
 
 // Cervin (owner 2026-11-30): frame generation, the player's choice. Cervin's own works with every
 // game (vk_frame_gen.h). New values go at the end: saved configs store the index.
+// NvidiaSmoothMotion is no longer offered (2026-12-13: the driver refuses to let Cervin set it and
+// it crashed Cervin when the NVIDIA app turned it on); it stays only to keep NvidiaDlss's index.
 ENUM(FrameGeneration, Off, Cervin, NvidiaSmoothMotion, NvidiaDlss);
 // Occlusion tests without host queries in Ocarina of Time (Settings occlusion_speedup,
 // FRITCHII_OCCL_FLAG). New values go at the end: saved configs store the index.

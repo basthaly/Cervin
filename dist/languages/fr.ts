@@ -310,10 +310,6 @@ Cela bannirait à la fois son nom d&apos;utilisateur du forum et son adresse IP.
 <context>
     <name>ConfigurationShared</name>
     <message>
-        <source>NVIDIA Smooth Motion (RTX 40/50)</source>
-        <translation>NVIDIA Smooth Motion (RTX 40/50)</translation>
-    </message>
-    <message>
         <source>NVIDIA DLSS Frame Generation (RTX 40/50)</source>
         <translation>NVIDIA DLSS Frame Generation (RTX 40/50)</translation>
     </message>
@@ -11736,22 +11732,6 @@ ou clique pour parcourir</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <source>NVIDIA Smooth Motion is now off for Cervin. Restart Cervin for it to take effect.</source>
-        <translation>NVIDIA Smooth Motion est maintenant désactivé pour Cervin. Relance Cervin pour que ce soit pris en compte.</translation>
-    </message>
-    <message>
-        <source>NVIDIA Smooth Motion is now on for Cervin, in your NVIDIA driver&apos;s settings (for Cervin only). Restart Cervin for it to take effect.</source>
-        <translation>NVIDIA Smooth Motion est maintenant activé pour Cervin, dans les réglages de ton pilote NVIDIA (pour Cervin seulement). Relance Cervin pour qu&apos;il s&apos;applique.</translation>
-    </message>
-    <message>
-        <source>NVIDIA Smooth Motion</source>
-        <translation>NVIDIA Smooth Motion</translation>
-    </message>
-    <message>
-        <source>Your NVIDIA driver doesn&apos;t let Cervin turn Smooth Motion on or check it. If you haven&apos;t yet: NVIDIA app &gt; Graphics &gt; Program settings &gt; add Cervin.exe &gt; Smooth Motion: On, then restart Cervin. Cervin&apos;s FPS counter doesn&apos;t count the driver&apos;s frames: use the NVIDIA overlay (Alt+R) to see them.</source>
-        <translation>Ton pilote NVIDIA ne laisse pas Cervin activer ni vérifier Smooth Motion. Si ce n&apos;est pas déjà fait : app NVIDIA &gt; Graphismes &gt; Paramètres du programme &gt; ajoute Cervin.exe &gt; Mouvement fluide : activé, puis relance Cervin. Le compteur de FPS de Cervin ne compte pas les images du pilote : utilise l&apos;overlay NVIDIA (Alt+R) pour les voir.</translation>
-    </message>
-    <message>
         <source>NVIDIA DLSS Frame Generation</source>
         <translation>NVIDIA DLSS Frame Generation</translation>
     </message>
@@ -18553,10 +18533,6 @@ En choisissant « Depuis Cervin », les sauvegardes précédentes stockées dans
 </context>
 <context>
     <name>SettingDetails</name>
-    <message>
-        <source>NVIDIA Smooth Motion: your NVIDIA driver makes the in-between pictures with its own AI, for Cervin only (RTX 40 or 50, a recent driver). Usually cleaner than Cervin&apos;s. Cervin turns it on in the driver&apos;s settings for you; restart Cervin after choosing it.</source>
-        <translation>NVIDIA Smooth Motion : ton pilote NVIDIA fabrique les images intermédiaires avec sa propre IA, pour Cervin seulement (RTX 40 ou 50, pilote récent). En général plus propre que celle de Cervin. Cervin l&apos;active pour toi dans les réglages du pilote ; relance Cervin après l&apos;avoir choisi.</translation>
-    </message>
     <message>
         <source>NVIDIA DLSS Frame Generation: NVIDIA&apos;s frame generation, fed with the depth and motion of the game&apos;s own DLSS. Only in Switch 2 games that use DLSS, with NVIDIA DLSS on (RTX 40 or 50). Usually the cleanest; experimental. Takes effect when the game starts; v-sync is replaced by mailbox (a G-SYNC screen still syncs).</source>
         <translation>NVIDIA DLSS Frame Generation : la génération d&apos;images de NVIDIA, nourrie avec la profondeur et le mouvement du DLSS du jeu. Seulement dans les jeux Switch 2 qui utilisent DLSS, avec NVIDIA DLSS activé (RTX 40 ou 50). En général la plus propre ; expérimentale. Prend effet au lancement du jeu ; la synchro verticale passe en mailbox (un écran G-SYNC reste synchronisé).</translation>

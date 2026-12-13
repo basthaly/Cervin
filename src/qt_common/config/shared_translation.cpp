@@ -520,8 +520,6 @@ std::unique_ptr<ComboboxTranslationMap> ComboboxEnumeration(QObject* parent) {
                           {
                               PAIR(FrameGeneration, Off, tr("Off")),
                               PAIR(FrameGeneration, Cervin, tr("Cervin (all games)")),
-                              PAIR(FrameGeneration, NvidiaSmoothMotion,
-                                   tr("NVIDIA Smooth Motion (RTX 40/50)")),
                               PAIR(FrameGeneration, NvidiaDlss,
                                    tr("NVIDIA DLSS Frame Generation (RTX 40/50)")),
                           }});
