@@ -985,10 +985,22 @@ bool IntelDriverCache(const Device& device) {
     return enabled && device.GetDriverID() == VK_DRIVER_ID_INTEL_PROPRIETARY_WINDOWS;
 }
 
+/// FRITCHII_NV_APP_CACHE=0 (boot, default on): NVIDIA's driver as before (its own cache only).
+/// Its cache kept too little of a preparation: in a 2 h 15 Ocarina of Time session on an RTX
+/// 4070, 1083 of 1712 prepared pipelines were compiled again (up to 2.5 s each, draws held for
+/// them froze the game), its folder at 735 MiB. Our file keeps what play builds, as on AMD.
+bool NvidiaAppCache(const Device& device) {
+    static const bool enabled = [] {
+        const char* value = std::getenv("FRITCHII_NV_APP_CACHE");
+        return value == nullptr || value[0] != '0';
+    }();
+    return enabled && device.GetDriverID() == VK_DRIVER_ID_NVIDIA_PROPRIETARY;
+}
+
 /// Our VkPipelineCache file is kept although the driver caches pipelines itself: the
 /// preparation's builds then go to the driver's cache only (PlayPipelineCache).
 bool AppCacheBesideDriver(const Device& device) {
-    return AmdAppCache(device) || IntelDriverCache(device);
+    return AmdAppCache(device) || IntelDriverCache(device) || NvidiaAppCache(device);
 }
 
 /// FRITCHII_INTEL_PCACHE_FETCH (boot, default 1; 0 = as on other drivers): Intel's Windows driver
