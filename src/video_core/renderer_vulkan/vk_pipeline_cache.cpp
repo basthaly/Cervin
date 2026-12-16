@@ -952,6 +952,47 @@ void LogDriverCacheFolder(const Device& device, std::string_view when) {
 #endif
 }
 
+/// NVIDIA on Windows: whether the driver's cache was emptied since the preparation ended (the
+/// stamp's write time): every file in it was made later. The owner's was (2026-11-30, two days
+/// after): the compute check below prepared the compute pipelines again, but nothing looked at
+/// the graphics ones, and 1083 of 1712 were compiled again in one Ocarina of Time session, up to
+/// 2.5 s each. The driver appends to its files, so their creation time stands between sessions.
+/// Not known (no files, other drivers and systems): false.
+bool DriverCacheEmptiedSince([[maybe_unused]] const Device& device,
+                             [[maybe_unused]] const std::filesystem::path& stamp_path) {
+#ifdef _WIN32
+    if (device.GetDriverID() != VK_DRIVER_ID_NVIDIA_PROPRIETARY) {
+        return false;
+    }
+    const wchar_t* const local = _wgetenv(L"LOCALAPPDATA");
+    if (local == nullptr) {
+        return false;
+    }
+    const auto ticks = [](const FILETIME& time) {
+        return (u64{time.dwHighDateTime} << 32) | time.dwLowDateTime;
+    };
+    WIN32_FILE_ATTRIBUTE_DATA data{};
+    if (!GetFileAttributesExW(stamp_path.c_str(), GetFileExInfoStandard, &data)) {
+        return false;
+    }
+    const u64 prepared = ticks(data.ftLastWriteTime);
+    u64 oldest = ~u64{0};
+    std::error_code ec;
+    for (std::filesystem::recursive_directory_iterator
+             it{std::filesystem::path{local} / L"NVIDIA" / L"GLCache", ec},
+         end;
+         !ec && it != end; it.increment(ec)) {
+        if (it->path().extension() == L".bin" &&
+            GetFileAttributesExW(it->path().c_str(), GetFileExInfoStandard, &data)) {
+            oldest = (std::min)(oldest, ticks(data.ftCreationTime));
+        }
+    }
+    return !ec && oldest != ~u64{0} && oldest > prepared;
+#else
+    return false;
+#endif
+}
+
 /// A marker that lives while a pipeline cache does: still there at boot means the last session
 /// never reached ~PipelineCache (killed, crashed or its emulation thread terminated), so the
 /// driver may not have finished writing its cache either.
@@ -7484,11 +7525,49 @@ void PipelineCache::PreparePrecompiled(const std::filesystem::path& base_dir,
         base_dir / fmt::format("precompiled_compute_pass.fork-v{}.txt", CACHE_VERSION);
     bool compute_only = false;
     u32 compute_passes = 0;
+    const auto progress_path =
+        base_dir / fmt::format("precompiled_progress.fork-v{}.txt", CACHE_VERSION);
+    // Cervin: every record built again into a driver cache emptied since the preparation
+    // (DriverCacheEmptiedSince). The kept file stays published and is not written again, and the
+    // checkpoint resumes an interrupted one. At most one a week: this file's age says when the
+    // last one began.
+    bool again = false;
+    const auto again_path =
+        base_dir / fmt::format("precompiled_again.fork-v{}.txt", CACHE_VERSION);
     if (!force && !VideoCommon::Nx2Precompile::Forced()) {
         std::ifstream stamp_file(stamp_path, std::ios::binary);
         const std::string previous{std::istreambuf_iterator<char>(stamp_file), {}};
         if (previous == stamp) {
-            if (!keep || LoadKept(kept_path, kept_part, path, kept_stamp, true)) {
+            const bool kept_valid =
+                !keep || LoadKept(kept_path, kept_part, path, kept_stamp, true);
+            if (kept_valid) {
+                std::ifstream progress_file(progress_path, std::ios::binary);
+                std::string line;
+                const bool interrupted =
+                    std::getline(progress_file, line) && line + '\n' == stamp;
+                const bool emptied = !interrupted && DriverCacheEmptiedSince(device, stamp_path);
+                const auto last = std::filesystem::last_write_time(again_path, error);
+                const bool recent = !error && std::filesystem::file_time_type::clock::now() - last <
+                                                  std::chrono::hours{24 * 7};
+                again = interrupted || (emptied && !recent);
+                if (again) {
+                    LOG_INFO(Render_Vulkan,
+                             "Precompiled pipelines: the driver's shader cache was emptied since "
+                             "they were prepared: preparing them again before play{}",
+                             interrupted ? " (continued)" : "");
+                    if (!interrupted) {
+                        std::ofstream{again_path, std::ios::binary | std::ios::trunc} << stamp;
+                    }
+                } else if (emptied) {
+                    LOG_WARNING(Render_Vulkan,
+                                "Precompiled pipelines: the driver's shader cache was emptied "
+                                "again less than a week after they were prepared again: not this "
+                                "time");
+                }
+            }
+            if (again) {
+                // Every record, below.
+            } else if (kept_valid) {
                 LOG_INFO(Render_Vulkan, "Precompiled pipelines already prepared for this driver");
                 const int check_mode = PrepComputeCheckMode();
                 const auto index = keep ? KeptIndex() : nullptr;
@@ -7545,7 +7624,7 @@ void PipelineCache::PreparePrecompiled(const std::filesystem::path& base_dir,
             }
         }
     }
-    if (!compute_only) {
+    if (!compute_only && !again) {
         // Published again once this preparation has written its file. A compute pass keeps the
         // published one: it writes no kept file.
         std::scoped_lock lock{kept_mutex};
@@ -7667,8 +7746,6 @@ void PipelineCache::PreparePrecompiled(const std::filesystem::path& base_dir,
     const size_t total = record_offsets.size();
     // A checkpoint lets an interrupted step (closed, or a crash) continue where it stopped. A boot
     // that starts twice from the same record without getting further skips past it.
-    const auto progress_path =
-        base_dir / fmt::format("precompiled_progress.fork-v{}.txt", CACHE_VERSION);
     const size_t threads =
         CapLegacyAmdBuildThreads(device, VideoCommon::Nx2Precompile::Threads());
     size_t start_index = 0;
@@ -7718,7 +7795,7 @@ void PipelineCache::PreparePrecompiled(const std::filesystem::path& base_dir,
     // another build) the preparation starts from the first record, so every record is kept.
     PrecompiledKept::Writer writer;
     bool keeping = false;
-    if (keep && !compute_only) {
+    if (keep && !compute_only && !again) {
         constexpr u64 KeptSpaceNeeded = u64{1536} << 20; // Ocarina of Time: 758 MiB
         const auto space = std::filesystem::space(base_dir, error);
         if (!error && space.available < KeptSpaceNeeded) {

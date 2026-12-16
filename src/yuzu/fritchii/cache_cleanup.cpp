@@ -194,7 +194,8 @@ void PlanTitle(const fs::path& dir, Plan& plan) {
                        : Remove("an older version's precompiled list, never read");
         }
         if (stem == "precompiled_infos" || stem == "precompiled_prepared" ||
-            stem == "precompiled_progress" || stem == "precompiled_order") {
+            stem == "precompiled_progress" || stem == "precompiled_order" ||
+            stem == "precompiled_again") {
             return Remove("preparation state, written again by the next preparation");
         }
         if (stem == "vulkan_pipelines") {
