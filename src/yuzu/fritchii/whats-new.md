@@ -1,29 +1,30 @@
-## Cervin v1.2.1 — Paramètres repensés, réglages d'un jeu par problème
+## Cervin v1.2.2 — Moins de gros arrêts, multijoueur à côté du jeu
 
-### Paramètres
+### Shaders (cartes NVIDIA)
 
-- **La page d'un jeu propose trois façons de le régler** : *Par problème* (« pas assez de FPS »,
-  « image floue », « je veux plus beau »…), *Par thème*, et *Expert* avec tous les réglages.
-- **Chaque solution va un cran plus loin à chaque essai** : par exemple la résolution passe de
-  1X à 0.75X, puis à 0.5X si ce n'est toujours pas assez. Le bouton *Annuler* revient au réglage
-  d'avant, et Cervin te dit quand il n'y a plus de cran.
-- **« Je veux plus beau » et « Image floue » proposent d'abord la priorité DLSS** (Qualité, puis
-  Natif), avant d'augmenter la résolution.
-- **Paramètres règle les valeurs pour tous les jeux** ; ce qu'un jeu a de différent se règle sur
-  sa page. Un réglage différent dans certains jeux l'indique, et tu peux remettre la valeur
-  commune dans ces jeux en un clic.
-- **Chaque réglage a un panneau Détails** qui explique ce qu'il fait en jeu et chacun de ses choix.
-- **Les Paramètres ouverts pendant une partie sont les nouveaux**, par-dessus le jeu, avec
-  *Retour au jeu* (ou Échap). Les changements s'appliquent tout de suite.
-- **La page d'une manette est redessinée.**
+- **Les gros arrêts ne reviennent plus quand le cache de shaders NVIDIA a été vidé** : le pilote
+  peut perdre les shaders que Cervin avait préparés, et le jeu se figeait alors à chaque shader
+  recompilé. Cervin le détecte maintenant et refait la préparation avant de lancer le jeu.
+- L'écran *Préparation des shaders* peut donc revenir une fois. Pour Ocarina of Time, compte
+  environ 15 minutes avec une RTX 4070 et un processeur à 16 threads, plus sur un PC moins
+  puissant. Laisse-le finir : c'est ce qui évite les arrêts.
 
 ### Mario Kart World
 
-- **Son des intros de course** : les vidéos d'intro sont jouées à leur vraie vitesse (correction
-  reprise d'Eglantine).
-- **Lakitu reste réparé** : la boucle sur les bateaux volants de la Survie ne revient pas.
+- **Courses plus fluides** : une accélération coupée dans la v1.2.1, parce qu'elle faisait
+  tourner Lakitu en boucle en Survie, est corrigée et de nouveau active.
 
-### Divers
+### Multijoueur
 
-- **Moins d'à-coups en pleine partie** : Cervin ne range plus la mémoire de la console pendant le
-  jeu, sauf si ton PC en manque vraiment.
+- **Le salon s'ouvre à côté du menu Échap**, sans cacher le jeu : discuter, voir les joueurs,
+  créer un salon ou en rejoindre un en pleine partie.
+- Un salon ouvert avant de lancer le jeu ne devient plus impossible à retrouver.
+
+### Génération d'images NVIDIA DLSS (expérimental)
+
+- **Nouveau choix dans *Génération d'images*, pour les RTX 40 et 50** : NVIDIA DLSS Frame
+  Generation. Il faut que *NVIDIA DLSS* soit activé, et il prend effet au lancement du jeu.
+- **Seulement dans les jeux Switch 2 qui utilisent le DLSS** : essayé dans Ocarina of Time. Il n'a
+  pas d'effet dans Mario Kart World.
+- Dans Ocarina of Time avec le patch haute fréquence, le jeu est limité à la moitié de la
+  fréquence de l'écran, pour que les images ajoutées tombent juste (60 + 60 sur un écran 120 Hz).
