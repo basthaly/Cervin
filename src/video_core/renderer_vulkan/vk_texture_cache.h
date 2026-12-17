@@ -448,9 +448,19 @@ public:
         u32 levels;
         u32 layers;
         u32 unused_frames;
+
+        [[nodiscard]] u64 Bytes() const noexcept {
+            u64 bytes{};
+            for (u32 level = 0; level < levels; ++level) {
+                bytes += u64{(std::max)(width >> level, 1U)} * (std::max)(height >> level, 1U) * 4;
+            }
+            return bytes * layers;
+        }
     };
+    /// Takes back the decode images the GPU is done with and frees those over the limits.
+    void TickTranscodeImages(u32 max_unused_frames);
     std::deque<PendingTranscode> pending_transcodes;
-    /// Decode images the GPU is done with, for the next texture of the same shape.
+    /// Decode images the GPU is done with, for the next texture that fits in one.
     std::vector<PendingTranscode> free_transcodes;
 
     std::optional<BlockLinearUnswizzle3DPass> bl3d_unswizzle_pass;

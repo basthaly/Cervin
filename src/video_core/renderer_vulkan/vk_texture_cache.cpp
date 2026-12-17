@@ -3819,32 +3819,7 @@ void TextureCacheRuntime::TickFrame() {
         pending_byte_addressed_shadows.pop_front();
     }
     static constexpr u32 MAX_UNUSED_SCRATCH_FRAMES = 60;
-    // Finished decode images wait for the next texture of their shape, up to this much memory.
-    static constexpr u64 MaxFreeTranscodeBytes = u64{256} << 20;
-    const auto decode_bytes = [](const PendingTranscode& t) {
-        u64 bytes{};
-        for (u32 level = 0; level < t.levels; ++level) {
-            bytes += u64{(std::max)(t.width >> level, 1U)} * (std::max)(t.height >> level, 1U) * 4;
-        }
-        return bytes * t.layers;
-    };
-    u64 free_bytes{};
-    for (const PendingTranscode& t : free_transcodes) {
-        free_bytes += decode_bytes(t);
-    }
-    while (!pending_transcodes.empty() && scheduler.IsFree(pending_transcodes.front().tick)) {
-        PendingTranscode& done = pending_transcodes.front();
-        const u64 bytes = decode_bytes(done);
-        if (free_bytes + bytes <= MaxFreeTranscodeBytes) {
-            done.unused_frames = 0;
-            free_bytes += bytes;
-            free_transcodes.push_back(std::move(done));
-        }
-        pending_transcodes.pop_front();
-    }
-    std::erase_if(free_transcodes, [](PendingTranscode& t) {
-        return ++t.unused_frames > MAX_UNUSED_SCRATCH_FRAMES;
-    });
+    TickTranscodeImages(MAX_UNUSED_SCRATCH_FRAMES);
     std::erase_if(msaa_scratch_images, [this](MsaaScratchImage& scratch) {
         if (!scheduler.IsFree(scratch.tick)) {
             scratch.unused_frames = 0;
@@ -3855,6 +3830,42 @@ void TextureCacheRuntime::TickFrame() {
     std::erase_if(pending_resolve_shadows, [this](const auto& pending) {
         return scheduler.IsFree(pending.first);
     });
+}
+
+void TextureCacheRuntime::TickTranscodeImages(u32 max_unused_frames) {
+    // Finished decode images wait for the next texture that fits in them, up to this much memory.
+    static constexpr u64 MaxFreeTranscodeBytes = u64{256} << 20;
+    // Giving one back to the driver takes a good part of a millisecond (each has its own
+    // allocation), and a burst of textures leaves dozens: freed in one frame they were half of
+    // Mario Kart World's 60-220 ms stalls. What is over the limits goes a few per frame; only
+    // past twice the memory limit is all of it freed at once.
+    static constexpr auto FreeBudget = std::chrono::microseconds{500};
+    u64 free_bytes{};
+    for (PendingTranscode& t : free_transcodes) {
+        ++t.unused_frames;
+        free_bytes += t.Bytes();
+    }
+    while (!pending_transcodes.empty() && scheduler.IsFree(pending_transcodes.front().tick)) {
+        PendingTranscode& done = pending_transcodes.front();
+        done.unused_frames = 0;
+        free_bytes += done.Bytes();
+        free_transcodes.push_back(std::move(done));
+        pending_transcodes.pop_front();
+    }
+    const auto start = std::chrono::steady_clock::now();
+    while (!free_transcodes.empty()) {
+        const auto oldest = std::ranges::max_element(free_transcodes, {},
+                                                     &PendingTranscode::unused_frames);
+        if (free_bytes <= MaxFreeTranscodeBytes && oldest->unused_frames <= max_unused_frames) {
+            break;
+        }
+        free_bytes -= oldest->Bytes();
+        free_transcodes.erase(oldest);
+        if (free_bytes <= 2 * MaxFreeTranscodeBytes &&
+            std::chrono::steady_clock::now() - start >= FreeBudget) {
+            break;
+        }
+    }
 }
 
 // EXP67: the host extent JoinImages asked for (TextureCacheRuntime::SetNextHostPad), if any.
@@ -6287,17 +6298,43 @@ void TextureCacheRuntime::TranscodeAstcToBcn(
     // The BC encoder declares layout(rgba8). Identical byte layout is not enough:
     // its storage image view must have the matching R8G8B8A8_UNORM format.
     constexpr VkFormat DecodeFormat = VK_FORMAT_R8G8B8A8_UNORM;
-    // A decode image of the same shape the GPU is done with: title 1's title screen decodes
-    // dozens of textures a frame, mostly of a few shapes. Making one took 263 us; from VMA's
-    // shared blocks 90 us, but freeing them there left ~1 GB of those blocks unused.
-    const auto reusable = std::ranges::find_if(free_transcodes, [&](const PendingTranscode& t) {
-        return t.width == width && t.height == height && t.levels == levels && t.layers == layers;
-    });
+    // The smallest decode image this texture fits in (both passes take the sizes they work on from
+    // the texture, not from the image). Title 1's title screen decodes dozens of textures a frame,
+    // mostly of a few shapes. Making an image took 263 us; from VMA's shared blocks 90 us, but
+    // freeing them there left ~1 GB of those blocks unused.
+    const auto find_fit = [&](auto& images) {
+        auto best = images.end();
+        for (auto it = images.begin(); it != images.end(); ++it) {
+            if (it->width >= width && it->height >= height && it->levels >= levels &&
+                it->layers >= layers && (best == images.end() || it->Bytes() < best->Bytes())) {
+                best = it;
+            }
+        }
+        return best;
+    };
+    // With this many decodes on their way to the GPU, the next one goes into one of their images
+    // after them instead of into a new image: a burst of hundreds of textures in one frame made
+    // an image for each, then freed them all.
+    static constexpr size_t MaxDecodesInFlight = 8;
     PendingTranscode pending;
-    if (reusable != free_transcodes.end()) {
-        pending = std::move(*reusable);
-        free_transcodes.erase(reusable);
-    } else {
+    bool in_flight = false;
+    const auto reuse_in_flight = [&] {
+        const auto fit = find_fit(pending_transcodes);
+        if (fit == pending_transcodes.end()) {
+            return false;
+        }
+        pending = std::move(*fit);
+        pending_transcodes.erase(fit);
+        in_flight = true;
+        return true;
+    };
+    if (const auto fit = find_fit(free_transcodes); fit != free_transcodes.end()) {
+        pending = std::move(*fit);
+        free_transcodes.erase(fit);
+    } else if (pending_transcodes.size() < MaxDecodesInFlight || !reuse_in_flight()) {
+        // All the levels its size allows, so that textures with more levels fit in it too.
+        const u32 image_levels =
+            levels == 1 ? 1U : (std::max)(levels, u32(std::bit_width((std::max)(width, height))));
         const VkImageCreateInfo decode_ci{
             .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
             .pNext = nullptr,
@@ -6305,7 +6342,7 @@ void TextureCacheRuntime::TranscodeAstcToBcn(
             .imageType = VK_IMAGE_TYPE_2D,
             .format = DecodeFormat,
             .extent = {width, height, 1},
-            .mipLevels = levels,
+            .mipLevels = image_levels,
             .arrayLayers = layers,
             .samples = VK_SAMPLE_COUNT_1_BIT,
             .tiling = VK_IMAGE_TILING_OPTIMAL,
@@ -6321,7 +6358,7 @@ void TextureCacheRuntime::TranscodeAstcToBcn(
             free_transcodes.clear();
             decode = memory_allocator.TryCreateImage(decode_ci, true);
         }
-        if (!decode) {
+        if (!decode && !reuse_in_flight()) {
             static u32 logged{};
             if (logged++ < 32) {
                 LOG_ERROR(Render_Vulkan,
@@ -6333,19 +6370,21 @@ void TextureCacheRuntime::TranscodeAstcToBcn(
             TransitionImageLayout(image);
             return;
         }
-        pending = PendingTranscode{
-            .tick = 0,
-            .image = std::move(decode),
-            .views = {},
-            .width = width,
-            .height = height,
-            .levels = levels,
-            .layers = layers,
-            .unused_frames = 0,
-        };
-        for (u32 level = 0; level < levels; ++level) {
-            pending.views.push_back(
-                MakeStorageView(device.GetLogical(), level, *pending.image, DecodeFormat));
+        if (decode) {
+            pending = PendingTranscode{
+                .tick = 0,
+                .image = std::move(decode),
+                .views = {},
+                .width = width,
+                .height = height,
+                .levels = image_levels,
+                .layers = layers,
+                .unused_frames = 0,
+            };
+            for (u32 level = 0; level < image_levels; ++level) {
+                pending.views.push_back(
+                    MakeStorageView(device.GetLogical(), level, *pending.image, DecodeFormat));
+            }
         }
     }
     astc_decoder_pass->AssembleInto(
@@ -6353,7 +6392,8 @@ void TextureCacheRuntime::TranscodeAstcToBcn(
         ASTCDecoderPass::Target{
             .image = *pending.image,
             .aspect_mask = VK_IMAGE_ASPECT_COLOR_BIT,
-            .initialized = false,
+            // An image still in use: its barrier also waits for the encode that reads it.
+            .initialized = in_flight,
             .level_view = [&pending](s32 level) { return *pending.views[level]; },
             .wait = true,
         },
