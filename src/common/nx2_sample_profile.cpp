@@ -32,6 +32,7 @@ struct Config {
     unsigned hz{};
     unsigned delay_seconds{};
     unsigned seconds{20};
+    unsigned gap_ms{};
     std::vector<std::string> threads;
 };
 
@@ -46,6 +47,7 @@ const Config& GetConfig() {
             .hz = ReadUnsigned("EDEN_NX2_SAMPLE_PROFILE", 0),
             .delay_seconds = ReadUnsigned("EDEN_NX2_SAMPLE_DELAY", 0),
             .seconds = ReadUnsigned("EDEN_NX2_SAMPLE_SECONDS", 20),
+            .gap_ms = ReadUnsigned("EDEN_NX2_SAMPLE_GAP_MS", 0),
         };
         const char* const list = std::getenv("EDEN_NX2_SAMPLE_THREADS");
         std::string_view rest = list != nullptr ? list : "GPU,GPUBack,VulkanWorker";
@@ -90,6 +92,8 @@ struct SampledThread {
 std::mutex threads_mutex;
 std::array<SampledThread, MaxThreads> sampled_threads;
 std::atomic<size_t> num_threads{};
+/// QueryPerformanceCounter at the last present, 0 before the first (NotePresent).
+std::atomic<LONGLONG> last_present{};
 
 template <typename T>
 void Put(std::ofstream& file, T value) {
@@ -195,7 +199,39 @@ void SamplerMain() {
     size_t threads_written = 0;
     std::uint64_t samples = 0;
     std::array<std::uint64_t, MaxDepth> frames{};
+    const LONGLONG gap = static_cast<LONGLONG>(config.gap_ms) * frequency.QuadPart / 1000;
+    bool in_gap = false;
+    bool modules_again = gap != 0;
+    LOG_INFO(Common, "Sample profile: started at {} ({} a second), only in gaps of {} ms or more",
+             start.QuadPart, frequency.QuadPart, config.gap_ms);
+    const auto wait = [&] {
+        if (timer != nullptr) {
+            LARGE_INTEGER due{.QuadPart = period_100ns};
+            SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE);
+            WaitForSingleObject(timer, INFINITE);
+        } else {
+            Sleep(1);
+        }
+    };
     for (LARGE_INTEGER now = start; now.QuadPart < end; QueryPerformanceCounter(&now)) {
+        if (gap != 0) {
+            const LONGLONG present = last_present.load(std::memory_order_relaxed);
+            if (present == 0 || now.QuadPart - present < gap) {
+                if (in_gap) {
+                    // The process may end without this thread: keep what each hitch recorded.
+                    file.flush();
+                    in_gap = false;
+                    if (modules_again) {
+                        // The driver's modules may have come after the start.
+                        WriteModules(file);
+                        modules_again = false;
+                    }
+                }
+                wait();
+                continue;
+            }
+            in_gap = true;
+        }
         const size_t count = num_threads.load(std::memory_order_acquire);
         for (; threads_written < count; ++threads_written) {
             Put(file, KindThread);
@@ -223,13 +259,7 @@ void SamplerMain() {
                        static_cast<std::streamsize>(depth * sizeof(std::uint64_t)));
             ++samples;
         }
-        if (timer != nullptr) {
-            LARGE_INTEGER due{.QuadPart = period_100ns};
-            SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE);
-            WaitForSingleObject(timer, INFINITE);
-        } else {
-            Sleep(1);
-        }
+        wait();
     }
     Put(file, KindEnd);
     file.close();
@@ -278,6 +308,17 @@ void OnThreadNamed(const char* name) {
     }
     static std::once_flag started;
     std::call_once(started, [] { std::thread{SamplerMain}.detach(); });
+#endif
+}
+
+void NotePresent() {
+#ifdef _WIN32
+    if (GetConfig().gap_ms == 0) {
+        return;
+    }
+    LARGE_INTEGER now{};
+    QueryPerformanceCounter(&now);
+    last_present.store(now.QuadPart, std::memory_order_relaxed);
 #endif
 }
 

@@ -21,6 +21,7 @@
 #include "common/host_memory.h"
 #include "common/logging.h"
 #include "common/nx2_hitch.h"
+#include "common/nx2_sample_profile.h"
 #include "common/nx2_timeline.h"
 #include "common/thread.h"
 
@@ -1075,6 +1076,7 @@ void RegisterThread(const char* name) {
 }
 
 void OnPresent(long long gap_us) {
+    Common::Nx2SampleProfile::NotePresent();
     g_hang_last_present_ns.store(NowNs(), std::memory_order_relaxed);
     g_hang_presents.fetch_add(1, std::memory_order_relaxed);
     [[maybe_unused]] static const bool hang_watch = StartHangWatch();

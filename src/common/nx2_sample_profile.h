@@ -11,6 +11,9 @@
 /// samples the guest cores). Sampling starts after EDEN_NX2_SAMPLE_DELAY seconds (default 0)
 /// and stops after EDEN_NX2_SAMPLE_SECONDS (default 20). It turns EDEN_NX2_GPU_PROFILE's zone
 /// timers off so they don't show up in the samples.
+/// EDEN_NX2_SAMPLE_GAP_MS=<ms> (default 0, always): samples only while the last present is at least
+/// that old, so a whole session records its hitches alone (set EDEN_NX2_SAMPLE_SECONDS to its
+/// length). The log line "Sample profile: started at" ties the file's times to the log's.
 namespace Common::Nx2SampleProfile {
 
 [[nodiscard]] bool Requested();
@@ -18,5 +21,8 @@ namespace Common::Nx2SampleProfile {
 /// From SetCurrentThreadName: samples the calling thread if its name is selected, and starts
 /// the sampler with the first one.
 void OnThreadNamed(const char* name);
+
+/// From Nx2Hitch::OnPresent, for EDEN_NX2_SAMPLE_GAP_MS.
+void NotePresent();
 
 } // namespace Common::Nx2SampleProfile
