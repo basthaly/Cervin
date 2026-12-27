@@ -263,7 +263,9 @@ QVariantList QuickSettingsBridge::Levels() const {
 }
 
 bool QuickSettingsBridge::Running() const {
-    return hooks.emulation_running && hooks.emulation_running();
+    // CERVIN_TEST_SETTINGS_OVERLAY shows them as over a running game.
+    static const bool test = std::getenv("CERVIN_TEST_SETTINGS_OVERLAY") != nullptr;
+    return test || (hooks.emulation_running && hooks.emulation_running());
 }
 
 bool QuickSettingsBridge::Classic() const {

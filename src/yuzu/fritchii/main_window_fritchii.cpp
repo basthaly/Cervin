@@ -4,6 +4,7 @@
 // once at the end of the constructor and does nothing in a build without the Fritchii look.
 
 #include <cstdlib>
+#include <functional>
 
 #include <QApplication>
 #include <QMessageBox>
@@ -482,9 +483,43 @@ void MainWindow::SetUpFritchiiUi() {
                     close();
                     return;
                 }
-                // Then player 1's controls there (<file>-controls.png), closed unsaved.
-                bridge->configurePlayer(0);
-                QTimer::singleShot(2000, this, [this, file, overlay, bridge] {
+                // Then player 1's controls there (<file>-controls.png), closed unsaved: a click on
+                // its Configure button, which a running game must not grey out.
+                bridge->SetCategory(5);
+                QTimer::singleShot(1000, this, [overlay, file] {
+                    auto* const view = overlay->findChild<QQuickWidget*>(
+                        QStringLiteral("CervinSettingsOverlayView"));
+                    std::function<QQuickItem*(QQuickItem*)> find = [&](QQuickItem* item) {
+                        if (item->objectName() == QStringLiteral("configurePlayer0")) {
+                            return item;
+                        }
+                        for (QQuickItem* const child : item->childItems()) {
+                            if (QQuickItem* const found = find(child)) {
+                                return found;
+                            }
+                        }
+                        return static_cast<QQuickItem*>(nullptr);
+                    };
+                    QQuickItem* const button =
+                        view && view->rootObject() ? find(view->rootObject()) : nullptr;
+                    overlay->grab().save(
+                        QString{file}.replace(QStringLiteral(".png"), QStringLiteral("-players.png")));
+                    LOG_INFO(Frontend, "Test: Configure button found={}, enabled={}",
+                             button != nullptr, button != nullptr && button->isEnabled());
+                    if (button == nullptr) {
+                        return;
+                    }
+                    const QPointF at =
+                        button->mapToScene({button->width() / 2, button->height() / 2});
+                    for (const auto type : {QEvent::MouseButtonPress, QEvent::MouseButtonRelease}) {
+                        QMouseEvent event{type, at, view->mapToGlobal(at), Qt::LeftButton,
+                                          type == QEvent::MouseButtonPress ? Qt::LeftButton
+                                                                           : Qt::NoButton,
+                                          Qt::NoModifier};
+                        QApplication::sendEvent(view, &event);
+                    }
+                });
+                QTimer::singleShot(3000, this, [this, file, overlay, bridge] {
                     const auto controls = [overlay] {
                         return overlay->findChild<QWidget*>(
                             QStringLiteral("CervinControllerPage"));

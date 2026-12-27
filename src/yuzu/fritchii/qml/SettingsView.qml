@@ -240,9 +240,9 @@ Rectangle {
                                     anchors.left: parent.left
                                     anchors.bottom: parent.bottom
                                     anchors.margins: 12
+                                    // Over a running game too (owner 2026-12-27).
+                                    objectName: "configurePlayer" + playerCard.modelData.index
                                     text: qsTr("Configure")
-                                    enabled: !settings.running
-                                    opacity: enabled ? 1 : 0.5
                                     onClicked: settings.configurePlayer(playerCard.modelData.index)
                                 }
                             }
