@@ -957,9 +957,13 @@ void LogDriverCacheFolder(const Device& device, std::string_view when) {
 /// after): the compute check below prepared the compute pipelines again, but nothing looked at
 /// the graphics ones, and 1083 of 1712 were compiled again in one Ocarina of Time session, up to
 /// 2.5 s each. The driver appends to its files, so their creation time stands between sessions.
+/// The older files count only when they could hold a preparation (a sixteenth of its record file;
+/// Ocarina of Time: 1.6 GiB of cache for 1.5 GiB of records): one empty 32-byte file the driver
+/// left behind hid the next loss (2026-12-27, 10805 boot builds and the graphics pipelines gone).
 /// Not known (no files, other drivers and systems): false.
 bool DriverCacheEmptiedSince([[maybe_unused]] const Device& device,
-                             [[maybe_unused]] const std::filesystem::path& stamp_path) {
+                             [[maybe_unused]] const std::filesystem::path& stamp_path,
+                             [[maybe_unused]] u64 record_file_size) {
 #ifdef _WIN32
     if (device.GetDriverID() != VK_DRIVER_ID_NVIDIA_PROPRIETARY) {
         return false;
@@ -976,7 +980,8 @@ bool DriverCacheEmptiedSince([[maybe_unused]] const Device& device,
         return false;
     }
     const u64 prepared = ticks(data.ftLastWriteTime);
-    u64 oldest = ~u64{0};
+    u64 files = 0;
+    u64 older_bytes = 0;
     std::error_code ec;
     for (std::filesystem::recursive_directory_iterator
              it{std::filesystem::path{local} / L"NVIDIA" / L"GLCache", ec},
@@ -984,10 +989,13 @@ bool DriverCacheEmptiedSince([[maybe_unused]] const Device& device,
          !ec && it != end; it.increment(ec)) {
         if (it->path().extension() == L".bin" &&
             GetFileAttributesExW(it->path().c_str(), GetFileExInfoStandard, &data)) {
-            oldest = (std::min)(oldest, ticks(data.ftCreationTime));
+            ++files;
+            if (ticks(data.ftCreationTime) <= prepared) {
+                older_bytes += (u64{data.nFileSizeHigh} << 32) | data.nFileSizeLow;
+            }
         }
     }
-    return !ec && oldest != ~u64{0} && oldest > prepared;
+    return !ec && files != 0 && older_bytes < record_file_size / 16;
 #else
     return false;
 #endif
@@ -7545,7 +7553,7 @@ void PipelineCache::PreparePrecompiled(const std::filesystem::path& base_dir,
                 std::string line;
                 const bool interrupted =
                     std::getline(progress_file, line) && line + '\n' == stamp;
-                const bool emptied = !interrupted && DriverCacheEmptiedSince(device, stamp_path);
+                const bool emptied = !interrupted && DriverCacheEmptiedSince(device, stamp_path, file_size);
                 const auto last = std::filesystem::last_write_time(again_path, error);
                 const bool recent = !error && std::filesystem::file_time_type::clock::now() - last <
                                                   std::chrono::hours{24 * 7};
