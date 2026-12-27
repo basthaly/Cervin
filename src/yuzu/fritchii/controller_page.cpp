@@ -15,6 +15,8 @@
 
 #include "common/logging.h"
 #include "common/settings.h"
+#include "hid_core/frontend/emulated_controller.h"
+#include "hid_core/hid_core.h"
 #include "yuzu/configuration/configure_input_player.h"
 #include "yuzu/configuration/input_profiles.h"
 #include "yuzu/fritchii/fritchii_ui.h"
@@ -24,9 +26,9 @@ namespace FritchiiUi {
 
 ControllerPage::ControllerPage(QWidget* parent, int player_,
                                InputCommon::InputSubsystem* input_subsystem,
-                               Core::HID::HIDCore& hid_core, bool powered_on,
+                               Core::HID::HIDCore& hid_core_, bool powered_on,
                                std::function<void()> save_, std::function<void()> close_)
-    : QWidget(parent), player{player_}, profiles{std::make_unique<InputProfiles>()},
+    : QWidget(parent), player{player_}, hid_core{hid_core_}, profiles{std::make_unique<InputProfiles>()},
       save{std::move(save_)}, close{std::move(close_)} {
     setObjectName(QStringLiteral("CervinControllerPage"));
     setAttribute(Qt::WA_StyledBackground);
@@ -130,7 +132,19 @@ ControllerPage::ControllerPage(QWidget* parent, int player_,
     column->addLayout(bottom);
 }
 
-ControllerPage::~ControllerPage() = default;
+ControllerPage::~ControllerPage() {
+    if (saved) {
+        return;
+    }
+    // Every change acts on the controller at once: closed without saving, it goes back to what
+    // it was. A game that starts reads its controllers again, a running one does not.
+    if (player == 0) {
+        hid_core.GetEmulatedController(Core::HID::NpadIdType::Player1)->RestoreConfig();
+        hid_core.GetEmulatedController(Core::HID::NpadIdType::Handheld)->RestoreConfig();
+    } else {
+        hid_core.GetEmulatedControllerByIndex(static_cast<std::size_t>(player))->RestoreConfig();
+    }
+}
 
 void ControllerPage::Save() {
     // As the classic Controls page: the player's buttons into the global settings, written.
@@ -138,6 +152,7 @@ void ControllerPage::Save() {
     Settings::values.players.SetGlobal(true);
     page->ApplyConfiguration();
     Settings::values.players.SetGlobal(was_global);
+    saved = true;
     LOG_INFO(Frontend, "Settings: player {} controls saved", player + 1);
     if (save) {
         save();

@@ -10,6 +10,9 @@ Rectangle {
     id: view
     color: Theme.ground
     readonly property var s: controller.state
+    // Escape goes back to Settings (while a button waits for an input it only stops that).
+    focus: true
+    Keys.onEscapePressed: if (!view.s.waiting) controller.cancel()
 
     component Card: Rectangle {
         default property alias content: inner.data

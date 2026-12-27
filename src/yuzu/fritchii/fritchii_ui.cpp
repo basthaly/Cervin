@@ -506,6 +506,9 @@ int ExecInMainWindow(QDialog* dialog, const char* rail_item) {
     });
     dialog->show();
     dialog->raise();
+    if (dialog->isWindow()) {
+        dialog->activateWindow(); // over a game: the keys go to it, not to the game
+    }
     dialog->setFocus();
     loop.exec(QEventLoop::DialogExec);
     return result;

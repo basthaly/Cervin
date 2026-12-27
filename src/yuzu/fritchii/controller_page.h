@@ -35,6 +35,8 @@ private:
     void Save();
 
     int player;
+    Core::HID::HIDCore& hid_core;
+    bool saved = false;
     std::unique_ptr<InputProfiles> profiles;
     ConfigureInputPlayer* page = nullptr;
     std::function<void()> save;

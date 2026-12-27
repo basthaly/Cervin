@@ -533,11 +533,16 @@ QWidget* Home::MakePage() {
                           .games_changed = hooks.games_changed,
                           .open_controls =
                               [this](int player) {
-                                  // A controller page can't stay open in a game (see
-                                  // OnEmulationStarting): the classic window there.
-                                  if (!hooks.controls_page || SettingsOverlayShown()) {
+                                  if (!hooks.controls_page) {
                                       CloseSettingsOverlay();
                                       hooks.open_controls(player);
+                                      return;
+                                  }
+                                  // Over a game: the same page, in the window Settings are in
+                                  // (it was the classic window; owner 2026-12-27).
+                                  if (SettingsOverlayShown()) {
+                                      ShowOverlaySubPage(hooks.controls_page(
+                                          player, [this] { CloseOverlaySubPage(true); }));
                                       return;
                                   }
                                   if (QWidget* const sub = hooks.controls_page(
@@ -1111,8 +1116,10 @@ void Home::ShowSettingsOverlay() {
             hooks.open_settings();
             return;
         }
+        view->setObjectName(QStringLiteral("CervinSettingsOverlayView"));
         layout->addWidget(view);
         window->installEventFilter(this);
+        settings_overlay->installEventFilter(this);
     }
     std::vector<std::pair<QString, u64>> list;
     for (const Game& game : games) {
@@ -1133,10 +1140,47 @@ void Home::ShowSettingsOverlay() {
     LOG_INFO(Frontend, "Settings: opened over the running game");
 }
 
+void Home::ShowOverlaySubPage(QWidget* sub) {
+    CloseOverlaySubPage(false);
+    if (sub == nullptr) {
+        return;
+    }
+    overlay_sub = sub;
+    if (QWidget* const view = settings_overlay->findChild<QWidget*>(
+            QStringLiteral("CervinSettingsOverlayView"), Qt::FindDirectChildrenOnly)) {
+        view->hide();
+    }
+    settings_overlay->layout()->addWidget(sub);
+    sub->show();
+    settings_overlay->activateWindow();
+    sub->setFocus();
+    LOG_INFO(Frontend, "Settings: a player's controls opened over the running game");
+}
+
+void Home::CloseOverlaySubPage(bool back_to_settings) {
+    if (overlay_sub == nullptr) {
+        return;
+    }
+    // Its controller leaves configuration mode, so it plays again, when the page is deleted.
+    QWidget* const sub = std::exchange(overlay_sub, nullptr);
+    settings_overlay->layout()->removeWidget(sub);
+    sub->hide();
+    sub->deleteLater();
+    if (QWidget* const view = settings_overlay->findChild<QWidget*>(
+            QStringLiteral("CervinSettingsOverlayView"), Qt::FindDirectChildrenOnly)) {
+        view->show();
+        if (back_to_settings) {
+            quick_settings->Reload();
+            view->setFocus();
+        }
+    }
+}
+
 void Home::CloseSettingsOverlay() {
     if (!SettingsOverlayShown()) {
         return;
     }
+    CloseOverlaySubPage(false);
     settings_overlay->hide();
     quick_settings->SetInGame(false);
     // The keys go back to the game.
@@ -1518,7 +1562,11 @@ bool Home::eventFilter(QObject* watched, QEvent* event) {
          event->type() == QEvent::WindowStateChange)) {
         QTimer::singleShot(0, this, &Home::PlaceSettingsOverlay);
     }
-    if (watched == window && event->type() == QEvent::Hide) {
+    // Closed by Windows (Alt+F4) as by its own Back: a player's controls left open there would
+    // keep that controller out of the game.
+    if ((watched == window && event->type() == QEvent::Hide) ||
+        (settings_overlay != nullptr && watched == settings_overlay &&
+         event->type() == QEvent::Close)) {
         CloseSettingsOverlay();
     }
     // Cervin: the grid's width changed: lay the cards out again (once the resizing settles).

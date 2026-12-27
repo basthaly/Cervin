@@ -1565,10 +1565,14 @@ void ConfigureInputPlayer::keyPressEvent(QKeyEvent* event) {
     if (!input_setter || !event) {
         return;
     }
-    event->ignore();
-    if (event->key() != Qt::Key_Escape) {
-        input_subsystem->GetKeyboard()->PressKey(event->key());
+    if (event->key() == Qt::Key_Escape) {
+        // Stops waiting for a button, and only that: the page stays open.
+        event->accept();
+        SetPollingResult({}, true);
+        return;
     }
+    event->ignore();
+    input_subsystem->GetKeyboard()->PressKey(event->key());
 }
 
 bool ConfigureInputPlayer::eventFilter(QObject* object, QEvent* event) {

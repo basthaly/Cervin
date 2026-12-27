@@ -161,6 +161,10 @@ private:
     void ShowSettingsOverlay();
     void CloseSettingsOverlay();
     void PlaceSettingsOverlay();
+    /// A player's controls over a running game, in place of Settings in that window.
+    void ShowOverlaySubPage(QWidget* sub);
+    void CloseOverlaySubPage(bool back_to_settings);
+    QWidget* overlay_sub = nullptr; ///< ShowOverlaySubPage's page, while it shows
     [[nodiscard]] bool SettingsOverlayShown() const;
     QWidget* settings_sub = nullptr; ///< ShowSettingsSubPage's page, while it shows
     QToolButton* library_button = nullptr;

@@ -17,7 +17,10 @@
 #include <fmt/format.h>
 #include "common/game_presets.h"
 #include "common/settings.h"
+#include "common/param_package.h"
 #include "core/core.h"
+#include "hid_core/frontend/emulated_controller.h"
+#include "hid_core/hid_core.h"
 #include "qt_common/config/qt_config.h"
 #include "qt_common/qt_common.h"
 #include "qt_common/util/game.h"
@@ -27,6 +30,7 @@
 #include "yuzu/debugger/controller.h"
 #include "yuzu/fritchii/controller_page.h"
 #include "yuzu/fritchii/game_controls.h"
+#include "yuzu/fritchii/quick_controller.h"
 #include "yuzu/fritchii/quick_home.h"
 #include "yuzu/fritchii/quick_room.h"
 #include <QQuickItem>
@@ -473,13 +477,48 @@ void MainWindow::SetUpFritchiiUi() {
                     LOG_INFO(Frontend, "Test: overlay {}x{} shown={}", overlay->width(),
                              overlay->height(), overlay->isVisible());
                 }
-                if (auto* const bridge = findChild<FritchiiUi::QuickSettingsBridge*>()) {
-                    bridge->goBack();
-                }
-                QTimer::singleShot(500, this, [this, overlay] {
-                    LOG_INFO(Frontend, "Test: after Back, overlay shown={}",
-                             overlay != nullptr && overlay->isVisible());
+                auto* const bridge = findChild<FritchiiUi::QuickSettingsBridge*>();
+                if (bridge == nullptr || overlay == nullptr) {
                     close();
+                    return;
+                }
+                // Then player 1's controls there (<file>-controls.png), closed unsaved.
+                bridge->configurePlayer(0);
+                QTimer::singleShot(2000, this, [this, file, overlay, bridge] {
+                    const auto controls = [overlay] {
+                        return overlay->findChild<QWidget*>(
+                            QStringLiteral("CervinControllerPage"));
+                    };
+                    auto* const pad =
+                        QtCommon::system->HIDCore().GetEmulatedController(
+                            Core::HID::NpadIdType::Player1);
+                    overlay->grab().save(QString{file}.replace(
+                        QStringLiteral(".png"), QStringLiteral("-controls.png")));
+                    LOG_INFO(Frontend, "Test: controls page shown={}, configuring={}",
+                             controls() != nullptr && controls()->isVisible(),
+                             pad->IsConfiguring());
+                    const auto before = pad->GetButtonParam(0).Serialize();
+                    pad->SetButtonParam(0, Common::ParamPackage{"engine:keyboard,code:90"});
+                    if (auto* const page = overlay->findChild<FritchiiUi::QuickControllerBridge*>()) {
+                        page->cancel();
+                    }
+                    QTimer::singleShot(500, this, [this, file, overlay, bridge, pad, before,
+                                                   controls] {
+                        overlay->grab().save(QString{file}.replace(
+                            QStringLiteral(".png"), QStringLiteral("-after.png")));
+                        LOG_INFO(Frontend,
+                                 "Test: after Cancel, controls page there={}, configuring={}, "
+                                 "button put back={}, Settings shown={}",
+                                 controls() != nullptr, pad->IsConfiguring(),
+                                 pad->GetButtonParam(0).Serialize() == before,
+                                 overlay->isVisible());
+                        bridge->goBack();
+                        QTimer::singleShot(500, this, [this, overlay] {
+                            LOG_INFO(Frontend, "Test: after Back, overlay shown={}",
+                                     overlay->isVisible());
+                            close();
+                        });
+                    });
                 });
             });
         });
