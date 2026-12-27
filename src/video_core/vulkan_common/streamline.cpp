@@ -38,6 +38,7 @@ namespace {
 constexpr const char* PROJECT_ID = "8d3e2f9a-6b41-4c7e-9a52-1f0c3b7d5e64";
 constexpr const wchar_t* INTERPOSER = L"sl.interposer.dll";
 constexpr const wchar_t* MODEL = L"nvngx_dlss.dll";
+constexpr const wchar_t* FRAME_GEN_MODEL = L"nvngx_dlssg.dll";
 // The first DLSS with preset K.
 constexpr u32 MIN_DLSS_MAJOR = 310;
 
@@ -307,6 +308,29 @@ std::string Joined(uint32_t count, const char** names) {
     return result.empty() ? "none" : result;
 }
 
+/// Shuts Streamline down and unloads NVIDIA's models. slShutdown unloads Streamline's plugins but
+/// leaves the models loaded, with the address of a sl.common function they call at the next start:
+/// once Windows had loaded sl.common elsewhere, slSetVulkanInfo crashed there (result 24) and DLSS
+/// was gone until Cervin was restarted, then exit crashed too (owner's log, 2026-12-27).
+/// To call while the Vulkan device still exists.
+sl::Result ShutDown(const Api& api) {
+    const sl::Result result = api.shutdown();
+    for (const wchar_t* const name : {FRAME_GEN_MODEL, MODEL}) {
+        // Loaded twice a start with DLSS 310.9.
+        u32 freed = 0;
+        HMODULE module{};
+        while (freed < 16 && (module = GetModuleHandleW(name)) != nullptr && FreeLibrary(module)) {
+            ++freed;
+        }
+        if (GetModuleHandleW(name) != nullptr) {
+            LOG_WARNING(Render_Vulkan, "{} is still loaded after Streamline stopped; DLSS may not "
+                                       "start again until Cervin is restarted",
+                        Common::FS::PathToUTF8String(std::filesystem::path{name}));
+        }
+    }
+    return result;
+}
+
 /// Starts Streamline with DLSS, and with frame generation (DLSS-G, Reflex, PCL) if asked.
 bool Init(State& state, bool frame_gen) {
     // Streamline's plugins come from the loader's folder or the NVIDIA app's downloads (OTA); the
@@ -350,13 +374,13 @@ bool Init(State& state, bool frame_gen) {
                     "Streamline found no DLSS plugin (result {}); put sl.dlss.dll next to "
                     "sl.interposer.dll or install the NVIDIA app. Using FSR 3.1",
                     static_cast<int>(result));
-        api.shutdown();
+        ShutDown(api);
         return false;
     }
     if (requirements.vkNumComputeQueuesRequired != 0 ||
         requirements.vkNumGraphicsQueuesRequired != 0) {
         LOG_WARNING(Render_Vulkan, "This DLSS wants extra Vulkan queues; using FSR 3.1");
-        api.shutdown();
+        ShutDown(api);
         return false;
     }
     state.instance_extensions =
@@ -370,7 +394,7 @@ bool Init(State& state, bool frame_gen) {
         if (!api.set_tag_for_frame || !api.set_feature_loaded) {
             LOG_WARNING(Render_Vulkan, "DLSS Frame Generation: this sl.interposer.dll is too old "
                                        "(no slSetTagForFrame); off");
-            api.shutdown();
+            ShutDown(api);
             return false;
         }
         sl::FeatureRequirements generation{};
@@ -382,7 +406,7 @@ bool Init(State& state, bool frame_gen) {
                         "(result {}); put it next to sl.interposer.dll or install the NVIDIA app. "
                         "Off",
                         static_cast<int>(result));
-            api.shutdown();
+            ShutDown(api);
             return false;
         }
         state.vsync_off_required = generation.flags & sl::FeatureRequirementFlags::eVSyncOffRequired;
@@ -551,10 +575,10 @@ bool Start() {
     if (FrameGenWanted()) {
         std::error_code ec;
         const std::filesystem::path loader_folder{state.plugin_dir};
-        if (!std::filesystem::is_regular_file(loader_folder / L"nvngx_dlssg.dll", ec)) {
+        if (!std::filesystem::is_regular_file(loader_folder / FRAME_GEN_MODEL, ec)) {
             const std::filesystem::path source = FindAppModel(L"dlssg", 0);
             const std::filesystem::path dir = UserFolder() / L"nvidia-app";
-            const std::filesystem::path target = dir / L"nvngx_dlssg.dll";
+            const std::filesystem::path target = dir / FRAME_GEN_MODEL;
             if (source.empty()) {
                 LOG_WARNING(Render_Vulkan, "DLSS Frame Generation: no nvngx_dlssg.dll in {} and no "
                                            "frame generation model from the NVIDIA app",
@@ -749,7 +773,7 @@ void Stop() {
     if (!state.started) {
         return;
     }
-    const sl::Result result = state.api.shutdown();
+    const sl::Result result = ShutDown(state.api);
     state.started = false;
     state.attached = false;
     state.frame_gen = false;
