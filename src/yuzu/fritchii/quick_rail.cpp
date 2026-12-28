@@ -26,7 +26,7 @@ QuickRailBridge::QuickRailBridge(QWidget* rail, const QList<QToolButton*>& butto
 QQuickWidget* QuickRailBridge::MakeView(QWidget* parent) {
     view = new QQuickWidget(parent);
     view->setResizeMode(QQuickWidget::SizeRootObjectToView);
-    view->setClearColor(QColor(0x0a, 0x0a, 0x0c));
+    view->setClearColor(QColor(0x0c, 0x0d, 0x0f));
     view->rootContext()->setContextProperty(QStringLiteral("rail"), this);
     view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/Cervin/UI/RailView.qml")));
     if (view->status() != QQuickWidget::Ready) {

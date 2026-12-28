@@ -46,8 +46,8 @@ constexpr int GraphHeight = 54;
 const QColor Panel{0x16, 0x16, 0x1a, 232};
 const QColor Edge{255, 255, 255, 22};
 const QColor Text{0xec, 0xec, 0xf1};
-const QColor Muted{0x9a, 0x9a, 0xa8};
-const QColor Accent{0xa7, 0x8b, 0xfa};
+const QColor Muted{0x9a, 0x9e, 0xa6};
+const QColor Accent{0xec, 0xec, 0xf1};
 const QColor Guide{255, 255, 255, 34};
 
 #ifdef _WIN32

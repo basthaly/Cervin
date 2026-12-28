@@ -148,7 +148,7 @@ public:
         const QRect row = option.rect.adjusted(4, 2, -4, -2);
         if (option.state & (QStyle::State_MouseOver | QStyle::State_Selected)) {
             painter->setPen(Qt::NoPen);
-            painter->setBrush(QColor(0x1f, 0x1f, 0x24));
+            painter->setBrush(QColor(0x1f, 0x22, 0x26));
             painter->drawRoundedRect(row, 10, 10);
         }
         const QString nickname = index.data(NicknameRole).toString();
@@ -161,7 +161,7 @@ public:
         initial_font.setPixelSize(15);
         initial_font.setBold(true);
         painter->setFont(initial_font);
-        painter->setPen(QColor(0x11, 0x11, 0x13));
+        painter->setPen(QColor(0x0c, 0x0d, 0x0f));
         painter->drawText(avatar, Qt::AlignCenter, nickname.left(1).toUpper());
 
         const int x = avatar.right() + 12;
@@ -188,16 +188,16 @@ public:
                               row.center().y() - 4 - name_metrics.ascent() + 1, badge_width,
                               badge_metrics.height() + 4);
             painter->setPen(Qt::NoPen);
-            painter->setBrush(QColor(0x2b, 0x26, 0x40));
+            painter->setBrush(QColor(0x2b, 0x2f, 0x35));
             painter->drawRoundedRect(badge, 6, 6);
             painter->setFont(badge_font);
-            painter->setPen(QColor(0xc4, 0xb5, 0xfd));
+            painter->setPen(QColor(0xec, 0xec, 0xf1));
             painter->drawText(badge, Qt::AlignCenter, you_text);
         }
         QFont game_font = option.font;
         game_font.setPixelSize(12);
         painter->setFont(game_font);
-        painter->setPen(QColor(0x9a, 0x9a, 0xa8));
+        painter->setPen(QColor(0x9a, 0x9e, 0xa6));
         painter->drawText(QPoint(x, row.center().y() + 15),
                           QFontMetrics(game_font).elidedText(game, Qt::ElideRight, width));
         painter->restore();
@@ -269,7 +269,7 @@ QFrame* MakeNameBanner(QDialog* room) {
     row->setSpacing(14);
     auto* icon = new QLabel(banner);
     icon->setObjectName(QStringLiteral("CervinBannerIcon"));
-    icon->setPixmap(IconTinted(QStringLiteral("user"), QColor(0xc4, 0xb5, 0xfd), 19).pixmap(19));
+    icon->setPixmap(IconTinted(QStringLiteral("user"), QColor(0xec, 0xec, 0xf1), 19).pixmap(19));
     icon->setFixedSize(36, 36);
     icon->setAlignment(Qt::AlignCenter);
     row->addWidget(icon);
@@ -662,10 +662,10 @@ QString ChatMessageHtml(const QString& time, const QString& nickname, const QStr
                            {QStringLiteral("ping"), ping},
                            {QStringLiteral("color"), PlayerColor(nickname).name()}});
     const QString block =
-        ping ? QStringLiteral("margin-top:10px; background-color:#221d36;")
+        ping ? QStringLiteral("margin-top:10px; background-color:#26292f;")
              : QStringLiteral("margin-top:10px;");
     return QStringLiteral("<p style='%1'><span style='color:%2; font-weight:600'>%3</span>"
-                          "&nbsp;&nbsp;<span style='color:#9a9aa8; font-size:small'>%4</span><br>"
+                          "&nbsp;&nbsp;<span style='color:#9a9ea6; font-size:small'>%4</span><br>"
                           "<span style='color:#dcdce4'>%5</span></p>")
         .arg(block, PlayerColor(nickname).name(), name.toHtmlEscaped(), time.toHtmlEscaped(),
              message.toHtmlEscaped());
@@ -675,7 +675,7 @@ QString ChatStatusHtml(const QString& time, const QString& message) {
     QuickRoomBridge::Post({{QStringLiteral("kind"), QStringLiteral("status")},
                            {QStringLiteral("time"), time},
                            {QStringLiteral("text"), message}});
-    return QStringLiteral("<p align='center' style='margin-top:10px'><span style='color:#9a9aa8; "
+    return QStringLiteral("<p align='center' style='margin-top:10px'><span style='color:#9a9ea6; "
                           "font-size:small'>%1 · %2</span></p>")
         .arg(message.toHtmlEscaped(), time.toHtmlEscaped());
 }

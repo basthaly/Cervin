@@ -62,16 +62,16 @@ namespace FritchiiUi {
 namespace {
 
 // Graphite
-const QColor Background{0x11, 0x11, 0x13};
-const QColor Raised{0x1b, 0x1b, 0x1f};
-const QColor Field{0x18, 0x18, 0x1b};
-const QColor Button{0x1f, 0x1f, 0x24};
+const QColor Background{0x0c, 0x0d, 0x0f};
+const QColor Raised{0x1a, 0x1c, 0x20};
+const QColor Field{0x16, 0x18, 0x1b};
+const QColor Button{0x1f, 0x22, 0x26};
 const QColor Text{0xec, 0xec, 0xf1};
-const QColor TextSecondary{0x9a, 0x9a, 0xa8};
-const QColor TextDisabled{0x55, 0x55, 0x5f};
-const QColor IconIdle{0x6b, 0x6b, 0x78};
-const QColor Accent{0xa7, 0x8b, 0xfa};
-const QColor OnAccent{0x1c, 0x14, 0x33};
+const QColor TextSecondary{0x9a, 0x9e, 0xa6};
+const QColor TextDisabled{0x55, 0x5a, 0x63};
+const QColor IconIdle{0x6b, 0x70, 0x79};
+const QColor Accent{0xec, 0xec, 0xf1};
+const QColor OnAccent{0x0c, 0x0d, 0x0f};
 
 QPalette GraphitePalette() {
     QPalette p;
@@ -90,10 +90,10 @@ QPalette GraphitePalette() {
     p.setColor(QPalette::HighlightedText, OnAccent);
     p.setColor(QPalette::Link, Accent);
     p.setColor(QPalette::LinkVisited, Accent);
-    p.setColor(QPalette::Light, QColor(0x2e, 0x2e, 0x35));
-    p.setColor(QPalette::Midlight, QColor(0x26, 0x26, 0x2c));
-    p.setColor(QPalette::Mid, QColor(0x22, 0x22, 0x27));
-    p.setColor(QPalette::Dark, QColor(0x0c, 0x0c, 0x0e));
+    p.setColor(QPalette::Light, QColor(0x30, 0x34, 0x3a));
+    p.setColor(QPalette::Midlight, QColor(0x28, 0x2b, 0x31));
+    p.setColor(QPalette::Mid, QColor(0x24, 0x27, 0x2c));
+    p.setColor(QPalette::Dark, QColor(0x0c, 0x0d, 0x0f));
     p.setColor(QPalette::Shadow, QColor(0x05, 0x05, 0x06));
     for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText}) {
         p.setColor(QPalette::Disabled, role, TextDisabled);
@@ -194,8 +194,8 @@ std::vector<QDialog*> SlotPages() {
     return pages;
 }
 
-/// A page right of the rail over the whole central area: in it, or over it on screen when the
-/// page is a window of its own (ShowAsPage over a game).
+/// A page beside the rail (or under the bar) over the whole central area: in it, or over it on
+/// screen when the page is a window of its own (ShowAsPage over a game).
 void PlacePage(QWidget* page, QWidget* area) {
     if (g_slot_host != nullptr && page->parentWidget() == g_slot_host) {
         page->setGeometry(g_page_slot);
@@ -203,8 +203,13 @@ void PlacePage(QWidget* page, QWidget* area) {
         return;
     }
     QWidget* const rail = area->findChild<QWidget*>(QStringLiteral("FritchiiRail"));
-    const int left = rail != nullptr && rail->isVisible() ? rail->geometry().right() + 1 : 0;
-    QRect rect(left, 0, (std::max)(0, area->width() - left), area->height());
+    // The rail is a bar on top (Home::MakeRail), or the column on the left without Qt Quick.
+    const bool shown = rail != nullptr && rail->isVisible();
+    const bool on_top = shown && rail->property("cervinTopBar").toBool();
+    const int left = shown && !on_top ? rail->geometry().right() + 1 : 0;
+    const int top = on_top ? rail->height() : 0;
+    QRect rect(left, top, (std::max)(0, area->width() - left),
+               (std::max)(0, area->height() - top));
     if (page->isWindow() && page->property("cervinSidePanel").toBool()) {
         // Over a game, a side page (the room) keeps to the right and leaves the game in view
         // (owner 2026-12-06: the room over the whole game was confusing).
@@ -223,10 +228,22 @@ void PlacePage(QWidget* page, QWidget* area) {
 }
 
 /// A native child window (the game's render surface) shows in `area`, other than `except`.
+/// Cervin's own bar and pages do not count: Qt gives them a native window too, as neighbours of
+/// one (2026-12-27: Multiplayer opened from the home screen came up as a window of its own).
 bool NativeSurfaceShown(QWidget* area, const QWidget* except) {
+    const auto ours = [area](const QWidget* widget) {
+        for (; widget != nullptr && widget != area; widget = widget->parentWidget()) {
+            if (widget->objectName() == QStringLiteral("CervinPages") ||
+                widget->objectName() == QStringLiteral("FritchiiRail") ||
+                widget->property("cervinPage").toBool()) {
+                return true;
+            }
+        }
+        return false;
+    };
     for (QWidget* const child : area->findChildren<QWidget*>()) {
         if (child != except && child->testAttribute(Qt::WA_NativeWindow) &&
-            child->isVisible() && !except->isAncestorOf(child)) {
+            child->isVisible() && !except->isAncestorOf(child) && !ours(child)) {
             return true;
         }
     }
@@ -250,8 +267,11 @@ bool EmbedInMainWindow(QDialog* dialog, const char* rail_item) {
     dialog->setMinimumSize(0, 0);
     const auto place = [dialog, area] { PlacePage(dialog, area); };
     place();
-    area->installEventFilter(new ResizeFollower(dialog, place));
+    auto* const follower = new ResizeFollower(dialog, place);
+    area->installEventFilter(follower);
     if (rail != nullptr) {
+        // The home screen has no bar: it shows once the page's button lights, just below.
+        rail->installEventFilter(follower);
         // Library, Help, Menu (and Settings again): back to the library, as Cancel.
         for (QToolButton* const button : rail->findChildren<QToolButton*>()) {
             // Not the page's own button (owner 2026-11-30): Multiplayer clicked again showed its
@@ -838,7 +858,7 @@ QProgressBar {
   max-height: 6px;
 }
 QProgressBar::chunk {
-  background-color: #a78bfa;
+  background-color: #ececf1;
   border-radius: 3px;
 })";
 }

@@ -70,8 +70,8 @@ Rectangle {
                     onTextChanged: settings.search = text
                     background: Rectangle {
                         radius: 11
-                        color: "#17171b"
-                        border.color: search.activeFocus ? Theme.accent : "#24242a"
+                        color: "#16181b"
+                        border.color: search.activeFocus ? Theme.accent : "#24272c"
                         Icon {
                             x: 13
                             anchors.verticalCenter: parent.verticalCenter
@@ -108,7 +108,7 @@ Rectangle {
                                     x: 14
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData
-                                    color: index === settings.category && settings.search === "" ? "#ddd6fe" : catArea.containsMouse ? Theme.text : Theme.textMuted
+                                    color: index === settings.category && settings.search === "" ? "#ececf1" : catArea.containsMouse ? Theme.text : Theme.textMuted
                                     font.pixelSize: 14
                                     font.weight: index === settings.category ? Font.DemiBold : Font.Medium
                                 }
@@ -213,7 +213,7 @@ Rectangle {
                                             width: 8
                                             height: 8
                                             radius: 4
-                                            color: playerCard.modelData.connected ? Theme.good : "#3a3a44"
+                                            color: playerCard.modelData.connected ? Theme.good : "#3a3f47"
                                         }
                                         Text {
                                             text: playerCard.modelData.name
@@ -631,8 +631,8 @@ Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: 86
                             radius: 14
-                            color: active ? "#1a1630" : presetArea.containsMouse ? "#18181d" : Theme.surface
-                            border.color: active ? Theme.accent : presetArea.containsMouse ? "#3a3a42" : "#24242a"
+                            color: active ? "#1a1c20" : presetArea.containsMouse ? "#18181d" : Theme.surface
+                            border.color: active ? Theme.accent : presetArea.containsMouse ? "#3a3f47" : "#24272c"
                             opacity: settings.running && index < 3 ? 0.5 : 1
                             Behavior on color { ColorAnimation { duration: Theme.fast } }
                             Column {
@@ -648,7 +648,7 @@ Rectangle {
                                 Text {
                                     width: parent.width
                                     text: presetCard.modelData[1]
-                                    color: presetCard.active ? "#b9b4cc" : Theme.textFaint
+                                    color: presetCard.active ? "#b9bdc4" : Theme.textFaint
                                     font.pixelSize: 12
                                     wrapMode: Text.WordWrap
                                 }

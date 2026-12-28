@@ -62,7 +62,7 @@ Rectangle {
                 width: parent.width
                 height: 6
                 radius: 3
-                color: "#26262d"
+                color: "#282b31"
                 clip: true
                 readonly property bool known: loading.mode === 1 && loading.total > 0
 

@@ -5,15 +5,19 @@
 
 #include <cstdlib>
 #include <functional>
+#include <memory>
 
 #include <QApplication>
 #include <QMessageBox>
+#include <QDragEnterEvent>
+#include <QMimeData>
 #include <QMouseEvent>
 #include <QPushButton>
 #include <QStatusBar>
 #include <array>
 #include <QDialog>
 #include <QTimer>
+#include <QUrl>
 
 #include <fmt/format.h>
 #include "common/game_presets.h"
@@ -33,6 +37,7 @@
 #include "yuzu/fritchii/game_controls.h"
 #include "yuzu/fritchii/quick_controller.h"
 #include "yuzu/fritchii/quick_home.h"
+#include "yuzu/fritchii/quick_rail.h"
 #include "yuzu/fritchii/quick_room.h"
 #include <QQuickItem>
 #include <QQuickWidget>
@@ -606,6 +611,184 @@ void MainWindow::SetUpFritchiiUi() {
                     close();
                 });
             });
+        });
+    }
+    // Cervin test hook: CERVIN_TEST_HOME_TOUR=<prefix>: the home screen as a player uses it (choose
+    // a game, its quick settings, drop CERVIN_TEST_PHOTO on a cover and on the background, the
+    // Photos panel, the list, a narrow window, Settings and back), a picture and a log line of
+    // each, then quits. With CERVIN_TEST_PHOTOS_DIR: it changes photos.
+    if (const char* shot = std::getenv("CERVIN_TEST_HOME_TOUR"); shot && shot[0] != 0) {
+        const QString prefix = QString::fromLocal8Bit(shot);
+        const QString photo = qEnvironmentVariable("CERVIN_TEST_PHOTO");
+        QTimer::singleShot(7000, this, [this, prefix, photo] {
+            auto* const bridge = findChild<FritchiiUi::QuickHomeBridge*>();
+            QQuickWidget* view = nullptr;
+            for (QQuickWidget* const candidate : findChildren<QQuickWidget*>()) {
+                if (candidate->source().fileName() == QStringLiteral("HomeView.qml")) {
+                    view = candidate;
+                }
+            }
+            if (bridge == nullptr || view == nullptr || view->rootObject() == nullptr) {
+                LOG_ERROR(Frontend, "Test: no home view");
+                close();
+                return;
+            }
+            QQuickItem* const root = view->rootObject();
+            const auto state = [this, bridge, root](const char* step) {
+                const QVariantMap hero = bridge->Hero();
+                LOG_INFO(Frontend,
+                         "Test: {}: game '{}', background {} at {}, own cover {}, common {}, "
+                         "album {}, bar label '{}', panel {}",
+                         step, hero[QStringLiteral("title")].toString().toStdString(),
+                         hero[QStringLiteral("background")].toString().section(QLatin1Char('/'), -1)
+                             .toStdString(),
+                         hero[QStringLiteral("position")].toInt(),
+                         hero[QStringLiteral("ownCover")].toBool(),
+                         hero[QStringLiteral("common")].toBool(),
+                         hero[QStringLiteral("album")].toList().size(),
+                         hero[QStringLiteral("label")].toString().toStdString(),
+                         root->property("photosOpen").toBool());
+                for (QDialog* const page : findChildren<QDialog*>()) {
+                    if (page->isVisible()) {
+                        const QRect at = page->geometry();
+                        LOG_INFO(Frontend, "Test: page {} window {} at {},{} {}x{}",
+                                 page->objectName().toStdString(), page->isWindow(), at.x(), at.y(),
+                                 at.width(), at.height());
+                    }
+                }
+                for (QWidget* const child : findChildren<QWidget*>()) {
+                    if (child->isVisible() && child->testAttribute(Qt::WA_NativeWindow)) {
+                        LOG_INFO(Frontend, "Test: native {} {}",
+                                 child->metaObject()->className(), child->objectName().toStdString());
+                    }
+                }
+                const QRect middle = centralWidget()->geometry();
+                LOG_INFO(Frontend, "Test: window {}x{}, central {},{} {}x{}", width(), height(),
+                         middle.x(), middle.y(), middle.width(), middle.height());
+            };
+            const auto mouse = [view](QPointF at, QEvent::Type type) {
+                QMouseEvent event{type, at, view->mapToGlobal(at), Qt::LeftButton,
+                                  type == QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton,
+                                  Qt::NoModifier};
+                QApplication::sendEvent(view, &event);
+            };
+            const auto click = [mouse](QPointF at) {
+                mouse(at, QEvent::MouseButtonPress);
+                mouse(at, QEvent::MouseButtonRelease);
+            };
+            // The library's covers, as the view laid them out.
+            const auto cover = [root](int index) {
+                std::vector<QQuickItem*> found;
+                const std::function<void(QQuickItem*)> walk = [&](QQuickItem* item) {
+                    if (item->property("artTitle").isValid()) {
+                        found.push_back(item);
+                    }
+                    for (QQuickItem* const child : item->childItems()) {
+                        walk(child);
+                    }
+                };
+                walk(root);
+                return index < static_cast<int>(found.size())
+                           ? found[static_cast<size_t>(index)]->mapToScene({40, 40})
+                           : QPointF{-1, -1};
+            };
+            const auto drop = [view, photo](QPointF at) {
+                QMimeData mime;
+                mime.setUrls({QUrl::fromLocalFile(photo)});
+                QDragEnterEvent enter{at.toPoint(), Qt::CopyAction, &mime, Qt::LeftButton,
+                                      Qt::NoModifier};
+                QApplication::sendEvent(view, &enter);
+                QDragMoveEvent move{at.toPoint(), Qt::CopyAction, &mime, Qt::LeftButton,
+                                    Qt::NoModifier};
+                QApplication::sendEvent(view, &move);
+                QDropEvent event{at, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier};
+                QApplication::sendEvent(view, &event);
+            };
+            auto steps = std::make_shared<std::vector<std::pair<const char*, std::function<void()>>>>();
+            *steps = {
+                {"start", [this] { resize(1920, 1040); }},
+                {"choose", [click, cover] { click(cover(0)); }},
+                {"quick", [root] { root->setProperty("quickOpen", true); }},
+                {"drop-cover", [root, drop, cover] {
+                     root->setProperty("quickOpen", false);
+                     drop(cover(1));
+                 }},
+                {"drop-background", [drop] { drop({900, 200}); }},
+                {"panel", [root] { root->setProperty("photosOpen", true); }},
+                {"position", [bridge] { bridge->setPosition(80); }},
+                {"common", [bridge] { bridge->setCommon(true); }},
+                {"other-game", [bridge] {
+                     bridge->select(bridge->Games().last().toMap()[QStringLiteral("path")].toString());
+                 }},
+                {"common-off", [bridge] { bridge->setCommon(false); }},
+                {"back-to-first", [root, click, cover] {
+                     root->setProperty("photosOpen", false);
+                     click(cover(0));
+                 }},
+                {"remove", [bridge] {
+                     const QVariantList album = bridge->Hero()[QStringLiteral("album")].toList();
+                     if (!album.isEmpty()) {
+                         bridge->removePhoto(album.first().toMap()[QStringLiteral("name")].toString());
+                     }
+                 }},
+                {"list", [bridge] { bridge->SetList(true); }},
+                {"narrow", [this, bridge] {
+                     bridge->SetList(false);
+                     resize(1000, 700);
+                 }},
+                {"multiplayer-first", [this] {
+                     resize(1440, 900);
+                     if (auto* const rail = findChild<FritchiiUi::QuickRailBridge*>()) {
+                         rail->click(1);
+                     }
+                 }},
+                {"settings", [this] {
+                     fritchii_home->OpenSettingsPage();
+                 }},
+                {"multiplayer", [this] {
+                     if (auto* const rail = findChild<FritchiiUi::QuickRailBridge*>()) {
+                         rail->click(1);
+                     }
+                 }},
+                {"home-between", [this] {
+                     if (auto* const rail = findChild<FritchiiUi::QuickRailBridge*>()) {
+                         rail->click(0);
+                     }
+                 }},
+                {"multiplayer-from-home", [this] {
+                     if (auto* const rail = findChild<FritchiiUi::QuickRailBridge*>()) {
+                         rail->click(1);
+                     }
+                 }},
+                {"settings-from-multiplayer", [this] {
+                     if (auto* const rail = findChild<FritchiiUi::QuickRailBridge*>()) {
+                         rail->click(2);
+                     }
+                 }},
+                {"home-again", [this] {
+                     if (auto* const rail = findChild<FritchiiUi::QuickRailBridge*>()) {
+                         rail->click(0);
+                     }
+                 }},
+            };
+            auto* const timer = new QTimer(this);
+            connect(timer, &QTimer::timeout, this,
+                    [this, timer, steps, state, prefix, at = size_t{0}]() mutable {
+                        if (at > 0) {
+                            const char* const name = (*steps)[at - 1].first;
+                            state(name);
+                            grab().save(prefix + QStringLiteral("-%1-%2.png")
+                                                     .arg(at, 2, 10, QLatin1Char('0'))
+                                                     .arg(QLatin1String(name)));
+                        }
+                        if (at == steps->size()) {
+                            timer->stop();
+                            close();
+                            return;
+                        }
+                        (*steps)[at++].second();
+                    });
+            timer->start(1300);
         });
     }
     // Cervin test hook: CERVIN_TEST_HOME_SHOT=<file.png> saves the window (the home screen) once

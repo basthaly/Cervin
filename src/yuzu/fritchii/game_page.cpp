@@ -45,7 +45,7 @@ QPixmap RoundedCover(const QPixmap& source, int size, int radius) {
     clip.addRoundedRect(QRectF(0, 0, size, size), radius, radius);
     painter.setClipPath(clip);
     if (source.isNull()) {
-        painter.fillRect(QRect(0, 0, size, size), QColor(0x24, 0x23, 0x2c));
+        painter.fillRect(QRect(0, 0, size, size), QColor(0x24, 0x27, 0x2c));
     } else {
         painter.drawPixmap(QRect(0, 0, size, size), source);
     }

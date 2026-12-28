@@ -63,7 +63,7 @@ Rectangle {
         width: 210
         height: parent.height - 2
         radius: 15
-        color: "#121216"
+        color: "#111316"
         Rectangle {
             anchors.right: parent.right
             width: 16

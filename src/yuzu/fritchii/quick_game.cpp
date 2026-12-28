@@ -94,7 +94,7 @@ QString CoverUrl(const QPixmap& source) {
         clip.addRoundedRect(QRectF(0, 0, size, size), 32, 32);
         painter.setClipPath(clip);
         if (source.isNull()) {
-            painter.fillRect(out.rect(), QColor(0x24, 0x23, 0x2c));
+            painter.fillRect(out.rect(), QColor(0x24, 0x27, 0x2c));
         } else {
             painter.drawPixmap(out.rect(), source);
         }
@@ -115,7 +115,7 @@ QuickGameBridge::QuickGameBridge(QObject* parent, QMainWindow* window_, HomeHook
 QQuickWidget* QuickGameBridge::MakeView(QWidget* parent) {
     auto* view = new QQuickWidget(parent);
     view->setResizeMode(QQuickWidget::SizeRootObjectToView);
-    view->setClearColor(QColor(0x0e, 0x0e, 0x10));
+    view->setClearColor(QColor(0x0c, 0x0d, 0x0f));
     view->rootContext()->setContextProperty(QStringLiteral("game"), this);
     view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/Cervin/UI/GameView.qml")));
     if (view->status() != QQuickWidget::Ready) {

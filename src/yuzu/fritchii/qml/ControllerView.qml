@@ -66,7 +66,7 @@ Rectangle {
             implicitHeight: 36
             radius: 10
             color: chip.entry.waiting ? Theme.accentSoft : chipArea.containsMouse ? "#25252c" : Theme.ground
-            border.color: chip.entry.waiting ? Theme.accent : chipArea.containsMouse ? "#3a3a42" : "#24242a"
+            border.color: chip.entry.waiting ? Theme.accent : chipArea.containsMouse ? "#3a3f47" : "#24272c"
             border.width: chip.entry.waiting ? 1.5 : 1
             Behavior on color { ColorAnimation { duration: Theme.fast } }
             Text {

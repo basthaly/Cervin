@@ -7,7 +7,7 @@ import QtQuick.Layouts
 // (FritchiiUi::QuickRoomsBridge).
 Rectangle {
     id: view
-    color: "#111113"
+    color: "#0c0d0f"
 
     Flickable {
         id: flick
@@ -119,12 +119,12 @@ Rectangle {
                                         Layout.fillWidth: true
                                         implicitHeight: 6
                                         radius: 3
-                                        color: "#26262c"
+                                        color: "#282b31"
                                         Rectangle {
                                             height: parent.height
                                             radius: 3
                                             width: card.modelData.slots > 0 ? parent.width * Math.min(1, card.modelData.players / card.modelData.slots) : 0
-                                            color: card.modelData.full ? "#55555f" : Theme.accent
+                                            color: card.modelData.full ? "#555a63" : Theme.accent
                                         }
                                     }
                                 }

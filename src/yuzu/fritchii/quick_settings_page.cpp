@@ -229,7 +229,7 @@ QuickSettingsBridge::~QuickSettingsBridge() = default;
 QQuickWidget* QuickSettingsBridge::MakeView(QWidget* parent) {
     auto* view = new QQuickWidget(parent);
     view->setResizeMode(QQuickWidget::SizeRootObjectToView);
-    view->setClearColor(QColor(0x0e, 0x0e, 0x10));
+    view->setClearColor(QColor(0x0c, 0x0d, 0x0f));
     view->rootContext()->setContextProperty(QStringLiteral("settings"), this);
     view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/Cervin/UI/SettingsView.qml")));
     if (view->status() != QQuickWidget::Ready) {

@@ -94,7 +94,7 @@ Rectangle {
                     id: gamesChip
                     visible: row.overrideGames.length > 0
                     radius: 6
-                    color: chipArea.containsMouse ? "#2a2342" : Theme.accentSoft
+                    color: chipArea.containsMouse ? "#2b2f35" : Theme.accentSoft
                     border.color: Theme.accentLine
                     implicitWidth: chipText.implicitWidth + 16
                     implicitHeight: 22
@@ -354,7 +354,7 @@ Rectangle {
                             required property var modelData
                             radius: 6
                             color: modelData.kind === "plus" ? "#16233a"
-                                 : modelData.kind === "minus" ? "#2e2410" : "#1d1d23"
+                                 : modelData.kind === "minus" ? "#2e2410" : "#212429"
                             width: chipText.implicitWidth + 14
                             height: 22
                             Text {

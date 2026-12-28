@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 
-// The violet button: text, an optional icon, a little press.
+// The main button, white: text, an optional icon, a little press.
 Rectangle {
     id: button
     property string text: ""
@@ -12,7 +12,7 @@ Rectangle {
     implicitWidth: content.implicitWidth + (big ? 52 : 32)
     implicitHeight: big ? 50 : 40
     radius: big ? 14 : 11
-    color: area.pressed ? "#9678f5" : area.containsMouse ? Theme.accentHover : Theme.accent
+    color: area.pressed ? "#cfd2d6" : area.containsMouse ? Theme.accentHover : Theme.accent
     scale: area.pressed ? 0.97 : 1
     Behavior on color { ColorAnimation { duration: Theme.fast } }
     Behavior on scale { NumberAnimation { duration: 90 } }

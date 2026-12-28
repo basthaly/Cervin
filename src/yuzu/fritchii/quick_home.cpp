@@ -2,20 +2,24 @@
 
 #include "yuzu/fritchii/quick_home.h"
 
+#include <map>
 #include <mutex>
 
-#include <QTimer>
+#include <QImage>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickImageProvider>
 #include <QQuickWidget>
+#include <QTimer>
 #include <QUrl>
 
 #include "common/logging.h"
+#include "yuzu/fritchii/home_photos.h"
 
 namespace FritchiiUi {
 
-/// The covers by key, handed to the view's images (the engine may ask from its own thread).
+/// The covers by key, handed to the view's images (the engine may ask from its own thread), and
+/// the drawn backgrounds ("peak/<n>").
 class CoverProvider final : public QQuickImageProvider {
 public:
     CoverProvider() : QQuickImageProvider(QQuickImageProvider::Pixmap) {}
@@ -34,10 +38,15 @@ public:
                 pixmap = it->second;
             }
         }
+        if (pixmap.isNull() && key.startsWith(QStringLiteral("peak/"))) {
+            pixmap = PeakBackground(key.mid(5).toInt(), 1920);
+            Set(key, pixmap);
+        }
         if (size != nullptr) {
             *size = pixmap.size();
         }
-        if (!pixmap.isNull() && requested.isValid() && requested != pixmap.size()) {
+        if (!pixmap.isNull() && requested.isValid() && !requested.isEmpty() &&
+            requested != pixmap.size()) {
             return pixmap.scaled(requested, Qt::KeepAspectRatio, Qt::SmoothTransformation);
         }
         return pixmap;
@@ -51,13 +60,14 @@ private:
 QuickHomeBridge::QuickHomeBridge(QObject* parent, Hooks hooks_)
     : QObject(parent), hooks{std::move(hooks_)} {}
 
-QQuickWidget* QuickHomeBridge::MakeView(QWidget* parent) {
+QQuickWidget* QuickHomeBridge::MakeView(QWidget* parent, QObject* rail) {
     auto* view = new QQuickWidget(parent);
     view->setResizeMode(QQuickWidget::SizeRootObjectToView);
-    view->setClearColor(QColor(0x0e, 0x0e, 0x10));
+    view->setClearColor(QColor(0x0c, 0x0d, 0x0f));
     covers = new CoverProvider;
     view->engine()->addImageProvider(QStringLiteral("cervin"), covers);
     view->rootContext()->setContextProperty(QStringLiteral("home"), this);
+    view->rootContext()->setContextProperty(QStringLiteral("rail"), rail);
     // Qt 6.8 has no QQuickWidget::loadFromModule: the module's file by its resource path.
     view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/Cervin/UI/HomeView.qml")));
     if (view->status() != QQuickWidget::Ready) {
@@ -76,95 +86,112 @@ QString QuickHomeBridge::AddCover(const QString& key, const QPixmap& pixmap) {
     if (covers == nullptr) {
         return {};
     }
+    // The same cover keeps its address: the view does not load it again.
+    const QImage image = pixmap.toImage();
+    const size_t content = qHashBits(image.constBits(), static_cast<size_t>(image.sizeInBytes()));
     covers->Set(key, pixmap);
-    return QStringLiteral("image://cervin/%1?%2").arg(key).arg(version);
+    return QStringLiteral("image://cervin/%1?%2").arg(key).arg(content, 0, 16);
 }
 
-void QuickHomeBridge::SetData(const QString& greeting_, const QString& summary_,
-                              const QVariantList& games_, const QVariantMap& hero_) {
-    greeting = greeting_;
+void QuickHomeBridge::SetGames(const QString& summary_, const QVariantList& games_) {
+    // Unchanged, the covers stay: rebuilt, a second click on one would not be a double click.
+    if (summary == summary_ && games == games_) {
+        return;
+    }
     summary = summary_;
     games = games_;
-    hero = hero_;
-    ++version;
-    emit changed();
+    emit gamesChanged();
 }
 
-void QuickHomeBridge::SetHeroChoices(const QVariantList& choices, bool running_) {
+void QuickHomeBridge::SetHero(const QVariantMap& hero_, const QVariantList& choices,
+                              bool running_) {
+    hero = hero_;
     hero_choices = choices;
     running = running_;
+    emit heroChanged();
 }
 
-void QuickHomeBridge::setHeroChoice(int choice, int index) {
-    if (hooks.set_choice) {
-        hooks.set_choice(choice, index);
+void QuickHomeBridge::SetListShown(bool value) {
+    if (list != value) {
+        list = value;
+        emit listChanged();
     }
 }
 
+void QuickHomeBridge::SetList(bool value) {
+    SetListShown(value);
+    if (hooks.set_list) {
+        hooks.set_list(value);
+    }
+}
+
+void QuickHomeBridge::Later(std::function<void()> call) {
+    QTimer::singleShot(0, this, std::move(call));
+}
+
+void QuickHomeBridge::setHeroChoice(int choice, int index) {
+    Later([=, this] { hooks.set_choice(choice, index); });
+}
+
 void QuickHomeBridge::play(const QString& path) {
-    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
-    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
-    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
-    QTimer::singleShot(0, this, [=, this] {
-        if (hooks.play && !path.isEmpty()) {
-            hooks.play(path);
-        }
-    });
+    if (!path.isEmpty()) {
+        Later([=, this] { hooks.play(path); });
+    }
+}
+
+void QuickHomeBridge::select(const QString& path) {
+    if (!path.isEmpty()) {
+        Later([=, this] { hooks.select(path); });
+    }
 }
 
 void QuickHomeBridge::openGame(const QString& path) {
-    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
-    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
-    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
-    QTimer::singleShot(0, this, [=, this] {
-        if (hooks.open_game && !path.isEmpty()) {
-            hooks.open_game(path);
-        }
-    });
+    if (!path.isEmpty()) {
+        Later([=, this] { hooks.open_game(path); });
+    }
 }
 
 void QuickHomeBridge::showMenu(const QString& path) {
-    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
-    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
-    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
-    QTimer::singleShot(0, this, [=, this] {
-        if (hooks.show_menu && !path.isEmpty()) {
-            hooks.show_menu(path);
-        }
-    });
+    if (!path.isEmpty()) {
+        Later([=, this] { hooks.show_menu(path); });
+    }
 }
 
 void QuickHomeBridge::addGames() {
-    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
-    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
-    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
-    QTimer::singleShot(0, this, [=, this] {
-        if (hooks.add_games) {
-            hooks.add_games();
-        }
-    });
-}
-
-void QuickHomeBridge::openSaves() {
-    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
-    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
-    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
-    QTimer::singleShot(0, this, [=, this] {
-        if (hooks.open_saves) {
-            hooks.open_saves();
-        }
-    });
+    Later([this] { hooks.add_games(); });
 }
 
 void QuickHomeBridge::showList() {
-    // Cervin: after the QML handler that called this has returned (a menu or dialog opened
-    // here runs its own event loop, and a view item deleted meanwhile, with its handler still
-    // running, makes Qt abort: the Mario Kart crash of 2026-11-30).
-    QTimer::singleShot(0, this, [=, this] {
-        if (hooks.show_list) {
-            hooks.show_list();
-        }
-    });
+    Later([this] { hooks.show_list(); });
+}
+
+void QuickHomeBridge::pickPhotos(const QString& kind) {
+    Later([=, this] { hooks.pick_photos(kind); });
+}
+
+void QuickHomeBridge::dropPhotos(const QString& path, const QString& kind,
+                                 const QStringList& urls) {
+    QStringList files;
+    for (const QString& url : urls) {
+        files.append(QUrl(url).toLocalFile());
+    }
+    Later([=, this] { hooks.add_photos(path, kind, files); });
+}
+
+void QuickHomeBridge::usePhoto(const QString& photo, const QString& kind) {
+    Later([=, this] { hooks.use_photo(photo, kind); });
+}
+
+void QuickHomeBridge::removePhoto(const QString& photo) {
+    Later([=, this] { hooks.remove_photo(photo); });
+}
+
+void QuickHomeBridge::setPosition(int position) {
+    Later([=, this] { hooks.set_position(position); });
+}
+
+void QuickHomeBridge::setCommon(bool on) {
+    Later([=, this] { hooks.set_common(on); });
 }
 
 } // namespace FritchiiUi

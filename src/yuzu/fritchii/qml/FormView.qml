@@ -8,7 +8,7 @@ import QtQuick.Layouts
 // source of truth, so every value shown comes from form.state and every change goes back to it.
 Rectangle {
     id: view
-    color: "#111113" // the pages' own background (style.qss)
+    color: "#0c0d0f" // the pages' own background (style.qss)
 
     readonly property int columns: width > 640 ? 2 : 1
 
@@ -95,8 +95,8 @@ Rectangle {
                                 onTextEdited: form.setText(field.modelData.id, text)
                                 background: Rectangle {
                                     radius: 10
-                                    color: "#17171b"
-                                    border.color: line.activeFocus ? Theme.accent : line.hovered ? "#3a3a42" : "#24242a"
+                                    color: "#16181b"
+                                    border.color: line.activeFocus ? Theme.accent : line.hovered ? "#3a3f47" : "#24272c"
                                     Behavior on border.color { ColorAnimation { duration: Theme.fast } }
                                 }
                             }
@@ -123,8 +123,8 @@ Rectangle {
                                     width: 64
                                     height: 40
                                     radius: 10
-                                    color: "#17171b"
-                                    border.color: "#24242a"
+                                    color: "#16181b"
+                                    border.color: "#24272c"
                                     Text {
                                         anchors.centerIn: parent
                                         text: parent.parent.number
@@ -145,8 +145,8 @@ Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: 104
                                 radius: 10
-                                color: "#17171b"
-                                border.color: area.activeFocus ? Theme.accent : "#24242a"
+                                color: "#16181b"
+                                border.color: area.activeFocus ? Theme.accent : "#24272c"
                                 ScrollView {
                                     anchors.fill: parent
                                     anchors.margins: 2
@@ -190,7 +190,7 @@ Rectangle {
                                 implicitHeight: 260
                                 radius: 10
                                 color: "#121215"
-                                border.color: "#24242a"
+                                border.color: "#24272c"
                                 readonly property var rows: field.modelData.kind === "list" ? (field.st.rows || []) : []
                                 Text {
                                     anchors.centerIn: parent

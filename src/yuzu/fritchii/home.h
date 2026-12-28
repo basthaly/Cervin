@@ -3,6 +3,8 @@
 #pragma once
 
 #include <functional>
+#include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -38,6 +40,7 @@ struct HomeGame {
     QPixmap icon;
     u64 play_time = 0; ///< seconds
     QString addons;    ///< the game list's add-ons column: updates, DLC, mods, one per line
+    bool own_icon = true; ///< false: neither the game nor a file next to it has a picture
 };
 
 /// What the home screen asks the main window to do.
@@ -85,6 +88,7 @@ class Home : public QObject {
 public:
     Home(QMainWindow* window, QBoxLayout* central, QWidget* game_list, QWidget* placeholder,
          HomeHooks hooks);
+    ~Home() override;
 
     /// A game is starting in the main window: the render view takes the space.
     void OnEmulationStarting();
@@ -132,7 +136,16 @@ private:
     /// The game list's menu for a game (and Play, Delete Shader Cache), at `at`.
     void GameMenu(const QString& path, const QPoint& at);
     /// The Qt Quick home screen's data (Cervin 2026-11-30).
-    void PushQuick(const QString& greeting_text, const QString& summary_text);
+    void PushQuick(const QString& summary_text);
+    /// The chosen game: the top of the home screen and its photos.
+    void PushHero();
+    void SetHeroGame(const HomeGame* game);
+    /// Each game's cover: the player's photo, else its icon, else a drawn one (HomePhotos).
+    void ApplyPhotos();
+    void AddPhotos(const QString& path, const QString& kind, const QStringList& files);
+    /// The bar on top (MakeRail) shows on every page but the home screen, which draws it itself
+    /// over its picture.
+    void SyncTopBar();
     [[nodiscard]] static QString PlayTimeText(u64 seconds);
     [[nodiscard]] static QString AgoText(qint64 seconds);
 
@@ -150,6 +163,11 @@ private:
     QStackedLayout* page_stack = nullptr;
     QWidget* home_view = nullptr;
     class GamePage* game_page = nullptr;
+    std::unique_ptr<class HomePhotos> photos;
+    std::map<QString, int> palettes; ///< each game's drawn landscape, by photo key
+    std::map<QString, std::pair<QString, QPixmap>> photo_covers; ///< photo and its square, by key
+    class QuickRailBridge* rail_bridge = nullptr;
+    bool top_bar = false; ///< the rail is the bar on top (Qt Quick), not the column on the left
     class QuickHomeBridge* quick = nullptr; ///< the Qt Quick home screen, when it loaded
     class QuickGameBridge* quick_game = nullptr; ///< the Qt Quick game page, when it loaded
     QWidget* game_view = nullptr;

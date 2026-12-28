@@ -12,7 +12,7 @@ Rectangle {
     width: implicitWidth
     height: implicitHeight
     radius: 14
-    color: checked ? Theme.accent : "#2c2c33"
+    color: checked ? Theme.accent : "#343840"
     Behavior on color { ColorAnimation { duration: 160 } }
 
     Rectangle {

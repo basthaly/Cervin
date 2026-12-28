@@ -7,7 +7,7 @@ import QtQuick.Layouts
 // (FritchiiUi::QuickRoomBridge).
 Rectangle {
     id: view
-    color: "#111113"
+    color: "#0c0d0f"
 
     // Narrow (the panel beside a game): the players go under the chat.
     readonly property bool narrow: width < 720
@@ -87,8 +87,8 @@ Rectangle {
                             Rectangle {
                                 implicitHeight: lineRow.implicitHeight + (modelData.ping ? 20 : 0)
                                 radius: 10
-                                color: modelData.ping ? "#221d36" : "transparent"
-                                border.color: modelData.ping ? "#3b3160" : "transparent"
+                                color: modelData.ping ? "#26292f" : "transparent"
+                                border.color: modelData.ping ? "#4a4f57" : "transparent"
                                 RowLayout {
                                     id: lineRow
                                     anchors.left: parent.left
@@ -106,7 +106,7 @@ Rectangle {
                                         Text {
                                             anchors.centerIn: parent
                                             text: modelData.name.length > 0 ? modelData.name[0].toUpperCase() : "?"
-                                            color: "#111113"
+                                            color: "#0c0d0f"
                                             font.pixelSize: 14
                                             font.weight: Font.Bold
                                         }
@@ -165,7 +165,7 @@ Rectangle {
                         background: Rectangle {
                             radius: 10
                             color: Theme.ground
-                            border.color: message.activeFocus ? Theme.accent : "#2a2a30"
+                            border.color: message.activeFocus ? Theme.accent : "#2b2f35"
                         }
                         onAccepted: {
                             room.send(text)
@@ -230,7 +230,7 @@ Rectangle {
                         x: 8
                         height: 58
                         radius: 10
-                        color: hover.hovered ? "#1f1f24" : "transparent"
+                        color: hover.hovered ? "#1f2226" : "transparent"
                         HoverHandler { id: hover }
                         RowLayout {
                             anchors.fill: parent
@@ -245,7 +245,7 @@ Rectangle {
                                 Text {
                                     anchors.centerIn: parent
                                     text: playerRow.modelData.name.length > 0 ? playerRow.modelData.name[0].toUpperCase() : "?"
-                                    color: "#111113"
+                                    color: "#0c0d0f"
                                     font.pixelSize: 15
                                     font.weight: Font.Bold
                                 }
@@ -264,7 +264,7 @@ Rectangle {
                                     Rectangle {
                                         visible: playerRow.modelData.you
                                         radius: 6
-                                        color: "#2b2640"
+                                        color: "#2b2f35"
                                         width: youText.implicitWidth + 14
                                         height: 20
                                         Text {

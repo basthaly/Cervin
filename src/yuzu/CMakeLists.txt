@@ -224,6 +224,8 @@ add_executable(yuzu
     fritchii/fritchii_ui.h
     fritchii/home.cpp
     fritchii/home.h
+    fritchii/home_photos.cpp
+    fritchii/home_photos.h
     fritchii/quick_game.cpp
     fritchii/quick_game.h
     fritchii/quick_home.cpp
@@ -370,6 +372,10 @@ set_source_files_properties(fritchii/fritchii_ui.cpp fritchii/main_window_fritch
 # The updater unpacks the release zip (updater/update_dialog.cpp); Export Log writes one
 # (util/export_log.cpp).
 target_link_libraries(yuzu PRIVATE QuaZip::QuaZip)
+# WebP, HEIC and AVIF photos for the home screen are read by Windows (fritchii/home_photos.cpp).
+if (WIN32)
+    target_link_libraries(yuzu PRIVATE windowscodecs shlwapi ole32)
+endif()
 
 # Cervin (owner 2026-11-30): the new interface in Qt Quick, page by page (fritchii/qml).
 find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 QuickWidgets)
@@ -393,6 +399,9 @@ set(CERVIN_QML_FILES
     fritchii/qml/EscapeMenu.qml
     fritchii/qml/EscapeHint.qml
     fritchii/qml/RailView.qml
+    fritchii/qml/TopNav.qml
+    fritchii/qml/Backdrop.qml
+    fritchii/qml/PhotosPanel.qml
     fritchii/qml/LoadingView.qml
     fritchii/qml/StatusBarView.qml
     fritchii/qml/FormView.qml

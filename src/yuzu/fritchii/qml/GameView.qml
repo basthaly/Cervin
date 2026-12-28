@@ -29,7 +29,7 @@ Rectangle {
         property string heading: ""
         property bool accent: false
         radius: 18
-        color: accent ? "#1a1630" : Theme.surface
+        color: accent ? "#1a1c20" : Theme.surface
         border.color: accent ? Theme.accentLine : Theme.line
         implicitWidth: 320
         implicitHeight: inner.implicitHeight + 40
@@ -261,7 +261,7 @@ Rectangle {
                     Rectangle {
                         Layout.fillWidth: true
                         radius: 14
-                        color: "#1a1630"
+                        color: "#1a1c20"
                         border.color: Theme.accentLine
                         implicitHeight: bannerRow.implicitHeight + 20
                         RowLayout {
@@ -524,8 +524,8 @@ Rectangle {
                                 font.pixelSize: 13
                                 background: Rectangle {
                                     radius: 10
-                                    color: "#17171b"
-                                    border.color: tableSearch.activeFocus ? Theme.accent : "#24242a"
+                                    color: "#16181b"
+                                    border.color: tableSearch.activeFocus ? Theme.accent : "#24272c"
                                 }
                             }
                             Chip {
@@ -657,7 +657,7 @@ Rectangle {
                             text: recoCard.toChange.length === 0
                                   ? qsTr("Tested by Cervin. This game already uses all of them.")
                                   : qsTr("Tested by Cervin. %n of them would change this game's settings: untick the ones you don't want. You can change any of them afterwards.", "", recoCard.toChange.length)
-                            color: "#b9b4cc"
+                            color: "#b9bdc4"
                         }
                         Text {
                             visible: recoCard.toChange.length > 0
@@ -677,7 +677,7 @@ Rectangle {
                                 Layout.fillWidth: true
                                 implicitHeight: recoLine.implicitHeight + 14
                                 radius: 8
-                                color: recoArea.containsMouse ? "#221d38" : "transparent"
+                                color: recoArea.containsMouse ? "#26292f" : "transparent"
                                 opacity: modelData.picked ? 1 : 0.55
                                 RowLayout {
                                     id: recoLine
@@ -692,7 +692,7 @@ Rectangle {
                                         implicitHeight: 18
                                         radius: 5
                                         color: recoRow.modelData.picked ? Theme.accent : "transparent"
-                                        border.color: recoRow.modelData.picked ? Theme.accent : "#4a4560"
+                                        border.color: recoRow.modelData.picked ? Theme.accent : "#4a4f57"
                                         border.width: 1.5
                                         Icon {
                                             anchors.centerIn: parent
@@ -725,7 +725,7 @@ Rectangle {
                                         Text {
                                             Layout.fillWidth: true
                                             text: recoRow.modelData.why
-                                            color: "#b9b4cc"
+                                            color: "#b9bdc4"
                                             font.pixelSize: 12
                                             font.italic: true
                                             wrapMode: Text.WordWrap

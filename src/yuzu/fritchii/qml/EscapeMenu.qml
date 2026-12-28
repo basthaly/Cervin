@@ -7,7 +7,7 @@ import QtQuick.Layouts
 // itself: Pause is one of its entries.
 Rectangle {
     id: root
-    color: "#99080810"
+    color: "#9908090b"
     focus: true
     property int selected: 0
 
@@ -44,7 +44,7 @@ Rectangle {
         radius: 12
         color: primary ? (lit ? Theme.accentHover : Theme.accent)
              : danger ? (lit ? "#3a1c1f" : "#2a1517")
-             : (lit ? "#22222a" : "transparent")
+             : (lit ? "#212429" : "transparent")
         border.color: danger ? "#4a2328" : "transparent"
         HoverHandler {
             id: hover
@@ -260,7 +260,7 @@ Rectangle {
                         height: Math.max(2, modelData / bars.peak * bars.height)
                         y: bars.height - height
                         radius: 2
-                        color: modelData < 50 ? Theme.warn : "#4b4b57"
+                        color: modelData < 50 ? Theme.warn : "#4a4f57"
                     }
                 }
             }

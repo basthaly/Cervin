@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 
-// Choices side by side; the violet thumb slides to the picked one.
+// Choices side by side; the thumb slides to the picked one.
 Rectangle {
     id: seg
     property var options: []
@@ -14,7 +14,7 @@ Rectangle {
     height: implicitHeight
     radius: 12
     color: Theme.ground
-    border.color: "#24242a"
+    border.color: "#24272c"
 
     Rectangle {
         id: thumb
@@ -22,7 +22,7 @@ Rectangle {
         y: 4
         height: seg.height - 8
         radius: 9
-        color: "#2b2640"
+        color: "#2b2f35"
         x: target ? target.x + 4 : 4
         width: target ? target.width : 0
         Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
@@ -47,7 +47,7 @@ Rectangle {
                     text: modelData
                     font.pixelSize: 13
                     font.weight: index === seg.current ? Font.DemiBold : Font.Medium
-                    color: index === seg.current ? "#ddd6fe" : hover.containsMouse ? Theme.text : Theme.textMuted
+                    color: index === seg.current ? "#ececf1" : hover.containsMouse ? Theme.text : Theme.textMuted
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                 }
                 MouseArea {

@@ -9219,6 +9219,41 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <source>Recommended settings for this game...</source>
         <translation>Réglages recommandés pour ce jeu...</translation>
     </message>
+    <message>
+        <source>Pictures</source>
+        <translation>Images</translation>
+    </message>
+    <message>
+        <source>Add photos</source>
+        <translation>Ajouter des photos</translation>
+    </message>
+    <message>
+        <source>Choose a photo</source>
+        <translation>Choisir une photo</translation>
+    </message>
+    <message>
+        <source>This file is not a picture Cervin can read.</source>
+        <translation>Cervin n&apos;arrive pas à lire cette image.</translation>
+    </message>
+    <message>
+        <source>Cover changed</source>
+        <translation>Jaquette changée</translation>
+    </message>
+    <message>
+        <source>Background changed</source>
+        <translation>Fond changé</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>Photos</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n photo(s) added</source>
+        <translation>
+            <numerusform>%n photo ajoutée</numerusform>
+            <numerusform>%n photos ajoutées</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>FritchiiUi::PerfOverlay</name>
@@ -11122,11 +11157,6 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <translation>Chercher un jeu</translation>
     </message>
     <message>
-        <location line="+18"/>
-        <source>Saves</source>
-        <translation>Sauvegardes</translation>
-    </message>
-    <message>
         <location line="+1"/>
         <source>Add games</source>
         <translation>Ajouter des jeux</translation>
@@ -11135,21 +11165,6 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <location line="+79"/>
         <source>Play</source>
         <translation>Jouer</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Game page</source>
-        <translation>Fiche du jeu</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>This game&apos;s settings</source>
-        <translation>Réglages de ce jeu</translation>
-    </message>
-    <message>
-        <location line="+43"/>
-        <source>Library</source>
-        <translation>Bibliothèque</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -11175,6 +11190,38 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
         <location line="+20"/>
         <source>No game matches.</source>
         <translation>Aucun jeu ne correspond.</translation>
+    </message>
+    <message>
+        <source>Photos</source>
+        <translation>Photos</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Plus d&apos;actions</translation>
+    </message>
+    <message>
+        <source>Show as covers</source>
+        <translation>Afficher en grille</translation>
+    </message>
+    <message>
+        <source>Show as a list</source>
+        <translation>Afficher en liste</translation>
+    </message>
+    <message>
+        <source>No favourite yet. Right click a game to add one.</source>
+        <translation>Aucun favori. Clic droit sur un jeu pour en ajouter un.</translation>
+    </message>
+    <message>
+        <source>A game is running: close it to change this.</source>
+        <translation>Un jeu est en cours : ferme-le pour changer ces réglages.</translation>
+    </message>
+    <message>
+        <source>All this game&apos;s settings</source>
+        <translation>Tous les réglages de ce jeu</translation>
+    </message>
+    <message>
+        <source>Change the background</source>
+        <translation>Changer le fond</translation>
     </message>
 </context>
 <context>
@@ -21322,6 +21369,76 @@ Veux-tu choisir manuellement un dossier portable ?</translation>
         <location line="+4"/>
         <source>Could not find Ryujinx save data</source>
         <translation>Données de sauvegarde Ryujinx introuvables</translation>
+    </message>
+</context>
+<context>
+    <name>GameCover</name>
+    <message>
+        <source>Change the cover</source>
+        <translation>Changer la jaquette</translation>
+    </message>
+</context>
+<context>
+    <name>PhotosPanel</name>
+    <message>
+        <source>Photos</source>
+        <translation>Photos</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Cover</source>
+        <translation>Jaquette</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Changer</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Rétablir</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Fond</translation>
+    </message>
+    <message>
+        <source>Framing</source>
+        <translation>Cadrage</translation>
+    </message>
+    <message>
+        <source>Keep this background for every game</source>
+        <translation>Garder ce fond pour tous les jeux</translation>
+    </message>
+    <message>
+        <source>Album</source>
+        <translation>Album</translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation>Photo</translation>
+    </message>
+    <message>
+        <source>Add photos</source>
+        <translation>Ajouter des photos</translation>
+    </message>
+    <message>
+        <source>Use as background</source>
+        <translation>Mettre en fond</translation>
+    </message>
+    <message>
+        <source>Use as cover</source>
+        <translation>Mettre en jaquette</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>You can also drop a picture on a cover or on the background. Cervin keeps a copy: your own files are not touched.</source>
+        <translation>Tu peux aussi glisser une image sur une jaquette ou sur le fond. Cervin en garde une copie : tes fichiers ne sont pas modifiés.</translation>
     </message>
 </context>
 </TS>

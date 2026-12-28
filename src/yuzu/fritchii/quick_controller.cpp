@@ -99,7 +99,7 @@ QuickControllerBridge::~QuickControllerBridge() = default;
 QQuickWidget* QuickControllerBridge::MakeView(QWidget* parent) {
     auto* const quick = new QQuickWidget(parent);
     quick->setResizeMode(QQuickWidget::SizeRootObjectToView);
-    quick->setClearColor(QColor(0x0e, 0x0e, 0x10));
+    quick->setClearColor(QColor(0x0c, 0x0d, 0x0f));
     quick->rootContext()->setContextProperty(QStringLiteral("controller"), this);
     quick->setSource(QUrl(QStringLiteral("qrc:/qt/qml/Cervin/UI/ControllerView.qml")));
     if (quick->status() != QQuickWidget::Ready) {

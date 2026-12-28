@@ -15,7 +15,7 @@ ComboBox {
     background: Rectangle {
         radius: 10
         color: Theme.ground
-        border.color: combo.activeFocus || combo.popup.visible ? Theme.accent : combo.hovered ? "#3a3a42" : "#24242a"
+        border.color: combo.activeFocus || combo.popup.visible ? Theme.accent : combo.hovered ? "#3a3f47" : "#24272c"
         Behavior on border.color { ColorAnimation { duration: Theme.fast } }
     }
     contentItem: Text {

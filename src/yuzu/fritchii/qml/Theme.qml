@@ -3,22 +3,23 @@ pragma Singleton
 import QtQuick
 
 QtObject {
-    readonly property color ground: "#0e0e10"
-    readonly property color rail: "#0a0a0c"
-    readonly property color surface: "#151519"
-    readonly property color raised: "#1d1d23"
-    readonly property color line: "#222228"
-    readonly property color lineStrong: "#2c2c33"
+    readonly property color ground: "#0c0d0f"
+    readonly property color rail: "#0c0d0f"
+    readonly property color surface: "#16181b"
+    readonly property color raised: "#212429"
+    readonly property color line: "#24272c"
+    readonly property color lineStrong: "#343840"
     readonly property color text: "#ececf1"
-    readonly property color textSoft: "#c9c9d3"
-    readonly property color textMuted: "#a1a1ae"
-    readonly property color textFaint: "#8e8e9a"
-    readonly property color accent: "#a78bfa"
-    readonly property color accentHover: "#b59dfb"
-    readonly property color accentInk: "#16121f"
-    readonly property color accentSoft: "#1f1b2e"
-    readonly property color accentLine: "#3b3160"
-    readonly property color accentText: "#c4b5fd"
+    readonly property color textSoft: "#c9ccd1"
+    readonly property color textMuted: "#a2a6ad"
+    readonly property color textFaint: "#8e939b"
+    // White and greys (owner 2026-12-27; violet before): the colour comes from the pictures.
+    readonly property color accent: "#ececf1"
+    readonly property color accentHover: "#ffffff"
+    readonly property color accentInk: "#0c0d0f"
+    readonly property color accentSoft: "#26292f"
+    readonly property color accentLine: "#4a4f57"
+    readonly property color accentText: "#ececf1"
     readonly property color good: "#6ee7a0"
     readonly property color goodSoft: "#13251b"
     readonly property color warn: "#fcd34d"
@@ -52,6 +53,11 @@ QtObject {
         chart: "M3 3v18h18M7 15l4-4 3 3 5-6",
         restart: "M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5",
         leave: "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",
+        image: "M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9h.01",
+        dots: "M5 12h.01M12 12h.01M19 12h.01",
+        close: "M6 6l12 12M18 6L6 18",
+        list: "M4 6h16M4 12h16M4 18h16",
+        grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
         menu: "M4 7h16M4 12h16M4 17h16"
     })
 }

@@ -57,7 +57,7 @@ QQuickWidget* QuickRoomsBridge::MakeView(QWidget* parent) {
     view->setResizeMode(QQuickWidget::SizeRootObjectToView);
     view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     view->setMinimumHeight(240);
-    view->setClearColor(QColor(0x11, 0x11, 0x13));
+    view->setClearColor(QColor(0x0c, 0x0d, 0x0f));
     view->rootContext()->setContextProperty(QStringLiteral("lobby"), this);
     view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/Cervin/UI/RoomsView.qml")));
     if (view->status() != QQuickWidget::Ready) {

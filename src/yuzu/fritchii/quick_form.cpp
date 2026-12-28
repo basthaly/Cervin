@@ -122,7 +122,7 @@ bool QuickFormBridge::Install() {
     view->setResizeMode(QQuickWidget::SizeRootObjectToView);
     view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     view->setMinimumSize(420, 260);
-    view->setClearColor(QColor(0x11, 0x11, 0x13));
+    view->setClearColor(QColor(0x0c, 0x0d, 0x0f));
     view->rootContext()->setContextProperty(QStringLiteral("form"), this);
     view->setSource(QUrl(QStringLiteral("qrc:/qt/qml/Cervin/UI/FormView.qml")));
     if (view->status() != QQuickWidget::Ready) {

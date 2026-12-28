@@ -16,6 +16,7 @@
 #include <QQuickWidget>
 #include <QDateTime>
 #include <QFile>
+#include <QFileDialog>
 #include <QLineEdit>
 #include <QMouseEvent>
 #include <QBoxLayout>
@@ -26,6 +27,7 @@
 #include <QFrame>
 #include <QGridLayout>
 #include <QLabel>
+#include <QRegularExpression>
 #include <QScrollArea>
 #include <QStackedLayout>
 #include <QStatusBar>
@@ -37,9 +39,11 @@
 #include <QPainterPath>
 #include <QPushButton>
 #include <QStandardItemModel>
+#include <QStandardPaths>
 #include <QTime>
 #include <QTimer>
 #include <QToolButton>
+#include <QUrl>
 
 #include <filesystem>
 
@@ -56,6 +60,7 @@
 #include "qt_common/game_list/game_list_p.h"
 #include "yuzu/fritchii/fritchii_ui.h"
 #include "yuzu/fritchii/game_page.h"
+#include "yuzu/fritchii/home_photos.h"
 #include "yuzu/fritchii/quick_game.h"
 #include <QCoreApplication>
 #include "yuzu/fritchii/quick_home.h"
@@ -89,7 +94,7 @@ QPixmap Rounded(const QPixmap& source, int size, int radius) {
         clip.addRoundedRect(QRectF(0, 0, size, size), radius, radius);
         painter.setClipPath(clip);
         if (source.isNull()) {
-            painter.fillRect(QRect(0, 0, size, size), QColor(0x24, 0x23, 0x2c));
+            painter.fillRect(QRect(0, 0, size, size), QColor(0x24, 0x27, 0x2c));
         } else {
             painter.drawPixmap(QRect(0, 0, size, size), source);
         }
@@ -168,6 +173,7 @@ std::vector<Game> CollectGames(QStandardItemModel* model, const QPixmap& fallbac
         if (IsBlank(game.icon)) {
             // No icon in the dump and none next to it: Fritchii's own icon, not an empty square.
             game.icon = fallback;
+            game.own_icon = false;
         }
         if (play_time != nullptr) {
             game.play_time = play_time->data(GameListItemPlayTime::PlayTimeRole).toULongLong();
@@ -193,6 +199,36 @@ std::vector<Game> CollectGames(QStandardItemModel* model, const QPixmap& fallbac
         }
     }
     return games;
+}
+
+/// "Pokopia (v2.0.1a) (DUMP)": the name, and what its brackets say ("v2.0.1a, DUMP"): on a cover
+/// both dumps read "Pokopia (v2.0.1a) (DU...".
+std::pair<QString, QString> SplitTitle(const QString& title) {
+    static const QRegularExpression pattern(
+        QStringLiteral("^(.*?\\S)((?:\\s*[\\(\\[][^\\)\\]]*[\\)\\]])+)\\s*$"));
+    const QRegularExpressionMatch match = pattern.match(title);
+    if (!match.hasMatch()) {
+        return {title, {}};
+    }
+    static const QRegularExpression inside(QStringLiteral("[\\(\\[]([^\\)\\]]*)[\\)\\]]"));
+    QStringList tags;
+    for (auto it = inside.globalMatch(match.captured(2)); it.hasNext();) {
+        const QString tag = it.next().captured(1).trimmed();
+        if (!tag.isEmpty()) {
+            tags.append(tag);
+        }
+    }
+    return {match.captured(1), tags.join(QStringLiteral(", "))};
+}
+
+/// The middle square of a photo.
+QPixmap SquarePhoto(const QString& file) {
+    QImage image(file);
+    const int side = std::min(image.width(), image.height());
+    image = image.copy((image.width() - side) / 2, (image.height() - side) / 2, side, side);
+    return QPixmap::fromImage(side > 512 ? image.scaled(512, 512, Qt::IgnoreAspectRatio,
+                                                        Qt::SmoothTransformation)
+                                         : image);
 }
 
 /// The games started in Cervin, newest first: "<program id> <unix time>" lines in
@@ -306,8 +342,19 @@ Home::Home(QMainWindow* window_, QBoxLayout* central, QWidget* game_list_, QWidg
     // shortcut working and stays out of the way when fullscreen shows the bar again.
     window->menuBar()->setFixedHeight(0);
 
+    // CERVIN_TEST_PHOTOS_DIR=<folder>: another folder than the player's.
+    const QString test_photos = qEnvironmentVariable("CERVIN_TEST_PHOTOS_DIR");
+    photos = std::make_unique<HomePhotos>(
+        test_photos.isEmpty()
+            ? Common::FS::GetEdenPath(Common::FS::EdenPath::EdenDir) / "photos"
+            : std::filesystem::path{test_photos.toStdU16String()});
     rail = MakeRail();
     page = MakePage();
+    if (top_bar) {
+        central->setDirection(QBoxLayout::TopToBottom);
+        central->setSpacing(0);
+        connect(library_button, &QToolButton::toggled, this, &Home::SyncTopBar);
+    }
     central->insertWidget(0, rail);
     central->addWidget(page, 1);
 
@@ -331,6 +378,8 @@ Home::Home(QMainWindow* window_, QBoxLayout* central, QWidget* game_list_, QWidg
     }
     QTimer::singleShot(0, this, &Home::Restore);
 }
+
+Home::~Home() = default;
 
 QToolButton* Home::RailButton(const QString& icon, const QString& tip) {
     auto* button = new QToolButton(rail);
@@ -375,16 +424,20 @@ QWidget* Home::MakeRail() {
     // Cervin (owner 2026-11-30): the classic menus open as a Qt Quick panel (QuickMenuPopup over
     // the same menus; the drop-down menu stays if it can't load). Help is one of them: no button
     // of its own any more.
-    auto* classic = new QMenu(rail);
+    auto* classic = new QMenu(window);
     for (QMenu* menu : hooks.classic_menus) {
         classic->addMenu(menu);
     }
-    auto* classic_popup = new QuickMenuPopup(rail, hooks.classic_menus);
+    auto* classic_popup = new QuickMenuPopup(window, hooks.classic_menus);
     classic_popup->setObjectName(QStringLiteral("CervinMenuPopup"));
     QToolButton* menu_button = RailButton(QStringLiteral("menu"), tr("Menu"));
     menu_button->setProperty("cervinRailBottom", true);
     connect(menu_button, &QToolButton::clicked, this, [this, classic, classic_popup, menu_button] {
-        // With the Qt Quick rail the button is hidden: the panel opens beside the rail's bottom.
+        // The bar on top: under its right end.
+        if (top_bar && classic_popup->PopupAt(window->centralWidget()->mapToGlobal(QPoint(
+                           window->centralWidget()->width() - 660 - 18, rail->height())))) {
+            return;
+        }
         if (classic_popup->Popup(menu_button->isVisible() ? menu_button : rail, true)) {
             return;
         }
@@ -401,9 +454,15 @@ QWidget* Home::MakeRail() {
     // Cervin (owner 2026-11-30): the rail in Qt Quick (QuickRailBridge); the buttons stay,
     // hidden, as its source, and show themselves if the view can't load.
     if (!qEnvironmentVariableIsSet("CERVIN_WIDGET_HOME")) {
-        auto* bridge =
+        rail_bridge =
             new QuickRailBridge(rail, {library_button, network, settings_button, menu_button});
-        if (QQuickWidget* const view = bridge->MakeView(rail)) {
+        if (QQuickWidget* const view = rail_bridge->MakeView(rail)) {
+            // Owner 2026-12-27: a bar on top, with names, in place of the column of icons.
+            top_bar = true;
+            rail->setProperty("cervinTopBar", true);
+            rail->setMinimumWidth(0);
+            rail->setMaximumWidth(QWIDGETSIZE_MAX);
+            rail->setFixedHeight(68);
             layout->setContentsMargins(0, 0, 0, 0);
             layout->addWidget(view);
             for (QToolButton* const button : {library_button, network, settings_button, menu_button}) {
@@ -433,6 +492,7 @@ QWidget* Home::MakePage() {
     page_stack = new QStackedLayout(page);
     connect(page_stack, &QStackedLayout::currentChanged, this, [this] {
         SyncRail();
+        SyncTopBar();
         // Cervin: a player's controls page left for another page closes (unsaved), so its
         // controller does not stay in configuration mode behind the library or a game.
         if (settings_sub != nullptr && page_stack->currentWidget() != settings_sub) {
@@ -458,10 +518,20 @@ QWidget* Home::MakePage() {
                                   }
                               }
                           },
+                      .select =
+                          [this](const QString& path) {
+                              for (const Game& game : games) {
+                                  if (game.path == path) {
+                                      hero_picked = true;
+                                      SetHeroGame(&game);
+                                      PushHero();
+                                      return;
+                                  }
+                              }
+                          },
                       .open_game = [this](const QString& path) { OpenGame(path); },
                       .show_menu = [this](const QString& path) { GameMenu(path, QCursor::pos()); },
                       .add_games = [this] { hooks.add_folder(); },
-                      .open_saves = [this] { ShowSavesWindow(window, hooks.emulation_running); },
                       .show_list = [this] { ShowList(); },
                       .set_choice =
                           [this](int choice, int index) {
@@ -481,10 +551,72 @@ QWidget* Home::MakePage() {
                                   item.write(value);
                                   return true;
                               });
-                              refresh_timer->start();
+                              PushHero();
                           },
+                      .pick_photos =
+                          [this](const QString& kind) {
+                              // The whole album at once, but one cover or background.
+                              const QString filter =
+                                  tr("Pictures") +
+                                  QStringLiteral(" (*.jpg *.jpeg *.png *.webp *.bmp *.gif *.avif "
+                                                 "*.heic)");
+                              const QString path = hero_path;
+                              const QString folder = QStandardPaths::writableLocation(
+                                  QStandardPaths::PicturesLocation);
+                              const QStringList files =
+                                  kind == QStringLiteral("album")
+                                      ? QFileDialog::getOpenFileNames(window, tr("Add photos"),
+                                                                      folder, filter)
+                                      : QStringList{QFileDialog::getOpenFileName(
+                                            window, tr("Choose a photo"), folder, filter)};
+                              if (!files.isEmpty() && !files.first().isEmpty()) {
+                                  AddPhotos(path, kind, files);
+                              }
+                          },
+                      .add_photos = [this](const QString& path, const QString& kind,
+                                           const QStringList& files) {
+                          AddPhotos(path, kind, files);
+                      },
+                      .use_photo =
+                          [this](const QString& photo, const QString& kind) {
+                              const QString key = HomePhotos::Key(hero_id, hero_path);
+                              if (kind == QStringLiteral("cover")) {
+                                  photos->SetCover(key, photo);
+                              } else {
+                                  photos->SetBackground(key, photo);
+                              }
+                              Refresh();
+                          },
+                      .remove_photo =
+                          [this](const QString& photo) {
+                              photos->Remove(HomePhotos::Key(hero_id, hero_path), photo);
+                              Refresh();
+                          },
+                      .set_position =
+                          [this](int position) {
+                              photos->SetPosition(HomePhotos::Key(hero_id, hero_path), position);
+                              PushHero();
+                          },
+                      .set_common =
+                          [this](bool on) {
+                              const QString key = HomePhotos::Key(hero_id, hero_path);
+                              if (on) {
+                                  HomePhotos::Background background =
+                                      photos->Get(key).background;
+                                  if (background.photo.isEmpty()) {
+                                      background = {QStringLiteral("peak:%1").arg(palettes[key]),
+                                                    12};
+                                  }
+                                  photos->SetCommon(background);
+                              } else {
+                                  photos->SetCommon(std::nullopt);
+                              }
+                              PushHero();
+                          },
+                      .set_list = [this](bool list) { photos->SetList(list); },
                   });
-        if (QQuickWidget* const view = quick->MakeView(page)) {
+        if (QQuickWidget* const view = quick->MakeView(page, rail_bridge)) {
+            quick->SetListShown(photos->List());
             home_view = view;
             page_stack->addWidget(home_view);
             HomeHooks game_hooks = hooks;
@@ -819,6 +951,7 @@ void Home::Refresh() {
         games.empty() ? tr("Add a folder of games to start.")
                       : tr("%n game(s)", "", static_cast<int>(games.size())) +
                             QStringLiteral(" · ") + tr("%1 played in all").arg(PlayTimeText(total));
+    ApplyPhotos();
     if (quick == nullptr) {
         greeting->setText(greeting_text);
         summary->setText(summary_text);
@@ -862,48 +995,178 @@ void Home::Refresh() {
     if (pick == nullptr && !games.empty()) {
         pick = &games.front();
     }
-    hero_path = pick ? pick->path : QString{};
-    hero_title = pick ? pick->title : QString{};
-    hero_id = pick ? pick->program_id : 0;
+    SetHeroGame(pick);
     if (quick != nullptr) {
-        PushQuick(greeting_text, summary_text);
+        PushQuick(summary_text);
         return;
     }
     UpdateHero();
     RebuildGrid();
 }
 
-void Home::PushQuick(const QString& greeting_text, const QString& summary_text) {
-    QVariantList list;
-    QVariantMap hero_map;
+void Home::SetHeroGame(const HomeGame* game) {
+    hero_path = game ? game->path : QString{};
+    hero_title = game ? game->title : QString{};
+    hero_id = game ? game->program_id : 0;
+}
+
+void Home::ApplyPhotos() {
+    std::set<QString> keys;
     for (const Game& game : games) {
-        const QString key = QStringLiteral("%1").arg(game.program_id, 16, 16, QLatin1Char('0')) +
-                            QLatin1Char('-') + QString::number(qHash(game.path));
+        keys.insert(HomePhotos::Key(game.program_id, game.path));
+    }
+    photos->SetKnown(keys);
+    // A landscape per game: the same one each time, and not the same for two games while there
+    // are enough of them (the keys come in order).
+    palettes.clear();
+    std::set<int> taken;
+    const auto pick = [&](const QString& key, int first) {
+        int palette = first;
+        for (int step = 0; step < PeakPalettes && taken.contains(palette); ++step) {
+            palette = (palette + 1) % PeakPalettes;
+        }
+        taken.insert(palette);
+        if (taken.size() == static_cast<size_t>(PeakPalettes)) {
+            taken.clear();
+        }
+        palettes[key] = palette;
+    };
+    for (const Game& game : games) {
+        if (game.program_id == Settings::MarioKartWorldProgramId) {
+            pick(HomePhotos::Key(game.program_id, game.path), 0);
+        } else if (game.program_id == OcarinaOfTime) {
+            pick(HomePhotos::Key(game.program_id, game.path), 1);
+        }
+    }
+    for (const QString& key : keys) {
+        if (!palettes.contains(key)) {
+            bool ok = false;
+            const uint hash = key.right(8).toUInt(&ok, 16);
+            pick(key, static_cast<int>(hash % PeakPalettes));
+        }
+    }
+    for (Game& game : games) {
+        const QString key = HomePhotos::Key(game.program_id, game.path);
+        const QString cover = photos->Get(key).cover;
+        if (!cover.isEmpty()) {
+            auto& [photo, square] = photo_covers[key];
+            if (photo != cover) {
+                photo = cover;
+                square = SquarePhoto(photos->File(cover));
+            }
+            if (!square.isNull()) {
+                game.icon = square;
+                game.own_icon = true;
+                continue;
+            }
+        }
+        if (!game.own_icon) {
+            static std::map<int, QPixmap> drawn;
+            QPixmap& peak = drawn[palettes[key]];
+            if (peak.isNull()) {
+                peak = PeakCover(palettes[key], 512);
+            }
+            if (!peak.isNull()) {
+                game.icon = peak;
+            }
+        }
+    }
+}
+
+void Home::AddPhotos(const QString& path, const QString& kind, const QStringList& files) {
+    const auto game =
+        std::ranges::find_if(games, [&path](const Game& entry) { return entry.path == path; });
+    if (game == games.end()) {
+        return;
+    }
+    const QString key = HomePhotos::Key(game->program_id, game->path);
+    int added = 0;
+    for (const QString& file : files) {
+        const QString photo = file.isEmpty() ? QString{} : photos->Add(key, file);
+        if (photo.isEmpty()) {
+            continue;
+        }
+        if (added++ == 0 && kind == QStringLiteral("cover")) {
+            photos->SetCover(key, photo);
+        } else if (added == 1 && kind == QStringLiteral("background")) {
+            photos->SetBackground(key, photo);
+        }
+    }
+    LOG_INFO(Frontend, "Home: {} of {} photos added ({})", added, files.size(),
+             kind.toStdString());
+    Refresh();
+    quick->Notice(added == 0                             ? tr("This file is not a picture Cervin can read.")
+                  : kind == QStringLiteral("cover")      ? tr("Cover changed")
+                  : kind == QStringLiteral("background") ? tr("Background changed")
+                                                         : tr("%n photo(s) added", "", added));
+}
+
+void Home::PushQuick(const QString& summary_text) {
+    QVariantList list;
+    for (const Game& game : games) {
+        const QString key = HomePhotos::Key(game.program_id, game.path);
+        const auto [name, tags] = SplitTitle(game.title);
         QVariantMap entry;
-        entry[QStringLiteral("title")] = game.title;
+        entry[QStringLiteral("title")] = name;
+        entry[QStringLiteral("tags")] = tags;
+        // Written on a drawn cover: "Ocarina of Time" rather than its series.
+        entry[QStringLiteral("art")] =
+            game.own_icon ? QString{} : name.section(QStringLiteral(": "), -1);
         entry[QStringLiteral("path")] = game.path;
         entry[QStringLiteral("time")] = PlayTimeText(game.play_time);
         entry[QStringLiteral("seconds")] = static_cast<double>(game.play_time);
-        entry[QStringLiteral("played")] = game.play_time > 0;
         entry[QStringLiteral("favorite")] =
             UISettings::values.favorited_ids.contains(game.program_id);
-        entry[QStringLiteral("cover")] = quick->AddCover(key, Rounded(game.icon, 372, 30));
+        entry[QStringLiteral("cover")] = quick->AddCover(key, Rounded(game.icon, 428, 32));
         list.append(entry);
-        if (game.path == hero_path) {
-            hero_map[QStringLiteral("title")] = game.title;
-            hero_map[QStringLiteral("path")] = game.path;
-            hero_map[QStringLiteral("meta")] = GameMeta(game);
-            hero_map[QStringLiteral("kicker")] =
-                (hero_picked ? tr("Selected") : tr("Continue")).toUpper();
-            hero_map[QStringLiteral("cover")] =
-                quick->AddCover(key + QStringLiteral("-big"), Rounded(game.icon, 420, 34));
-        }
     }
-    // The hero game's console mode and DLSS priority (as on the game page), and its chips: the
-    // values it plays with, its own or the main settings'.
+    quick->SetGames(summary_text, list);
+    PushHero();
+}
+
+void Home::PushHero() {
+    QVariantMap hero_map;
     QVariantList hero_choices;
-    QStringList chips;
     const bool running = hooks.emulation_running();
+    for (const Game& game : games) {
+        if (game.path != hero_path) {
+            continue;
+        }
+        const QString key = HomePhotos::Key(game.program_id, game.path);
+        const auto [name, tags] = SplitTitle(game.title);
+        hero_map[QStringLiteral("title")] = name;
+        hero_map[QStringLiteral("path")] = game.path;
+        hero_map[QStringLiteral("meta")] =
+            tags.isEmpty() ? GameMeta(game) : tags + QStringLiteral(" · ") + GameMeta(game);
+        hero_map[QStringLiteral("cover")] = quick->AddCover(key, Rounded(game.icon, 428, 32));
+
+        const HomePhotos::Game own = photos->Get(key);
+        const HomePhotos::Background background = photos->Common().value_or(own.background);
+        const QString file = photos->File(background.photo);
+        const bool drawn = file.isEmpty();
+        const int palette = background.photo.startsWith(QStringLiteral("peak:"))
+                                ? background.photo.mid(5).toInt()
+                                : palettes[key];
+        hero_map[QStringLiteral("background")] =
+            drawn ? QStringLiteral("image://cervin/peak/%1").arg(palette)
+                  : QUrl::fromLocalFile(file).toString();
+        // The drawn mountain keeps its top in view.
+        hero_map[QStringLiteral("position")] = drawn ? 12 : background.position;
+        hero_map[QStringLiteral("photo")] = !drawn;
+        hero_map[QStringLiteral("ownCover")] = !own.cover.isEmpty();
+        hero_map[QStringLiteral("common")] = photos->Common().has_value();
+        QVariantList album;
+        for (const QString& photo : own.album) {
+            album.append(QVariantMap{
+                {QStringLiteral("name"), photo},
+                {QStringLiteral("url"), QUrl::fromLocalFile(photos->File(photo)).toString()}});
+        }
+        hero_map[QStringLiteral("album")] = album;
+        break;
+    }
+    // The hero game's console mode and DLSS priority (as on the game page), and its button's
+    // label: the values it plays with, its own or the main settings'.
+    QStringList label;
     if (hero_id != 0) {
         std::vector<QuickChoice> choices = GameQuickChoices();
         std::vector<std::optional<u32>> own(choices.size());
@@ -940,16 +1203,29 @@ void Home::PushQuick(const QString& greeting_text, const QString& summary_text) 
             entry[QStringLiteral("current")] = index;
             hero_choices.append(entry);
         }
-        chips.append(QStringLiteral("DLSS \u00B7 ") +
-                     shown(0, static_cast<u32>(Settings::values.nvidia_dlss_quality.GetValue(true))));
-        chips.append(shown(2, static_cast<u32>(Settings::values.use_docked_mode.GetValue(true))));
+        label.append(shown(2, static_cast<u32>(Settings::values.use_docked_mode.GetValue(true))));
+        label.append(
+            QStringLiteral("DLSS ") +
+            shown(0, static_cast<u32>(Settings::values.nvidia_dlss_quality.GetValue(true))));
         if (Settings::values.use_speed_limit.GetValue(true) == false) {
-            chips.append(shown(3, 0));
+            label.append(shown(3, 0));
         }
     }
-    hero_map[QStringLiteral("chips")] = chips;
-    quick->SetHeroChoices(hero_choices, running);
-    quick->SetData(greeting_text, summary_text, list, hero_map);
+    hero_map[QStringLiteral("label")] = label.join(QStringLiteral(" · "));
+    quick->SetHero(hero_map, hero_choices, running);
+}
+
+void Home::SyncTopBar() {
+    if (!top_bar) {
+        return;
+    }
+    // A page over the home screen (multiplayer) darkens the library's button: it needs the bar.
+    const bool home_shown = !list_mode && page != nullptr && !page->isHidden() &&
+                            page_stack->currentWidget() == home_view &&
+                            library_button->isChecked();
+    // Over a running game in the main window nothing of the library shows (OnEmulationStarting).
+    const bool game_shown = page != nullptr && page->isHidden() && !list_mode;
+    rail->setVisible(!home_shown && !game_shown);
 }
 
 void Home::GameMenu(const QString& path, const QPoint& at) {
@@ -972,6 +1248,15 @@ void Home::GameMenu(const QString& path, const QPoint& at) {
     auto* menu = new QMenu(window);
     menu->addAction(Glyph(QStringLiteral("play"), 0xececf1, 16), tr("Play"), menu,
                     [this, path, id] { hooks.play(path, id); });
+    if (quick != nullptr) {
+        menu->addAction(tr("Game page"), menu, [this, path] { OpenGame(path); });
+        menu->addAction(tr("Photos"), menu, [this, path] {
+            quick->select(path);
+            QTimer::singleShot(0, quick, &QuickHomeBridge::photosRequested);
+        });
+        menu->addAction(tr("Saves"), menu,
+                        [this] { ShowSavesWindow(window, hooks.emulation_running); });
+    }
     menu->addSeparator();
     if (hooks.game_menu) {
         hooks.game_menu(*menu, id, path.toStdString());
@@ -1096,6 +1381,7 @@ void Home::OpenSettingsPage(u64 program_id) {
         page->show();
     }
     ShowSettingsView(program_id);
+    SyncTopBar();
 }
 
 bool Home::SettingsOverlayShown() const {
@@ -1480,10 +1766,14 @@ void Home::ShowHome() {
     list_mode = false;
     game_list->hide();
     placeholder->hide();
-    rail->show();
     page->show();
     page_stack->setCurrentWidget(home_view);
     library_button->setChecked(true);
+    if (top_bar) {
+        SyncTopBar();
+    } else {
+        rail->show();
+    }
     // Cervin (2026-11-30, as the mockup): no status bar over the home screen; it comes back
     // with a game when the player has it on (OnEmulationStarting).
     if (quick != nullptr) {
