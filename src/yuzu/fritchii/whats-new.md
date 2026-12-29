@@ -1,30 +1,35 @@
-## Cervin v1.2.2 — Moins de gros arrêts, multijoueur à côté du jeu
+## Cervin v1.3 — Un nouvel écran d'accueil, avec tes photos
 
-### Shaders (cartes NVIDIA)
+### Un nouvel écran d'accueil
 
-- **Les gros arrêts ne reviennent plus quand le cache de shaders NVIDIA a été vidé** : le pilote
-  peut perdre les shaders que Cervin avait préparés, et le jeu se figeait alors à chaque shader
-  recompilé. Cervin le détecte maintenant et refait la préparation avant de lancer le jeu.
-- L'écran *Préparation des shaders* peut donc revenir une fois. Pour Ocarina of Time, compte
-  environ 15 minutes avec une RTX 4070 et un processeur à 16 threads, plus sur un PC moins
-  puissant. Laisse-le finir : c'est ce qui évite les arrêts.
+- **Le jeu choisi prend toute la place** : son image en grand, son nom et *Jouer*. Tes jeux sont
+  juste en dessous, en jaquettes ou en liste. Un clic choisit un jeu, un double-clic le lance.
+- **Accueil, Multijoueur, Paramètres et le menu sont dans une barre en haut**, à la place de la
+  colonne de gauche.
+- Le mode TV ou portable et le DLSS se règlent depuis un seul bouton de l'accueil.
+- Une interface plus sobre, en gris et blanc. Un jeu sans image reçoit un dessin avec son nom.
+
+### Tes photos
+
+- **Le bouton *Photos* change la jaquette et le fond de chaque jeu**, avec un album par jeu. Un même
+  fond peut aussi servir à tous les jeux. Tu peux glisser un fichier image directement sur l'accueil.
+- Formats : JPG, PNG, BMP et GIF (image fixe), jusqu'à 64 Mo. WebP, AVIF et HEIC marchent si ton
+  Windows sait les lire.
+- Une image glissée depuis une page web n'est pas acceptée : enregistre-la d'abord sur ton PC.
+
+### Manettes
+
+- **Les touches se règlent pendant une partie** : dans *Paramètres*, *Configurer* ouvre la même page
+  qu'en dehors du jeu. Avant, le jeu en cours bloquait ce bouton.
 
 ### Mario Kart World
 
-- **Courses plus fluides** : une accélération coupée dans la v1.2.1, parce qu'elle faisait
-  tourner Lakitu en boucle en Survie, est corrigée et de nouveau active.
+- **Moins de petits accrocs en course**, surtout quand beaucoup de textures arrivent d'un coup.
 
-### Multijoueur
+### Cartes NVIDIA
 
-- **Le salon s'ouvre à côté du menu Échap**, sans cacher le jeu : discuter, voir les joueurs,
-  créer un salon ou en rejoindre un en pleine partie.
-- Un salon ouvert avant de lancer le jeu ne devient plus impossible à retrouver.
-
-### Génération d'images NVIDIA DLSS (expérimental)
-
-- **Nouveau choix dans *Génération d'images*, pour les RTX 40 et 50** : NVIDIA DLSS Frame
-  Generation. Il faut que *NVIDIA DLSS* soit activé, et il prend effet au lancement du jeu.
-- **Seulement dans les jeux Switch 2 qui utilisent le DLSS** : essayé dans Ocarina of Time. Il n'a
-  pas d'effet dans Mario Kart World.
-- Dans Ocarina of Time avec le patch haute fréquence, le jeu est limité à la moitié de la
-  fréquence de l'écran, pour que les images ajoutées tombent juste (60 + 60 sur un écran 120 Hz).
+- **Le DLSS reste disponible quand tu lances plusieurs jeux à la suite** : il pouvait disparaître
+  jusqu'au redémarrage de Cervin, et Cervin pouvait planter en se fermant.
+- **Un cache de shaders vidé par le pilote est mieux détecté** : dans certains cas, la préparation ne
+  se relançait pas et les arrêts revenaient. L'écran *Préparation des shaders* peut donc revenir une
+  fois ; laisse-le finir.
