@@ -9254,6 +9254,10 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
             <numerusform>%n photos ajoutées</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Game settings</source>
+        <translation>Paramètres du jeu</translation>
+    </message>
 </context>
 <context>
     <name>FritchiiUi::PerfOverlay</name>
@@ -11222,6 +11226,10 @@ Fais glisser les points pour modifier la position ou double-clique sur les cellu
     <message>
         <source>Change the background</source>
         <translation>Changer le fond</translation>
+    </message>
+    <message>
+        <source>Game settings</source>
+        <translation>Paramètres du jeu</translation>
     </message>
 </context>
 <context>

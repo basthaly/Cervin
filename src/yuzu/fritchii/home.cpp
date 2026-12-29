@@ -1249,7 +1249,7 @@ void Home::GameMenu(const QString& path, const QPoint& at) {
     menu->addAction(Glyph(QStringLiteral("play"), 0xececf1, 16), tr("Play"), menu,
                     [this, path, id] { hooks.play(path, id); });
     if (quick != nullptr) {
-        menu->addAction(tr("Game page"), menu, [this, path] { OpenGame(path); });
+        menu->addAction(tr("Game settings"), menu, [this, path] { OpenGame(path); });
         menu->addAction(tr("Photos"), menu, [this, path] {
             quick->select(path);
             QTimer::singleShot(0, quick, &QuickHomeBridge::photosRequested);

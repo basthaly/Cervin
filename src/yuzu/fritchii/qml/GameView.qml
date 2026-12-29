@@ -17,6 +17,10 @@ Rectangle {
     }
     color: Theme.ground
     property int tab: 0
+    Connections {
+        target: game
+        function onOpened() { view.tab = 0 }
+    }
     // Settings' bridge, for this game's own settings (null until Settings has loaded).
     readonly property var gs: game.gameSettings
     // The page's settings: the problem picked (-1 none), the theme, the table's filter.

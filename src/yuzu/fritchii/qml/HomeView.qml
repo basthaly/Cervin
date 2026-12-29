@@ -249,6 +249,13 @@ Rectangle {
                     lit: view.quickOpen
                     onClicked: view.quickOpen = !view.quickOpen
                 }
+                // In plain sight (owner 2026-12-29: hidden in the quick settings, nobody found them).
+                GlassButton {
+                    visible: !view.empty
+                    text: qsTr("Game settings")
+                    icon: "sliders"
+                    onClicked: { view.quickOpen = false; home.openGame(view.game.path) }
+                }
                 GlassButton {
                     visible: !view.empty
                     text: qsTr("Photos")

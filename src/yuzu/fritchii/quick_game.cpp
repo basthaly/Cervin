@@ -136,6 +136,7 @@ void QuickGameBridge::Open(const HomeGame& game_, const QString& meta_) {
                  .toUpper();
     cover = CoverUrl(game.icon);
     Reload();
+    emit opened();
 }
 
 bool QuickGameBridge::Favorite() const {

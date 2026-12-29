@@ -89,6 +89,7 @@ public:
 
 signals:
     void changed();
+    void opened(); ///< the page shows another game, or again: on its settings
 
 private:
     void Reload();
