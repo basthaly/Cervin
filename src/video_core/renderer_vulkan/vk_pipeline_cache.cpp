@@ -35,6 +35,9 @@
 #include "video_core/fritchii_occl_flag.h"
 #include "common/lowend_sim.h"
 #include "common/cityhash.h"
+#ifdef _WIN32
+#include "common/windows/driver_cache_keeper.h"
+#endif
 #include "common/polyfill_thread.h"
 #include "common/scm_rev.h"
 #include "nx2_shader_stamp.h" // generated: NX2_SHADER_STAMP
@@ -949,6 +952,19 @@ void LogDriverCacheFolder(const Device& device, std::string_view when) {
              largest.empty() ? "none" : largest,
              amd_path != nullptr ? "; AMD_VK_PIPELINE_CACHE_PATH=" : "",
              amd_path != nullptr ? amd_path : "", settings);
+#endif
+}
+
+/// Cervin: what the driver's cache holds by now stays Cervin's, whatever another program makes the
+/// driver throw away (driver_cache_keeper.h).
+void KeepPreparedShaders([[maybe_unused]] const Device& device) {
+#ifdef _WIN32
+    if (device.GetDriverID() != VK_DRIVER_ID_NVIDIA_PROPRIETARY) {
+        return;
+    }
+    if (const std::string kept = Common::Windows::KeepDriverCache(); !kept.empty()) {
+        LOG_INFO(Render_Vulkan, "NVIDIA shader cache: {}", kept);
+    }
 #endif
 }
 
@@ -2944,6 +2960,7 @@ PipelineCache::~PipelineCache() {
     }
     DestroyPipelinesWithProgress(background_ready);
     LogDriverCacheFolder(device, "at exit, before the device goes");
+    KeepPreparedShaders(device);
     {
         std::error_code ec;
         std::filesystem::remove(SessionMarkerPath(), ec);
@@ -7540,6 +7557,7 @@ void PipelineCache::PreparePrecompiled(const std::filesystem::path& base_dir,
     // checkpoint resumes an interrupted one. At most one a week: this file's age says when the
     // last one began.
     bool again = false;
+    constexpr std::string_view AgainKept = "kept\n";
     const auto again_path =
         base_dir / fmt::format("precompiled_again.fork-v{}.txt", CACHE_VERSION);
     if (!force && !VideoCommon::Nx2Precompile::Forced()) {
@@ -7555,8 +7573,13 @@ void PipelineCache::PreparePrecompiled(const std::filesystem::path& base_dir,
                     std::getline(progress_file, line) && line + '\n' == stamp;
                 const bool emptied = !interrupted && DriverCacheEmptiedSince(device, stamp_path, file_size);
                 const auto last = std::filesystem::last_write_time(again_path, error);
-                const bool recent = !error && std::filesystem::file_time_type::clock::now() - last <
-                                                  std::chrono::hours{24 * 7};
+                // Only one begun since Cervin keeps the cache itself (driver_cache_keeper.h)
+                // counts: before, any program could empty it the same day.
+                std::ifstream again_file(again_path, std::ios::binary);
+                const std::string again_text{std::istreambuf_iterator<char>(again_file), {}};
+                const bool recent = !error && again_text.ends_with(AgainKept) &&
+                                    std::filesystem::file_time_type::clock::now() - last <
+                                        std::chrono::hours{24 * 7};
                 again = interrupted || (emptied && !recent);
                 if (again) {
                     LOG_INFO(Render_Vulkan,
@@ -7564,7 +7587,10 @@ void PipelineCache::PreparePrecompiled(const std::filesystem::path& base_dir,
                              "they were prepared: preparing them again before play{}",
                              interrupted ? " (continued)" : "");
                     if (!interrupted) {
-                        std::ofstream{again_path, std::ios::binary | std::ios::trunc} << stamp;
+                        again_file.close();
+                        std::ofstream{again_path, std::ios::binary | std::ios::trunc}
+                            << stamp << AgainKept;
+                        std::filesystem::remove(compute_pass_path, error);
                     }
                 } else if (emptied) {
                     LOG_WARNING(Render_Vulkan,
@@ -8458,6 +8484,7 @@ void PipelineCache::PreparePrecompiled(const std::filesystem::path& base_dir,
                  DurationText(static_cast<double>(positions - reached) / rate));
     }
     LogDriverCacheFolder(device, "after the preparation");
+    KeepPreparedShaders(device);
     PipelineBinary::LogCounts("after the preparation");
     if (state.other_device.load() != 0) {
         // Which dynamic states made records "for another device" (recorded on a GPU that has

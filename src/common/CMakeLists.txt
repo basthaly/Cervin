@@ -204,6 +204,8 @@ endif()
 if(WIN32)
     target_sources(common PRIVATE windows/crash_handler.cpp
         windows/crash_handler.h
+        windows/driver_cache_keeper.cpp
+        windows/driver_cache_keeper.h
         windows/fritchii_focus.cpp
         windows/fritchii_focus.h
         windows/timer_resolution.cpp

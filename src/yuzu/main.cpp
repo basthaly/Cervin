@@ -26,6 +26,7 @@
 #include "common/memory_detect.h"
 #ifdef _WIN32
 #include "common/windows/crash_handler.h"
+#include "common/windows/driver_cache_keeper.h"
 #endif
 #include "common/shutdown_watch.h"
 #include "startup_checks.h"
@@ -530,6 +531,11 @@ int main(int argc, char* argv[]) {
             qputenv("__GL_SHADER_DISK_CACHE_SIZE", "10737418240"); // 10 GiB
         }
     }
+#ifdef _WIN32
+    // Cervin: the prepared shaders another program made NVIDIA's driver throw away, back in their
+    // place before the driver is loaded.
+    Common::Windows::RestoreDriverCache();
+#endif
     bool has_broken_vulkan = false;
     bool is_child = false;
     if (CheckEnvVars(&is_child)) {

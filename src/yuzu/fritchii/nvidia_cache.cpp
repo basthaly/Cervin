@@ -16,6 +16,8 @@
 #include "common/logging.h"
 
 #ifdef _WIN32
+#include "common/windows/driver_cache_keeper.h"
+
 #include <windows.h>
 #endif
 
@@ -238,6 +240,9 @@ QString AnswerPath() {
 
 void OfferNvidiaShaderCache([[maybe_unused]] QWidget* parent) {
 #ifdef _WIN32
+    if (const std::string& kept = Common::Windows::DriverCacheRestored(); !kept.empty()) {
+        LOG_INFO(Frontend, "Kept NVIDIA shader cache: {}", kept);
+    }
     if (const char* value = std::getenv("CERVIN_NVIDIA_CACHE"); value && value[0] == '0') {
         return;
     }
